@@ -1,5 +1,7 @@
 export const THEMES = [
   { id: "auto", name: "تلقائي", hint: "يتبع إعداد جهازك", sw: ["#f4f5f9", "#1f3a6e", "#0a111e"] },
+  { id: "keeta", name: "كيتا", hint: "أصفر مشمس وأسود", sw: ["#f6f6f4", "#ffd200", "#141414"] },
+  { id: "glass", name: "زجاجي", hint: "شبه شفاف حيوي", sw: ["#eef0ff", "#5b4cff", "#ff5fa2"] },
   { id: "royal", name: "ملكي", hint: "كحلي وذهبي", sw: ["#f4f5f9", "#1f3a6e", "#d9a032"] },
   { id: "rose", name: "عنّابي", hint: "خمري أنيق", sw: ["#f8f4f5", "#7d2443", "#c9973a"] },
   { id: "mint", name: "نعناع", hint: "فاتح منعش", sw: ["#f4f6f2", "#1f6b4a", "#e0a526"] },

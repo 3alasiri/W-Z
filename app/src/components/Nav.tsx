@@ -12,7 +12,7 @@ const GROUPS: { g: string; items: L[] }[] = [
     { href: "/insights", t: "الذكاء والتحليلات", i: "chart" }] },
   { g: "البيع", items: [
     { href: "/pos", t: "نقطة البيع", i: "cart" }, { href: "/orders", t: "الطلبات", i: "bag", badge: "orders" },
-    { href: "/sales", t: "المبيعات", i: "receipt" }, { href: "/customers", t: "العملاء", i: "users" }] },
+    { href: "/promotions", t: "العروض والقسائم", i: "tag" }, { href: "/sales", t: "المبيعات", i: "receipt" }, { href: "/customers", t: "العملاء", i: "users" }] },
   { g: "المخزون", items: [
     { href: "/products", t: "المنتجات", i: "box" }, { href: "/receive", t: "استلام بضاعة", i: "inbox" },
     { href: "/alerts", t: "التنبيهات", i: "bell", badge: "alerts" }, { href: "/purchasing", t: "المشتريات", i: "truck", badge: "drafts" },

@@ -6,7 +6,7 @@ import { supabaseBrowser } from "@/lib/supabase-browser";
 import { SAR, num, PAY } from "@/lib/format";
 import DeliveryMap from "@/components/DeliveryMap";
 
-type O = { id: string; number: number; status: string; fulfillment: string; payment_method: string; payment_status: string; paid_amount: number | null; items_total: number; delivery_fee: number; total: number; created_at: string; cancel_reason: string | null;
+type O = { id: string; number: number; status: string; fulfillment: string; payment_method: string; payment_status: string; paid_amount: number | null; items_total: number; delivery_fee: number; discount: number; total: number; created_at: string; cancel_reason: string | null;
   order_items: { name: string; qty: number; ordered_qty: number; unit_price: number }[] };
 type T = { status: string; driver_lat: number | null; driver_lng: number | null; driver_at: string | null; km: number | null; store_lat: number | null; store_lng: number | null; dest_lat: number | null; dest_lng: number | null };
 
@@ -67,6 +67,7 @@ export default function TrackClient({ slug, o, storePhone }: { slug: string; o: 
       <div className="card">
         {o.order_items.map((i, k) => <div className="total" key={k}><span>{i.name} × {num(i.qty)}{Number(i.qty) < Number(i.ordered_qty) && <span className="pill p-warn" style={{ marginInlineStart: 6 }}>{Number(i.qty) === 0 ? "غير متوفر" : `متوفر ${num(i.qty)} من ${num(i.ordered_qty)}`}</span>}</span><span>{SAR(Number(i.qty) * Number(i.unit_price))}</span></div>)}
         <div className="total"><span>التوصيل</span><span>{SAR(o.delivery_fee)}</span></div>
+        {Number(o.discount) > 0 && <div className="total" style={{ color: "var(--ok)" }}><span>خصم القسيمة</span><span>−{SAR(o.discount)}</span></div>}
         <div className="total big"><span>الإجمالي · {o.payment_status === "paid" ? "مدفوع إلكترونيًا" : o.payment_status === "none" ? `${PAY[o.payment_method]} عند الاستلام` : "بانتظار الدفع"}</span><span>{SAR(o.total)}</span></div>
         {o.payment_status === "paid" && o.paid_amount != null && Number(o.paid_amount) > Number(o.total) && <div className="okmsg">سيُعاد لك {SAR(Number(o.paid_amount) - Number(o.total))} عن الأصناف غير المتوفرة.</div>}
       </div>

@@ -8,7 +8,7 @@ import BarcodeInput from "@/components/BarcodeInput";
 import DeliveryMap from "@/components/DeliveryMap";
 import { useEffect } from "react";
 
-type O = { id: string; number: number; status: string; fulfillment: string; payment_status: string; paid_amount: number | null; address: string | null; lat: number | null; lng: number | null; notes: string | null; payment_method: string; items_total: number; delivery_fee: number; total: number; driver_id: string | null; created_at: string; cancel_reason: string | null; customers: { name: string; phone: string | null } };
+type O = { id: string; number: number; status: string; fulfillment: string; payment_status: string; paid_amount: number | null; address: string | null; lat: number | null; lng: number | null; notes: string | null; payment_method: string; items_total: number; delivery_fee: number; discount: number; total: number; driver_id: string | null; created_at: string; cancel_reason: string | null; customers: { name: string; phone: string | null } };
 type I = { id: number; name: string; qty: number; ordered_qty: number; unit_price: number; picked: boolean; products: { barcode: string } };
 
 export default function OrderClient({ o, items, drivers }: { o: O; items: I[]; drivers: { user_id: string; email: string }[] }) {
@@ -68,6 +68,7 @@ export default function OrderClient({ o, items, drivers }: { o: O; items: I[]; d
           </div>))}</div>
         <div className="total"><span>الأصناف</span><span>{SAR(o.items_total)}</span></div>
         <div className="total"><span>التوصيل</span><span>{SAR(o.delivery_fee)}</span></div>
+        {Number(o.discount) > 0 && <div className="total" style={{ color: "var(--ok)" }}><span>خصم القسيمة</span><span>−{SAR(o.discount)}</span></div>}
         <div className="total big"><span>{o.payment_status === "paid" ? "الإجمالي (مدفوع)" : "المطلوب تحصيله"}</span><span>{SAR(o.total)}</span></div>
       </div>
       <div className="list">

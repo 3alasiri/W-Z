@@ -26,6 +26,7 @@ export default async function Invoice({ params }: { params: Promise<{ id: string
       <div className="tbl" style={{ margin: "12px 0" }}><table><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr></thead>
         <tbody>{s.sale_items.map((i: { name: string; qty: number; unit_price: number; line_total: number }, k: number) =>
           <tr key={k}><td style={{ whiteSpace: "normal" }}>{i.name}</td><td>{num(i.qty)}</td><td>{SAR(i.unit_price)}</td><td>{SAR(i.line_total)}</td></tr>)}</tbody></table></div>
+      {Number(s.discount) > 0 && <div className="total"><span>الخصم</span><span>−{SAR(s.discount)}</span></div>}
       {Number(s.delivery_fee) > 0 && <div className="total"><span>التوصيل</span><span>{SAR(s.delivery_fee)}</span></div>}
       <div className="total"><span>الإجمالي قبل الضريبة</span><span>{SAR(s.subtotal)}</span></div>
       <div className="total"><span>ضريبة القيمة المضافة {num(st.vat_rate)}٪</span><span>{SAR(s.vat)}</span></div>
