@@ -109,7 +109,6 @@ html[data-theme="glass"] body {
 html[data-theme="glass"] :is(.card, .row, .prod, .poscard, .seg, .packs, .side, .cartbar, .k-info, .k-prow, .k-sheet .pn, .k-store, .k-bar, .k-foot, input, select, textarea) {
   backdrop-filter: blur(18px) saturate(170%); -webkit-backdrop-filter: blur(18px) saturate(170%);
 }
-html[data-theme="glass"] .pimg { background: rgba(255,255,255,.85); }
 :root { --brand-text: var(--brand); }
 :root { --r: 18px; --r-sm: 12px; --ease: cubic-bezier(.2,.7,.2,1); }
 
@@ -381,12 +380,13 @@ video.cam { width: 100%; max-height: 260px; border-radius: 12px; background: #00
 
 /* ---------- صور المنتجات والعبوات ---------- */
 .pimg {
-  position: relative; aspect-ratio: 1 / 1; width: 100%; max-width: 100%; border-radius: 14px; overflow: hidden;
-  background: radial-gradient(circle at 50% 40%, #ffffff, #f3f4f7); display: grid; place-items: center; border: 1px solid var(--line);
+  position: relative; aspect-ratio: 1 / 1; width: 100%; max-width: 100%; border-radius: 14px;
+  background: transparent; display: grid; place-items: center;
 }
-.pimg img { width: 86%; height: 86%; object-fit: contain; mix-blend-mode: multiply; transition: transform .35s var(--ease); }
+.pimg img { width: 92%; height: 92%; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,.16)) drop-shadow(0 2px 3px rgba(0,0,0,.08)); transition: transform .35s var(--ease); }
+.pimg.ph { overflow: hidden; border-radius: 16px; }
 .pimg.ph span { font-weight: 800; font-size: 34px; opacity: .85; }
-html[data-theme="night"] .pimg, html[data-theme="ocean"] .pimg { background: radial-gradient(circle at 50% 40%, #ffffff, #e9ecf2); border-color: transparent; }
+html[data-theme="night"] .pimg img, html[data-theme="ocean"] .pimg img { filter: drop-shadow(0 8px 14px rgba(0,0,0,.55)); }
 .prod:hover .pimg img { transform: scale(1.06); }
 .thumb { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .thumb .pimg { border-radius: 10px; }
@@ -432,7 +432,7 @@ html[data-theme="night"] .pimg, html[data-theme="ocean"] .pimg { background: rad
 .k-ib { all: unset; box-sizing: border-box; cursor: pointer; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--panel); border: 1px solid var(--line); box-shadow: var(--shadow); flex: none; color: var(--ink); text-decoration: none; font-size: 18px; }
 .k-link { all: unset; cursor: pointer; font-weight: 700; font-size: 13px; padding: 8px 14px; border-radius: 20px; background: var(--brand-soft); color: var(--brand-text); text-decoration: none; }
 .k-cover { height: 150px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; background: var(--brand-soft); overflow: hidden; }
-.k-cover .pimg { border: 0; border-radius: 0; aspect-ratio: auto; height: 150px; }
+.k-cover .pimg { aspect-ratio: auto; height: 150px; padding: 14px 6px 40px; }
 .k-info { position: relative; margin: -46px 14px 0; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 16px; box-shadow: var(--shadow-lg); }
 .k-info h1 { font-size: 21px; }
 .k-meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; color: var(--muted); font-size: 12.5px; margin-top: 6px; }
