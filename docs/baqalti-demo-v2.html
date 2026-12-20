@@ -1427,8 +1427,10 @@ $("#o-an").addEventListener("click", (e) => { const b = e.target.closest("button
       stock: [["الباركود", "المنتج", "المخزون", "الحد الأدنى", "التكلفة", "القيمة"], ...P.map((p) => [p.bc, p.name, p.stock, p.min, p.cost, f(p.stock * p.cost)])],
       vat: [["البند", "القيمة"], ["المبيعات شاملة", f(A.rev)], ["المبيعات قبل الضريبة", f(A.rev / 1.15)], ["ضريبة المخرجات", f(A.rev / 1.15 * 0.15)]],
       cats: [["الصنف", "المبيعات"], ...Object.entries(A.cats).map(([c, v]) => [c, f(v)])] }[d.rep];
-    const csv = "\ufeff" + R.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n"), a = document.createElement("a");
-    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = d.rep + "-" + anDays + "d.csv"; document.body.appendChild(a); a.click(); a.remove(); toast("نُزّل التقرير"); } });
+    const csv = "\ufeff" + R.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n"), name = d.rep + "-" + anDays + "d.csv", blob = new Blob([csv], { type: "text/csv" });
+    if (DL) return DL.save({ filename: name, data: blob }).then(() => toast("نُزّل التقرير"), (er) => toast(er && er.code === "declined" ? "أُلغي التنزيل" : "تعذّر التنزيل"));
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast("نُزّل التقرير"); } });
+let DL = null; if (window.claude && claude.use) claude.use("downloads").then((x) => (DL = x), () => {});
 
 // ===== إدارة المنصة: الطلبات والإعدادات =====
 const AH = {
