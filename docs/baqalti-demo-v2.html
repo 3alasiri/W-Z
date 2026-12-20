@@ -382,8 +382,8 @@ html[data-theme="ocean"]{--gold:#f5c451;--gold-bg:#3a2f12}
 .cartb.n{font-size:13px}
 .dlv{display:inline-flex;align-items:center;gap:3px;color:var(--ok);font-size:10.5px;font-weight:700;white-space:nowrap;margin-top:2px}
 .dlv svg.i{width:13px;height:13px}
-.stage{grid-template-columns:auto minmax(0,1fr)}
-.phone{--bz:11px;width:415px;height:874px;min-height:0;zoom:var(--pz,1);border:var(--bz) solid #0b1222;border-radius:58px;
+@media (min-width:901px){.stage{grid-template-columns:auto minmax(0,1fr)}}
+.phone{--bz:7px;width:407px;height:866px;min-height:0;zoom:var(--pz,1);border:var(--bz) solid #0b1222;border-radius:52px;
   box-shadow:0 0 0 2px #2a3245,0 30px 60px -20px rgba(0,0,0,.45),var(--shadow-lg)}
 .sbar{flex:none;height:50px;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 34px;background:var(--brand-2);color:var(--brand-ink);font-size:15px;position:relative;z-index:30;direction:ltr}
 .sbar b{font-weight:700;letter-spacing:.01em} .sbar span{display:flex;gap:5px;align-items:center} .sbar svg{fill:currentColor}
@@ -1388,7 +1388,7 @@ $("#adminBody").addEventListener("click", (e) => { const b = e.target.closest("b
   if (b.dataset.adel) { toast("أُزيل " + ADMINS.splice(+b.dataset.adel, 1)[0].n); renderAdmin(); } });
 $("#adminBody").addEventListener("submit", (e) => { e.preventDefault(); const f = e.target; ADMINS.push({ n: f.e.value, r: f.r.value }); toast("أُضيف مدير"); renderAdmin(); });
 
-const fitPhone = () => document.documentElement.style.setProperty("--pz", innerWidth > 900 ? Math.min(1, Math.max(0.6, (innerHeight - 110) / 874)).toFixed(3) : 1);
+const fitPhone = () => document.documentElement.style.setProperty("--pz", innerWidth > 900 ? Math.min(1, Math.max(0.6, (innerHeight - 110) / 866)).toFixed(3) : 1);
 addEventListener("resize", fitPhone); fitPhone();
 renderOwner(); fitTop(); draw(true);
 </script>
