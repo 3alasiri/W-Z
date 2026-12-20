@@ -393,6 +393,25 @@ html[data-theme="ocean"]{--gold:#f5c451;--gold-bg:#3a2f12}
 .phone .sheet .pn{padding-bottom:30px}
 .phone .cbar{bottom:94px}
 @media (max-width:900px){.phone{height:calc(100dvh - var(--toph,58px));zoom:1;width:100%;border:0;border-radius:0;box-shadow:none} .sbar{display:none} .phone .bnav{padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))} .phone .bnav::after{display:none} .phone .cbar{bottom:calc(76px + env(safe-area-inset-bottom,0px))}}
+
+/* ===== التحليلات ===== */
+.head .seg{flex:none}
+.chg{font-size:12px;font-weight:800} .chg.up{color:var(--ok)} .chg.down{color:var(--bad)}
+.achart{display:flex;align-items:flex-end;gap:3px;height:200px;padding-top:10px}
+.achart div{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:stretch;position:relative}
+.achart span{display:block;width:100%} .achart .s1{background:var(--brand);border-radius:0 0 3px 3px;order:2} .achart .s2{background:var(--accent);border-radius:4px 4px 0 0;order:1}
+.achart small{order:3;font-size:9.5px;color:var(--muted);text-align:center;white-space:nowrap;height:14px;overflow:visible}
+.achart div:hover span{filter:brightness(.9)}
+.hb{display:grid;grid-template-columns:96px 1fr 92px;gap:8px;align-items:center;margin:8px 0;font-size:13px}
+.hb i{height:10px;border-radius:6px;background:var(--panel-2);overflow:hidden} .hb b{display:block;height:100%;background:var(--brand);border-radius:6px}
+.hb em{font-style:normal;font-weight:800;text-align:end}
+.hchart{display:flex;align-items:flex-end;gap:3px;height:120px}
+.hchart div{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px}
+.hchart span{width:100%;background:color-mix(in srgb,var(--brand) 45%,transparent);border-radius:4px 4px 2px 2px} .hchart span.pk{background:var(--brand)}
+.hchart small{font-size:10px;color:var(--muted);height:12px}
+.reps{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.rep{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:14px;background:var(--panel-2);box-shadow:var(--sh)}
+.rep:hover{box-shadow:var(--sh2)} .rep small{color:var(--muted);font-size:11.5px}
 </style>
 </head>
 <body>
@@ -445,7 +464,7 @@ html[data-theme="ocean"]{--gold:#f5c451;--gold-bg:#3a2f12}
 
   <section id="v-store" role="tabpanel" aria-labelledby="m-store" class="view" hidden>
     <div class="sub-nav">
-      <div class="seg scrollseg" id="ownerTabs" role="group" aria-label="شاشات البقالة"><button data-o="pos" class="on" aria-pressed="true">نقطة البيع</button><button data-o="dash" aria-pressed="false">لوحة القيادة</button><button data-o="products" aria-pressed="false">المنتجات والباركود</button><button data-o="wh" aria-pressed="false">المستودعات</button><button data-o="sup" aria-pressed="false">الموردون</button><button data-o="promo" aria-pressed="false">العروض والقسائم</button><button data-o="tax" aria-pressed="false">الضريبة والإعدادات</button><button data-o="set" aria-pressed="false">الإعدادات</button></div>
+      <div class="seg scrollseg" id="ownerTabs" role="group" aria-label="شاشات البقالة"><button data-o="pos" class="on" aria-pressed="true">نقطة البيع</button><button data-o="dash" aria-pressed="false">لوحة القيادة</button><button data-o="an" aria-pressed="false">التحليلات والتقارير</button><button data-o="products" aria-pressed="false">المنتجات والباركود</button><button data-o="wh" aria-pressed="false">المستودعات</button><button data-o="sup" aria-pressed="false">الموردون</button><button data-o="promo" aria-pressed="false">العروض والقسائم</button><button data-o="tax" aria-pressed="false">الضريبة</button><button data-o="set" aria-pressed="false">الإعدادات</button></div>
       <label class="storesel"><span class="lg" id="selLogo">ي</span><select id="storeSel" aria-label="البقالة الحالية"></select></label>
     </div>
     <div id="o-pos">
@@ -474,6 +493,7 @@ html[data-theme="ocean"]{--gold:#f5c451;--gold-bg:#3a2f12}
     <div id="o-sup" hidden></div>
     <div id="o-promo" hidden></div>
     <div id="o-tax" hidden></div>
+    <div id="o-an" hidden></div>
     <div id="o-set" hidden></div>
   </section>
 
@@ -967,7 +987,7 @@ function plusSheet() {
 // ===== تطبيق البقالة: نقطة البيع ولوحة القيادة والمنتجات =====
 let cur = 0, P = DATA[0], byKey = BYK[0]; const S = () => STORES[cur];
 let posView = "all"; const bill = [];
-const OTABS = ["pos", "dash", "products", "wh", "sup", "promo", "tax", "set"];
+const OTABS = ["pos", "dash", "products", "wh", "sup", "promo", "tax", "an", "set"];
 $("#ownerTabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; press($("#ownerTabs"), b); OTABS.forEach((k) => ($("#o-" + k).hidden = k !== b.dataset.o)); };
 const sellables = () => P.flatMap((p) => opts(p).map((o) => ({ p, o, stock: Math.floor(p.stock / o.units) })));
 $("#posView").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; posView = b.dataset.k; press($("#posView"), b); renderPos(); };
@@ -1314,7 +1334,7 @@ $("#adminBody").addEventListener("click", (e) => {
   if (d.ur) toast("أُرسل رابط إعادة تعيين كلمة المرور إلى " + d.ur);
 });
 
-function renderOwner() { fillSel(); renderPos(); renderDash(); renderProducts(); renderWh(); renderSup(); renderPromo(); renderTax(); renderSettings(); renderAdmin(); }
+function renderOwner() { fillSel(); renderPos(); renderDash(); renderProducts(); renderWh(); renderSup(); renderPromo(); renderTax(); renderSettings(); renderAn(); renderAdmin(); }
 
 
 // ===== إعدادات البقالة (مدير البقالة) =====
@@ -1358,6 +1378,57 @@ $("#o-set").addEventListener("click", (e) => { const b = e.target.closest("butto
 $("#o-set").addEventListener("submit", (e) => { e.preventDefault(); const f = e.target;
   if (!/^05\d{8}$/.test(f.ph.value)) return toast("الجوال: 05 ثم ٨ أرقام");
   S().team.push({ n: f.n.value.trim(), ph: f.ph.value, r: f.r.value }); toast("أُضيف العضو"); renderSettings(); });
+
+// ===== التحليلات والإحصائيات والتقارير =====
+let anDays = 30;
+const rnd = (a) => { const x = Math.sin(a * 9301 + 49297) * 233280; return x - Math.floor(x); };
+function anData(st, days, off = 0) {
+  const wk = [1.05, 0.95, 0.9, 0.92, 1, 1.25, 1.4], base = st.sales / 30, si = STORES.indexOf(st);
+  const daily = Array.from({ length: days }, (_, i) => { const d = new Date(TODAY - (days - 1 - i + off) * DAY), k = st.seed * 1000 + Math.round((TODAY - (days - 1 - i + off) * DAY) / DAY);
+    const rev = base * wk[(d.getDay() + 1) % 7] * (0.8 + rnd(k) * 0.4), app = rev * (0.32 + rnd(k + 7) * 0.12);
+    return { d, rev, app, pos: rev - app, inv: Math.round(rev / (24 + rnd(k + 3) * 8)) }; });
+  const rev = daily.reduce((a, x) => a + x.rev, 0), inv = daily.reduce((a, x) => a + x.inv, 0), app = daily.reduce((a, x) => a + x.app, 0);
+  const tot = P.reduce((a, p) => a + p.rate * p.price, 0);
+  const prods = P.map((p, j) => { const sh = p.rate * p.price / tot * (0.85 + rnd(st.seed * 77 + j + off) * 0.3), r = rev * sh; return { p, rev: r, units: Math.round(r / p.price), profit: r - Math.round(r / p.price) * p.cost * 1.15 }; }).sort((a, b) => b.rev - a.rev);
+  const cats = {}; prods.forEach((x) => (cats[x.p.cat] = (cats[x.p.cat] || 0) + x.rev));
+  const hours = Array.from({ length: 18 }, (_, h) => { const hh = h + 7; return (hh >= 19 && hh <= 22 ? 1.6 : hh >= 11 && hh <= 13 ? 1.1 : hh < 9 ? 0.5 : 0.8) * (0.85 + rnd(st.seed + hh) * 0.3); });
+  return { daily, rev, inv, app, profit: prods.reduce((a, x) => a + x.profit, 0), prods, cats, hours, cust: Math.round(inv * 0.42), newc: Math.round(inv * 0.42 * (0.18 + rnd(st.seed + off) * 0.1)) };
+}
+const pct = (a, b) => { const v = b ? (a - b) / b * 100 : 0; return `<span class="chg ${v >= 0 ? "up" : "down"}">${v >= 0 ? "▲" : "▼"} ${N(Math.abs(v).toFixed(1))}٪</span>`; };
+function renderAn() {
+  const st = S(), A = anData(st, anDays), B = anData(st, anDays, anDays), mx = Math.max(...A.daily.map((x) => x.rev)), cmx = Math.max(...Object.values(A.cats)), hmx = Math.max(...A.hours);
+  const step = anDays > 30 ? 7 : anDays > 7 ? 3 : 1, fd = (d) => d.toLocaleDateString("ar-SA", { day: "numeric", month: "short" });
+  const pays = [["نقدًا", 0.38], ["مدى", 0.54], ["Apple Pay", 0.08]], slow = A.prods.slice().reverse().slice(0, 5), low = P.filter((p) => p.stock <= p.min);
+  $("#o-an").innerHTML = `<div class="head"><div><h1>التحليلات والتقارير <span class="demo-tag">بيانات تجريبية</span></h1><div class="sub">${esc(st.name)} · مقارنة بالفترة السابقة</div></div>
+    <div class="seg" id="anP" role="group" aria-label="الفترة">${[[7, "٧ أيام"], [30, "٣٠ يومًا"], [90, "٩٠ يومًا"]].map(([d, t]) => `<button data-and="${d}" class="${d === anDays ? "on" : ""}" aria-pressed="${d === anDays}">${t}</button>`).join("")}</div></div>
+  <div class="grid g4">${[["المبيعات", SAR(A.rev), pct(A.rev, B.rev)], ["عدد الفواتير", N(A.inv), pct(A.inv, B.inv)], ["متوسط السلة", SAR(A.rev / A.inv), pct(A.rev / A.inv, B.rev / B.inv)], ["مجمل الربح", SAR(A.profit), `<span class="muted" style="font-size:12px">هامش ${N((A.profit / A.rev * 100).toFixed(1))}٪</span>`],
+    ["طلبات التطبيق", SAR(A.app), `<span class="muted" style="font-size:12px">${N((A.app / A.rev * 100).toFixed(0))}٪ من المبيعات</span>`], ["العملاء", N(A.cust), `<span class="muted" style="font-size:12px">${N(A.newc)} جديد</span>`], ["ضريبة المخرجات", SAR(A.rev / 1.15 * 0.15), ""], ["قيمة المخزون", SAR(P.reduce((a, p) => a + p.stock * p.cost, 0)), `<span class="muted" style="font-size:12px">${N(low.length)} تحت الحد</span>`]]
+    .map(([l, v, c]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div>${c}</div>`).join("")}</div>
+  <div class="card mt"><h2>المبيعات اليومية <small class="muted" style="font-weight:500">■ نقطة البيع &nbsp; <span style="color:var(--accent)">■</span> التطبيق</small></h2>
+    <div class="achart">${A.daily.map((x, i) => `<div title="${fd(x.d)}: ${SAR(x.rev)} · ${N(x.inv)} فاتورة"><span class="s1" style="height:${x.pos / mx * 100}%"></span><span class="s2" style="height:${x.app / mx * 100}%"></span>${i % step === 0 ? `<small>${fd(x.d)}</small>` : "<small>&nbsp;</small>"}</div>`).join("")}</div></div>
+  <div class="grid mt" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
+    <div class="card"><h2>المبيعات حسب الصنف</h2>${Object.entries(A.cats).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<div class="hb"><span>${esc(c)}</span><i><b style="width:${v / cmx * 100}%"></b></i><em>${SAR(v)}</em></div>`).join("")}</div>
+    <div class="card"><h2>أوقات الذروة</h2><div class="hchart">${A.hours.map((v, h) => `<div title="${h + 7}:00"><span style="height:${v / hmx * 100}%" class="${v / hmx > 0.85 ? "pk" : ""}"></span><small>${(h + 7) % 3 === 0 ? N(h + 7) : ""}</small></div>`).join("")}</div>
+      <p class="muted" style="font-size:12.5px">الذروة بين ٧ و١٠ مساءً. جدول كاشيرًا إضافيًا في هذا الوقت.</p>
+      <h2 class="mt">طرق الدفع</h2>${pays.map(([t, v]) => `<div class="hb"><span>${t}</span><i><b style="width:${v * 100}%"></b></i><em>${N(Math.round(v * 100))}٪</em></div>`).join("")}</div>
+  </div>
+  <div class="grid mt" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+    <div class="card"><h2>الأكثر مبيعًا</h2><div class="tbl"><table><thead><tr><th>المنتج</th><th>الكمية</th><th>المبيعات</th><th>الربح</th></tr></thead><tbody>${A.prods.slice(0, 8).map((x) => `<tr><td><div style="display:flex;gap:8px;align-items:center"><span class="mini">${`<img src="${x.p.img}" alt="">`}</span>${esc(x.p.name)}</div></td><td>${N(x.units)}</td><td><b>${SAR(x.rev)}</b></td><td style="color:var(--ok)">${SAR(x.profit)}</td></tr>`).join("")}</tbody></table></div></div>
+    <div class="card"><h2>بطيئة الحركة</h2><div class="list">${slow.map((x) => `<div class="bl"><span class="mini"><img src="${x.p.img}" alt=""></span><div style="flex:1;min-width:0"><div class="t">${esc(x.p.name)}</div><div class="s">${N(x.units)} حبة في ${N(anDays)} يومًا · المخزون ${N(x.p.stock)}</div></div><button class="btn sm ghost" data-anoff="${x.p.bc}">عرض -١٥٪</button></div>`).join("")}</div></div>
+  </div>
+  <div class="card mt"><h2>التقارير</h2><div class="reps">${[["sales", "تقرير المبيعات اليومية"], ["products", "تقرير المنتجات والأرباح"], ["stock", "تقرير المخزون"], ["vat", "تقرير ضريبة القيمة المضافة"], ["cats", "تقرير الأصناف"]].map(([k, t]) => `<button class="rep" data-rep="${k}">${ic("receipt")}<b>${t}</b><small>CSV · آخر ${N(anDays)} يومًا</small></button>`).join("")}</div></div>`;
+}
+$("#o-an").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  if (d.and) { anDays = +d.and; renderAn(); }
+  if (d.anoff) { const p = P.find((x) => x.bc === d.anoff); p.offer = 15; p.offEnd = TODAY + 7 * DAY; rebuildK(cur); byKey = BYK[cur]; toast("أُطلق عرض -١٥٪ على " + p.name); renderOwner(); draw(); }
+  if (d.rep) { const A = anData(S(), anDays), f = (n) => n.toFixed(2);
+    const R = { sales: [["التاريخ", "المبيعات", "نقطة البيع", "التطبيق", "الفواتير"], ...A.daily.map((x) => [x.d.toISOString().slice(0, 10), f(x.rev), f(x.pos), f(x.app), x.inv])],
+      products: [["الباركود", "المنتج", "الكمية", "المبيعات", "الربح"], ...A.prods.map((x) => [x.p.bc, x.p.name, x.units, f(x.rev), f(x.profit)])],
+      stock: [["الباركود", "المنتج", "المخزون", "الحد الأدنى", "التكلفة", "القيمة"], ...P.map((p) => [p.bc, p.name, p.stock, p.min, p.cost, f(p.stock * p.cost)])],
+      vat: [["البند", "القيمة"], ["المبيعات شاملة", f(A.rev)], ["المبيعات قبل الضريبة", f(A.rev / 1.15)], ["ضريبة المخرجات", f(A.rev / 1.15 * 0.15)]],
+      cats: [["الصنف", "المبيعات"], ...Object.entries(A.cats).map(([c, v]) => [c, f(v)])] }[d.rep];
+    const csv = "\ufeff" + R.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n"), a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a.download = d.rep + "-" + anDays + "d.csv"; document.body.appendChild(a); a.click(); a.remove(); toast("نُزّل التقرير"); } });
 
 // ===== إدارة المنصة: الطلبات والإعدادات =====
 const AH = {
