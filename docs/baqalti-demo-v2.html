@@ -429,6 +429,13 @@ html[data-theme="ocean"]{--gold:#f5c451;--gold-bg:#3a2f12}
 tr.tot td{font-weight:800;border-top:2px solid var(--line-2)} tr.net td{font-size:16px} tr.net.pos td b{color:var(--ok)} tr.net.neg td b{color:var(--bad)}
 .coa{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px} .coa div{display:flex;flex-direction:column;gap:4px} .coa a{color:var(--ink);text-decoration:none;font-size:13px} .coa a:hover{color:var(--brand-text)}
 .coa a span{color:var(--muted);font-size:11.5px;margin-inline-end:4px}
+
+/* ===== شركاء التوصيل ===== */
+.dopt{align-items:center} .dopt .ot small{display:flex;align-items:center;gap:3px} .dopt .ot small svg.i{width:13px;height:13px} .dopt .tag{font-size:10px;padding:1px 6px;vertical-align:middle}
+.dlogo{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-weight:800;color:#fff;flex:none;font-size:16px;box-shadow:var(--sh)}
+.dlogo.own{background:var(--brand);color:var(--brand-ink)} .dlogo svg.i{width:18px;height:18px}
+.dlogo.p-sar{background:#e0533d} .dlogo.p-wsl{background:#2f8f6b} .dlogo.p-msh{background:#4b5fc9}
+.pbadge{display:flex;align-items:center;gap:8px;margin-top:10px;padding:8px 10px;border-radius:12px;background:var(--panel-2);font-size:12.5px} .pbadge .dlogo{width:28px;height:28px;font-size:13px}
 </style>
 </head>
 <body>
@@ -574,6 +581,7 @@ const STORES = [
   { id: "nar", name: "بقالة النرجس", district: "النرجس", owner: "سالم", km: 1.4, fee: 5, min: 30, open: true, active: true, mult: 0.97, stockMul: 1.4, seed: 3, rating: 4.6, reviews: 510, offers: ["2000000000152"], sales: 51200, orders: 318 },
   { id: "mal", name: "ميني ماركت الملقا", district: "الملقا", owner: "نورة", km: 2.8, fee: 0, min: 50, open: true, active: true, mult: 1.04, stockMul: 0.8, seed: 5, rating: 4.7, reviews: 190, offers: ["2000000000213", "2000000000183"], sales: 27900, orders: 143 },
   { id: "rab", name: "تموينات الربوة", district: "الربوة", owner: "خالد", km: 4.9, fee: 10, min: 20, open: false, active: true, mult: 0.99, stockMul: 0.6, seed: 2, rating: 4.3, reviews: 64, offers: [], sales: 12300, orders: 41 },
+  { id: "ham", name: "سوبرماركت الحمراء", district: "الحمراء", owner: "ماجد", km: 9.4, fee: 0, min: 40, open: true, active: true, mult: 0.95, stockMul: 2, seed: 7, rating: 4.7, reviews: 1240, offers: ["2000000000152"], sales: 96500, orders: 704, ownDelivery: false },
 ];
 const build = (st) => CATALOG.map((r, i) => ({ bc: r[0], name: r[1], cat: r[2], sup: r[3], cost: r[4], price: r[5], rate: r[6], shelf: r[7], img: IMGS[r[0]],
   packs: r[8].map((k, j) => ({ id: r[0] + "-" + j, name: k[0], units: k[1], price: k[2], bc: "2" + r[0].slice(1, 12) + (j + 1) })),
@@ -588,7 +596,7 @@ const img = (p, cls = "") => `<div class="pimg ${cls}"><img src="${p.img}" alt="
 const CATS = [...new Set(CATALOG.map((r) => r[2]))];
 const CAT_IMG = { "ألبان": "6281007032261", "زبادي وحلويات": "6281007040655", "أجبان وزبدة": "2000000000138", "عصائر": "2000000000152", "مخبوزات": "2000000000183", "آيس كريم": "2000000000213", "مواد غذائية": "2000000000220" };
 const eta = (st) => { const a = 15 + Math.round(st.km * 5); return `${N(a)}-${N(a + 10)} د`; };
-const feeTxt = (st) => (st.fee ? "توصيل " + SAR(st.fee) : `<span class="free">توصيل مجاني</span>`);
+const feeTxt = (st) => { if (typeof dlvOpts === "function" && st.radius) { const os = dlvOpts(st); if (!os.length) return "استلام فقط"; const m = os[0].fee; return m ? (ownOk(st) ? "توصيل " : "توصيل من ") + SAR(m) : `<span class="free">توصيل مجاني</span>`; } return st.fee ? "توصيل " + SAR(st.fee) : `<span class="free">توصيل مجاني</span>`; };
 
 // ===== تطبيق العميل =====
 const cart = {}; let cartStore = -1;           // سلة واحدة لبقالة واحدة
@@ -641,10 +649,11 @@ function take(p, u) {
 const rebuildK = (si) => { const m = {}; DATA[si].forEach((p) => opts(p).forEach((o) => (m[o.key] = { p, o }))); BYK[si] = m; };
 // إعدادات المنصة العامة (يتحكم بها مدير المنصة)
 const PLAT = { name: "بقالتي الذكية", maint: false, signup: true, review: true, commission: 6, maxKm: 6, cancelMin: 5, support: "920000000",
-  gw: { cash: true, mada: true, apple: true, stc: false }, notify: { sms: true, push: true, email: false }, minVersion: "2.4",
+  gw: { cash: true, mada: true, apple: true, stc: false },
+  partners: [{ id: "sar", name: "سريع", base: 6, perKm: 1.1, speed: 1, rating: 4.7, on: true, promo: 0 }, { id: "wsl", name: "وصّل", base: 5, perKm: 1.4, speed: 1.2, rating: 4.5, on: true, promo: 50 }, { id: "msh", name: "مشوار", base: 9, perKm: 0.8, speed: 0.85, rating: 4.8, on: true, promo: 0 }], notify: { sms: true, push: true, email: false }, minVersion: "2.4",
   banners: [{ on: true, t: "خصم ٢٥٪ على ألبان الصباح", s: "من بقالة الياسمين، لفترة محدودة" }, { on: true, t: "توصيل مجاني طوال الأسبوع", s: "من ميني ماركت الملقا" }, { on: true, t: "١٠٪ على طلبك الأول", s: "استخدم الكود BAQALA10 عند الدفع" }] };
-const stDef = (st) => Object.assign(st, { pay: { cash: true, mada: true, apple: false }, pickup: true, from: "07:00", to: "24:00", prep: 15, radius: 5, phone: "05" + String(51234567 + st.seed * 1111).slice(0, 8),
-  wa: true, autoAccept: false, lowAlert: true, expDays: 7, receipt: "شكرًا لتسوقكم معنا", vatNo: "3" + String(100000000000 + st.seed * 7919337).slice(0, 12) + "3", cr: "10" + String(10293847 + st.seed * 311).padStart(8, "0"),
+const stDef = (st) => Object.assign(st, { ownDelivery: st.ownDelivery !== false, pay: { cash: true, mada: true, apple: false }, pickup: true, from: "07:00", to: "24:00", prep: 15, radius: 5, phone: "05" + String(51234567 + st.seed * 1111).slice(0, 8),
+  wa: true, partnersOn: true, pIds: { sar: true, wsl: true, msh: true }, autoAccept: false, lowAlert: true, expDays: 7, receipt: "شكرًا لتسوقكم معنا", vatNo: "3" + String(100000000000 + st.seed * 7919337).slice(0, 12) + "3", cr: "10" + String(10293847 + st.seed * 311).padStart(8, "0"),
   team: [{ n: st.owner, r: "owner", ph: "0550000001" }, { n: "كاشير " + st.district, r: "cashier", ph: "0550000002" }, { n: "أمين مخزن " + st.district, r: "stock", ph: "0550000003" }, { n: "مندوب " + st.district, r: "driver", ph: "0550000004" }] });
 STORES.forEach(stDef);
 // القسائم: قسيمة المنصة + قسائم كل بقالة (يديرها المالك)
@@ -736,24 +745,25 @@ const go = (n, extra = {}) => { hist.push(route); route = { n, ...extra }; draw(
 const back = () => { route = hist.pop() || { n: "home" }; draw(true); };
 function storeCard({ st, i }) {
   const ps = DATA[i], pics = [...ps.filter((p) => p.offer), ...ps].slice(0, 3);
-  return `<button class="store" data-store="${i}" aria-label="${esc(st.name)}، تقييم ${st.rating}، ${eta(st)}، ${st.fee ? "توصيل " + st.fee + " ريال" : "توصيل مجاني"}${st.open ? "" : "، مغلقة"}" ${st.open ? "" : 'aria-disabled="true"'}>
+  return `<button class="store" data-store="${i}" aria-label="${esc(st.name)}، تقييم ${st.rating}، ${eta(st)}، ${minFee(st) ? "توصيل " + minFee(st) + " ريال" : "توصيل مجاني"}${st.open ? "" : "، مغلقة"}" ${st.open ? "" : 'aria-disabled="true"'}>
     <div class="cover">${pics.map((p) => `<span><img src="${p.img}" alt="" loading="lazy"></span>`).join("")}
       ${st.offers.length ? `<span class="ribbon">خصم حتى ٢٥٪</span>` : ""}${st.open ? "" : `<span class="closed">مغلقة الآن · تفتح 4 م</span>`}<span class="logo2">${esc(st.district.replace(/^ال/, "")[0])}</span></div>
     <div class="sbody"><b>${esc(st.name)}</b>
       <div class="meta"><span class="star">★ ${N(st.rating)}</span><span>(${N(st.reviews)}+)</span><span>${ic("clock")}${eta(st)}</span><span>${N(st.km)} كم</span></div>
       <div class="meta"><span>${ic("bike")}${feeTxt(st)}</span><span>الحد الأدنى ${SAR(st.min)}</span></div>
-      <div class="tags">${st.offers.length ? `<span class="tag">${N(st.offers.length)} عروض</span>` : ""}${!st.fee ? '<span class="tag g">توصيل مجاني</span>' : ""}${st.km > 4 ? '<span class="tag b">استلام فقط</span>' : ""}</div></div></button>`;
+      <div class="tags">${st.offers.length ? `<span class="tag">${N(st.offers.length)} عروض</span>` : ""}${minFee(st) === 0 ? '<span class="tag g">توصيل مجاني</span>' : ""}${!ownOk(st) && canDeliver(st) ? '<span class="tag b">توصيل عبر شركاء التوصيل</span>' : !canDeliver(st) ? '<span class="tag b">استلام فقط</span>' : ""}</div></div></button>`;
 }
 const prodCard = (si, p, why) => { const o = opts(p)[0];
   return `<button class="pc" data-prod="${si}|${p.bc}" aria-label="${esc(p.name)} من ${esc(STORES[si].name)}، ${o.price} ريال">${p.offer ? `<span class="off">-${N(p.offer)}٪</span>` : ""}${favBtn(si, p)}${img(p)}<b>${esc(p.name)}</b>
     <span class="prs ${o.price < o.orig ? "sale" : ""}">${priceHtml(o)}</span><small>${why ? `<span class="why">${esc(why)}</span>` : esc(STORES[si].name)}</small>
     <span class="cfoot">${dlv(STORES[si])}<span class="cartb ${inCart(si, p.bc) ? "n" : ""}" role="button" tabindex="0" data-plus="${si}|${p.bc}" aria-label="أضف ${esc(p.name)} إلى السلة">${inCart(si, p.bc) ? N(inCart(si, p.bc)) : ic("cart")}</span></span></button>`; };
-const dlv = (st) => `<span class="dlv">${ic("bike")}${st.fee ? "توصيل " + SAR(st.fee) : "توصيل مجاني"}</span>`;
+const dlv = (st) => { const m = minFee(st); return `<span class="dlv">${ic("bike")}${m === null ? "استلام فقط" : m ? (ownOk(st) ? "توصيل " : "توصيل من ") + SAR(m) : "توصيل مجاني"}</span>`; };
+const minFee = (st) => { const os = dlvOpts(st); return os.length ? os[0].fee : null; };
 
 function vHome() {
   const fs = { near: (a, b) => a.st.km - b.st.km, rate: (a, b) => b.st.rating - a.st.rating };
   let list = visibleStores();
-  if (fchip === "free") list = list.filter(({ st }) => !st.fee); if (fchip === "offers") list = list.filter(({ st }) => st.offers.length); if (fchip === "open") list = list.filter(({ st }) => st.open);
+  if (fchip === "free") list = list.filter(({ st }) => minFee(st) === 0); if (fchip === "offers") list = list.filter(({ st }) => st.offers.length); if (fchip === "open") list = list.filter(({ st }) => st.open);
   list.sort(fs[fchip] || fs.near); list.sort((a, b) => b.st.open - a.st.open);
   const deals = visibleStores().flatMap(({ i }) => DATA[i].filter((p) => p.offer).map((p) => [i, p]));
   const past = orders.filter((o) => o.stage >= 3).slice(0, 4);
@@ -789,7 +799,7 @@ function vStore() {
   return `<div class="shero">${pics.map((p) => `<span><img src="${p.img}" alt=""></span>`).join("")}
     <div class="tb"><button class="ibtn" data-back aria-label="رجوع">${ic("back")}</button><button class="ibtn" id="stSearch" aria-label="بحث في البقالة">${ic("search")}</button></div></div>
   <div class="sinfo"><h1>${esc(st.name)}</h1><div class="meta"><span class="star">★ ${N(st.rating)}</span><span>(${N(st.reviews)}+ تقييم)</span><span>حي ${esc(st.district)}</span><span>${N(st.km)} كم</span>${st.open ? '<span class="pill p-ok">مفتوح</span>' : '<span class="pill p-bad">مغلق</span>'}</div>
-    <div class="row3"><div><b>${eta(st)}</b>التوصيل</div><div><b>${st.fee ? SAR(st.fee) : '<span class="free">مجاني</span>'}</b>رسوم التوصيل</div><div><b>${SAR(st.min)}</b>الحد الأدنى</div></div></div>
+    <div class="row3"><div><b>${dlvOpts(st).length ? N(dlvOpts(st)[0].eta) + "-" + N(dlvOpts(st)[0].eta + 10) + " د" : "—"}</b>${ownOk(st) ? "التوصيل" : "عبر الشركاء"}</div><div><b>${minFee(st) === null ? "استلام" : minFee(st) ? (ownOk(st) ? "" : "من ") + SAR(minFee(st)) : '<span class="free">مجاني</span>'}</b>رسوم التوصيل</div><div><b>${SAR(st.min)}</b>الحد الأدنى</div></div></div>
   <div class="vch">${st.offers.length ? `<div>${ic("tag")} خصم ٢٥٪ على منتجات مختارة</div>` : ""}${st.coupons.filter((c) => c.active).map((c) => `<div role="button" tabindex="0" data-usecp="${c.code}">${ic("gift")} ${c.code} · ${cpText(c)}</div>`).join("")}<div role="button" tabindex="0" data-usecp="BAQALA10">${ic("gift")} BAQALA10 · ١٠٪</div>${!st.fee ? `<div>${ic("bike")} توصيل مجاني</div>` : ""}</div>
   ${st.aiRecs ? (() => { const rs = suggest(si, 8); return rs.length ? `<div class="sec"><div class="sech">مقترح لك</div><div class="hscroll">${rs.map((r) => prodCard(r.si, r.p, r.why)).join("")}</div></div>` : ""; })() : ""}
   <nav class="stabs" id="stabs" aria-label="أقسام البقالة">${secs.map(([c], k) => `<button data-sec="${k}" class="${k ? "" : "on"}">${esc(c)}</button>`).join("")}</nav>
@@ -827,7 +837,7 @@ function vList() {
   <div class="box"><textarea id="bulkT" class="inp" rows="3" placeholder="اكتب أو الصق قائمتك هنا: كل عنصر في سطر، أو افصل بفاصلة أو «و»&#10;مثال: ٢ حليب، خبز، زبادي ×4" aria-label="قائمة نصية"></textarea>
     <button class="btn w" id="bulkAdd" type="button" style="margin-top:8px">إضافة إلى القائمة</button>
     <div class="list mt">${L.items.map((x, k) => `<div class="litem ${x.done ? "done" : ""}"><label><input type="checkbox" data-ldone="${k}" ${x.done ? "checked" : ""}> <b>${esc(x.t)}</b></label><span class="muted">× ${N(x.q)}</span><button class="btn sm ghost" data-ldel="${k}" aria-label="حذف ${esc(x.t)}">${ic("x")}</button></div>`).join("") || '<p class="muted">القائمة فارغة.</p>'}</div></div>
-  ${left && best ? `<div class="box"><h4>أفضل بقالة لقائمتك</h4>${qs.slice(0, 3).map((g, k) => `<div class="line"><div style="flex:1"><div class="t">${k === 0 ? '<span class="pill p-ok">الأفضل</span> ' : ""}${esc(g.st.name)}</div><div class="s">متوفر ${N(g.hit)} من ${N(left)} · ${N(g.st.km)} كم · ${g.st.fee ? "توصيل " + SAR(g.st.fee) : '<span style="color:var(--ok)">توصيل مجاني</span>'}</div></div><b class="pr">${SAR(g.total)}</b></div>`).join("")}
+  ${left && best ? `<div class="box"><h4>أفضل بقالة لقائمتك</h4>${qs.slice(0, 3).map((g, k) => `<div class="line"><div style="flex:1"><div class="t">${k === 0 ? '<span class="pill p-ok">الأفضل</span> ' : ""}${esc(g.st.name)}</div><div class="s">متوفر ${N(g.hit)} من ${N(left)} · ${N(g.st.km)} كم · ${minFee(g.st) ? "توصيل " + SAR(minFee(g.st)) : '<span style="color:var(--ok)">توصيل مجاني</span>'}</div></div><b class="pr">${SAR(g.total)}</b></div>`).join("")}
     <div class="list mt">${best.m.map(({ x, p }) => `<div class="litem"><span class="mini">${p ? `<img src="${p.img}" alt="">` : ""}</span><span style="flex:1;min-width:0"><b>${esc(x.t)}</b><small class="muted" style="display:block">${p ? esc(p.name) : "غير متوفر في هذه البقالة"}</small></span>${p ? `<b class="pr">${SAR(opts(p)[0].price * x.q)}</b>` : ""}</div>`).join("")}</div>
     <button class="btn w lg mt" id="listToCart" data-si="${best.i}">أضف المتوفر إلى السلة من ${esc(best.st.name)}</button></div>` : ""}`;
 }
@@ -850,7 +860,7 @@ function vOrders() {
       <div class="stl">${labels.map((l, k) => `<span class="${k <= o.stage ? "on" : ""}">${l}</span>`).join("")}</div>
       ${!pk ? `<div class="map" aria-label="خريطة توضيحية لموقع المندوب"><svg viewBox="0 0 100 60" preserveAspectRatio="none"><path d="M0 20h100M0 44h100M30 0v60M68 0v60" stroke="#fff" stroke-width="3" opacity=".9"/><path d="M80 28 L70 40 L52 54 L26 70" stroke="var(--brand)" stroke-width="1.6" fill="none" stroke-dasharray="3 2"/></svg>
         <span class="courier" style="left:${100 - pos[0]}%;top:${pos[1] * 0.85}%">${ic(o.stage >= 2 ? "bike" : "store")}</span><span class="courier" style="left:${100 - 24}%;top:${70 * .85}%;background:var(--ok);box-shadow:none">${ic("home")}</span></div>
-        <div class="drv"><span class="av">ع</span><div style="flex:1"><b>عبدالله</b><div class="muted" style="font-size:12px">مندوب ${esc(st.name)} · ★ ٤٫٩</div></div><button class="ibtn" data-call aria-label="اتصال بالمندوب">${ic("phone")}</button></div>` : ""}
+        ${o.dlv ? `<div class="pbadge"><span class="dlogo p-${o.dlv.id}">${esc(o.dlv.name.slice(0, 1))}</span>${o.stage === 0 ? `سيُطلب مندوب من <b>${esc(o.dlv.name)}</b> فور قبول البقالة` : o.stage === 1 ? `طُلب مندوب من <b>${esc(o.dlv.name)}</b> وهو في الطريق للبقالة` : `التوصيل عبر <b>${esc(o.dlv.name)}</b>`}</div>` : ""}<div class="drv"><span class="av">${o.drv ? esc(o.drv.split("·").pop().trim().slice(0, 1)) : "ع"}</span><div style="flex:1"><b>${o.drv ? esc(o.drv.split("·").pop().trim()) : "عبدالله"}</b><div class="muted" style="font-size:12px">${o.dlv ? "مندوب " + esc(o.dlv.name) : "مندوب " + esc(st.name)} · ★ ٤٫٩</div></div><button class="ibtn" data-call aria-label="اتصال بالمندوب">${ic("phone")}</button></div>` : ""}
       <div class="line" style="margin-top:8px"><div style="flex:1"><div class="t">${esc(st.name)}</div><div class="s">${N(o.items.reduce((a, l) => a + l.q, 0))} منتجات · ${SAR(o.total)} · ${o.pay === "cash" ? "نقدًا" : "مدى"} عند الاستلام</div></div>
         ${o.stage < 3 ? `<button class="btn sm ghost" data-adv="${o.no}">محاكاة التقدم</button>` : ""}</div></div>`; };
   const pastCard = (o) => `<div class="box"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>${esc(STORES[o.si].name)}</b><div class="muted" style="font-size:12px">${o.mode === "pickup" ? "استلام" : "تم التوصيل"} · ${new Date(o.at).toLocaleDateString("ar-SA", { day: "numeric", month: "short" })} · #${N(o.no)}</div></div><b>${SAR(o.total)}</b></div>
@@ -872,14 +882,16 @@ function vCart() {
   if (!cartCount()) return `<div class="bar"><button class="ibtn" data-back aria-label="رجوع">${ic("back")}</button><h2>السلة</h2></div><div class="empty"><div class="ei">${ic("bag")}</div><b>سلتك فارغة</b>أضف منتجات من بقالتك المفضلة<br><button class="btn" style="margin-top:14px" data-r="home">تصفّح البقالات</button></div>`;
   if (!co.cp && co.pend) { const [c] = findCoupon(co.pend, cartStore); if (c) co.cp = c; }
   if (!STORES[cartStore].pickup && co.mode === "pickup") co.mode = "delivery";
+  if (co.mode === "delivery" && !canDeliver(STORES[cartStore]) && STORES[cartStore].pickup) co.mode = "pickup";
   { const po = payOpts(STORES[cartStore]); if (po.length && !po.some(([k]) => k === co.pay)) co.pay = po[0][0]; }
-  const st = STORES[cartStore], t = cartTotal(), fee = co.mode === "pickup" ? 0 : st.fee, disc = discOf(t, fee) + memD(t);
+  const st = STORES[cartStore], t = cartTotal(), fee = dfee(st), disc = discOf(t, fee) + memD(t);
   const sugg = DATA[cartStore].filter((p) => !inCart(cartStore, p.bc) && room(cartStore, p, opts(p)[0]) > 0).sort((a, b) => b.offer - a.offer).slice(0, 6);
   return `<div class="bar"><button class="ibtn" data-back aria-label="رجوع">${ic("back")}</button><h2>السلة<small>${esc(st.name)}</small></h2></div>
-  <div class="box" style="padding:6px"><div class="seg2" role="group" aria-label="طريقة الاستلام"><button data-mode="delivery" class="${co.mode === "delivery" ? "on" : ""}" aria-pressed="${co.mode === "delivery"}" ${st.km > 4 ? "disabled style=opacity:.4" : ""}>توصيل</button>${st.pickup ? `<button data-mode="pickup" class="${co.mode === "pickup" ? "on" : ""}" aria-pressed="${co.mode === "pickup"}">استلام من البقالة</button>` : ""}</div></div>
+  <div class="box" style="padding:6px"><div class="seg2" role="group" aria-label="طريقة الاستلام"><button data-mode="delivery" class="${co.mode === "delivery" ? "on" : ""}" aria-pressed="${co.mode === "delivery"}" ${canDeliver(st) ? "" : "disabled style=opacity:.4"}>توصيل</button>${st.pickup ? `<button data-mode="pickup" class="${co.mode === "pickup" ? "on" : ""}" aria-pressed="${co.mode === "pickup"}">استلام من البقالة</button>` : ""}</div></div>
   <div class="box"><h4>${co.mode === "pickup" ? "الاستلام من" : "التوصيل إلى"} <button class="btn sm ghost" id="editAddr">${co.mode === "pickup" ? "الاتجاهات" : "تعديل"}</button></h4>
     <div class="line" style="padding:0"><span class="ibtn">${ic("pin")}</span><div style="flex:1"><div class="t">${co.mode === "pickup" ? esc(st.name) : esc(co.addr) || '<span style="color:var(--bad)">أضف عنوان التوصيل</span>'}</div><div class="s">${co.mode === "pickup" ? "حي " + esc(st.district) + " · " + N(st.km) + " كم" : esc(co.name || "الاسم") + " · " + esc(co.phone || "الجوال")}</div></div></div>
-    <div class="fchips" style="padding:0;margin-top:10px">${[["now", co.mode === "pickup" ? "جاهز خلال ١٥ د" : "الآن · " + eta(st)], ["later", "مجدول: اليوم ٨ م"]].map(([k, t2]) => `<button class="fchip ${co.when === k ? "on" : ""}" aria-pressed="${co.when === k}" data-when="${k}">${ic("clock")}${t2}</button>`).join("")}</div></div>
+    <div class="fchips" style="padding:0;margin-top:10px">${[["now", co.mode === "pickup" ? "جاهز خلال ١٥ د" : "الآن · " + (curDlv(st) ? N(curDlv(st).eta) + "-" + N(curDlv(st).eta + 10) + " د" : eta(st))], ["later", "مجدول: اليوم ٨ م"]].map(([k, t2]) => `<button class="fchip ${co.when === k ? "on" : ""}" aria-pressed="${co.when === k}" data-when="${k}">${ic("clock")}${t2}</button>`).join("")}</div></div>
+  ${dlvBox(st)}
   <div class="box"><h4>المنتجات <a class="muted" style="font-size:13px;cursor:pointer" data-store="${cartStore}">أضف المزيد</a></h4>
     ${Object.entries(cart).map(([k, n]) => { const { p, o } = CK()[k]; return `<div class="line">${img(p)}<div style="flex:1;min-width:0"><div class="t">${esc(p.name)}</div><div class="s">${o.units > 1 ? esc(o.label) + " · " : ""}${SAR(o.price)}</div><b style="font-size:13.5px">${SAR(o.price * n)}</b></div>
       <div class="step" role="group" aria-label="كمية ${esc(p.name)}"><button data-ck="${k}" data-d="-1" aria-label="إنقاص ${esc(p.name)}">${n === 1 ? "🗑" : "−"}</button><b aria-live="polite">${N(n)}</b><button data-ck="${k}" data-d="1" aria-label="زيادة ${esc(p.name)}">+</button></div></div>`; }).join("")}
@@ -904,7 +916,7 @@ function draw(top) {
   // شريط السلة أو زر التأكيد
   const cb = $("#cbar"), cta = $("#cta"); if (cta) cta.remove();
   if (r === "cart" && cartCount()) {
-    const st = STORES[cartStore], t = cartTotal(), fee = co.mode === "pickup" ? 0 : st.fee, disc = discOf(t, fee) + memD(t), short = t < st.min;
+    const st = STORES[cartStore], t = cartTotal(), fee = dfee(st), disc = discOf(t, fee) + memD(t), short = t < st.min;
     cb.hidden = true;
     $("#phone").insertAdjacentHTML("beforeend", `<div class="cta" id="cta">${short ? `<div class="muted" style="font-size:12.5px;margin-bottom:6px">أضف ${SAR(st.min - t)} للوصول إلى الحد الأدنى</div>` : ""}<button class="btn w lg" id="place" ${short || !st.open || PLAT.maint || !payOpts(st).length ? "disabled" : ""}>${PLAT.maint ? "الطلبات متوقفة مؤقتًا" : st.open ? "تأكيد الطلب · " + SAR(t + fee - disc) : "البقالة مغلقة حاليًا"}</button></div>`);
   } else if (cartCount() && ["home", "store", "search", "offers"].includes(r)) {
@@ -930,9 +942,10 @@ function placeOrder() {
   if (miss) { err.textContent = miss; return detailsSheet(miss); }
   const bad = Object.entries(cart).find(([k]) => used(CK()[k].p.bc) > CK()[k].p.stock);
   if (bad) { err.textContent = "تغيّر المخزون: " + CK()[bad[0]].p.name + " لم يعد متوفرًا بالكمية المطلوبة"; return; }
-  const t = cartTotal(), fee = co.mode === "pickup" ? 0 : st.fee, disc = discOf(t, fee) + memD(t);
+  const t = cartTotal(), fee = dfee(st), disc = discOf(t, fee) + memD(t);
   const items = Object.entries(cart).map(([k, n]) => { const { p, o } = CK()[k]; take(p, n * o.units); learn(p, 5); return { key: k, name: p.name + (o.units > 1 ? " · " + o.label : ""), q: n, sum: o.price * n, c: n * o.units * p.cost, u: n * o.units, p }; });
-  orders.unshift({ no: ++orderNo, si: cartStore, items, total: t + fee - disc, mode: co.mode, pay: co.pay, stage: 0, at: Date.now(), name: co.name, addr: co.addr });
+  const dv = co.mode === "pickup" ? null : curDlv(st);
+  orders.unshift({ no: ++orderNo, si: cartStore, items, total: t + fee - disc, dlv: dv && !dv.own ? { id: dv.id, name: dv.name, fee: dv.fee } : null, mode: co.mode, pay: co.pay, stage: 0, at: Date.now(), name: co.name, addr: co.addr });
   if (typeof onSale === "function") onSale(cartStore, items, t + fee - disc, co.pay === "cash" ? "cash" : "bank", "app", "#" + orderNo); STORES[cartStore].orders++; Object.keys(cart).forEach((k) => delete cart[k]); if (co.cp) co.cp.uses++; cartStore = -1; co.cp = null; co.pend = ""; co.note = "";
   hist.length = 0; route = { n: "orders", tab: "now" }; draw(true); toast("تم إرسال طلبك إلى البقالة"); renderOwner();
 }
@@ -1002,6 +1015,7 @@ $("#scr").addEventListener("click", (e) => {
 $("#scr").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[role=button]")) { e.preventDefault(); e.target.click(); } });
 $("#scr").addEventListener("input", (e) => { if (e.target.id === "sq") { route.q = e.target.value; clearTimeout(window._sq); window._sq = setTimeout(draw, 200); } if (e.target.id === "note") co.note = e.target.value; });
 $("#scr").addEventListener("change", (e) => { if (e.target.name === "pay") { co.pay = e.target.value; draw(); }
+  if (e.target.name === "dlv") { co.dlv = e.target.value; return draw(); }
   if (e.target.id === "ssort") { route.sort = e.target.value; draw(); }
   if (e.target.dataset.ldone) { const x = LISTS[curList].items[+e.target.dataset.ldone]; x.done = e.target.checked; draw(); } });
 $("#bnav").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; hist.length = 0; route = { n: b.dataset.r }; draw(true); };
@@ -1061,6 +1075,23 @@ function addParsed(text, voice) {
   const L = LISTS[curList].items; its.forEach(({ t, q }) => { const ex = L.find((x) => x.t === t); ex ? (ex.q += q) : L.push({ t, q, done: false }); });
   toast(`أُضيف ${N(its.length)} ${its.length > 2 ? "عناصر" : "عنصر"} إلى القائمة`); if (route.n === "list") draw();
 }
+
+// ===== التوصيل عبر شركاء التوصيل =====
+const ownOk = (st) => st.ownDelivery && st.km <= st.radius;
+function dlvOpts(st) {
+  const ow = ownOk(st) ? [{ id: "own", name: "مندوب البقالة", fee: st.fee, eta: 15 + Math.round(st.km * 5), rating: st.rating, own: true }] : [];
+  const pa = st.partnersOn ? PLAT.partners.filter((p) => p.on && st.pIds[p.id] && st.km <= PLAT.maxKm * 2.5).map((p) => { const full = Math.round((p.base + p.perKm * st.km) * 2) / 2;
+    return { id: p.id, name: p.name, fee: p.promo ? Math.round(full * (100 - p.promo)) / 100 : full, full, promo: p.promo, eta: Math.round((10 + st.km * 4) * p.speed), rating: p.rating }; }) : [];
+  const all = [...ow, ...pa]; if (all.length) { const mf = Math.min(...all.map((x) => x.fee)), me = Math.min(...all.map((x) => x.eta)); all.forEach((x) => { x.cheap = x.fee === mf; x.fast = x.eta === me; }); }
+  return all.sort((a, b) => a.fee - b.fee || a.eta - b.eta);
+}
+const curDlv = (st) => { const os = dlvOpts(st); return os.find((x) => x.id === co.dlv) || os.find((x) => x.own) || os[0] || null; };
+const dfee = (st) => (co.mode === "pickup" ? 0 : (curDlv(st) || { fee: st.fee }).fee);
+const canDeliver = (st) => dlvOpts(st).length > 0;
+const dlvBox = (st) => { const os = dlvOpts(st), c = curDlv(st); if (co.mode === "pickup" || !os.length) return "";
+  return `<div class="box"><h4>خيارات التوصيل <small class="muted" style="font-weight:500;font-size:12px">${os.some((x) => !x.own) ? "عروض شركات التوصيل الآن" : ""}</small></h4>${os.map((x) => `<label class="opt dopt ${c.id === x.id ? "on" : ""}"><input type="radio" name="dlv" value="${x.id}" ${c.id === x.id ? "checked" : ""}>
+    <span class="dlogo ${x.own ? "own" : "p-" + x.id}">${x.own ? ic("store") : esc(x.name.slice(0, 1))}</span><span class="ot"><b>${esc(x.name)} ${x.cheap ? '<span class="tag g">الأرخص</span>' : ""}${x.fast ? ' <span class="tag b">الأسرع</span>' : ""}${x.promo ? ` <span class="tag">خصم ${N(x.promo)}٪</span>` : ""}</b><small>${ic("clock")} ${N(x.eta)}-${N(x.eta + 10)} د · ★ ${N(x.rating)}${x.own ? "" : " · مندوب من التطبيق"}</small></span>
+    <span class="op">${x.fee ? SAR(x.fee) : '<span class="free">مجاني</span>'}${x.promo ? `<s class="muted" style="display:block;font-size:11px;font-weight:500">${SAR(x.full)}</s>` : ""}</span></label>`).join("")}</div>`; };
 
 // ===== تطبيق البقالة: نقطة البيع ولوحة القيادة والمنتجات =====
 let cur = 0, P = DATA[0], byKey = BYK[0]; const S = () => STORES[cur];
@@ -1430,7 +1461,9 @@ function renderSettings() {
     hours: () => `<div class="card"><h2>ساعات العمل</h2>${chk("open", st.open, "البقالة مفتوحة الآن", "عند الإيقاف لا يستطيع العميل إتمام الطلب")}<div class="fg mt">${fld("from", st.from, "من", "time")}${fld("to", st.to, "إلى", "time")}${fld("prep", st.prep, "وقت التجهيز (دقيقة)", "number", 'min="5" max="120"')}</div>
       ${chk("autoAccept", st.autoAccept, "قبول الطلبات تلقائيًا", "بدون انتظار موافقة الكاشير")}</div>`,
     delivery: () => `<div class="card"><h2>التوصيل والاستلام</h2><div class="fg">${fld("fee", st.fee, "رسوم التوصيل (ر.س)", "number", 'min="0"')}${fld("min", st.min, "الحد الأدنى للطلب (ر.س)", "number", 'min="0"')}${fld("radius", st.radius, "نطاق التوصيل (كم)", "number", `min="1" max="${PLAT.maxKm}"`)}</div>
-      ${chk("pickup", st.pickup, "الاستلام من البقالة", "يظهر خيار «استلام من البقالة» في السلة")}<p class="muted" style="font-size:12px">أقصى نطاق تسمح به المنصة: ${N(PLAT.maxKm)} كم</p></div>`,
+      ${chk("ownDelivery", st.ownDelivery, "التوصيل بمندوب البقالة", "داخل نطاق التوصيل فقط")}${chk("pickup", st.pickup, "الاستلام من البقالة", "يظهر خيار «استلام من البقالة» في السلة")}
+      ${chk("partnersOn", st.partnersOn, "التوصيل عبر شركاء التوصيل", "يرى العميل عروض شركات التوصيل ويختار الأنسب، وتُرسل الطلبات لمندوب الشركة تلقائيًا. مناسب للبقالات البعيدة")}
+      ${st.partnersOn ? `<div class="fg" style="margin:6px 0 10px">${PLAT.partners.filter((p) => p.on).map((p) => `<label class="chk"><input type="checkbox" data-k="pIds.${p.id}" ${st.pIds[p.id] ? "checked" : ""}> ${esc(p.name)}</label>`).join("")}</div>` : ""}<p class="muted" style="font-size:12px">أقصى نطاق تسمح به المنصة: ${N(PLAT.maxKm)} كم</p></div>`,
     pay: () => `<div class="card"><h2>طرق الدفع</h2>${chk("pay.cash", st.pay.cash, "نقدًا عند الاستلام")}${chk("pay.mada", st.pay.mada, "مدى عند الاستلام", "جهاز نقاط بيع مع المندوب")}${chk("pay.apple", st.pay.apple, "Apple Pay", PLAT.gw.apple ? "مفعّلة على مستوى المنصة" : "موقوفة من إدارة المنصة")}</div>`,
     app: () => `<div class="card"><h2>تطبيق العميل</h2>${chk("popup", st.popup, "نافذة العروض عند الفتح")}${chk("aiRecs", st.aiRecs, "اقتراحات حسب سلوك العميل")}${chk("lowAlert", st.lowAlert, "تنبيه انخفاض المخزون", "إشعار عند وصول المنتج للحد الأدنى")}<div class="fg mt">${fld("expDays", st.expDays, "تنبيه قبل انتهاء الصلاحية (يوم)", "number", 'min="1" max="60"')}${fld("receipt", st.receipt, "تذييل الفاتورة")}</div></div>`,
     team: () => `<div class="card"><h2>الفريق</h2><div class="tbl"><table><thead><tr><th>الاسم</th><th>الجوال</th><th>الدور</th><th></th></tr></thead><tbody>${st.team.map((m, j) => `<tr class="${m.off ? "muted" : ""}"><td><b>${esc(m.n)}</b></td><td dir="ltr">${m.ph}</td><td>${m.r === "owner" ? ROLES.owner : `<select class="sel" data-tr="${j}">${Object.entries(ROLES).filter(([k]) => k !== "owner").map(([k, v]) => `<option value="${k}" ${k === m.r ? "selected" : ""}>${v}</option>`).join("")}</select>`}</td>
@@ -1446,7 +1479,7 @@ const setPath = (o, k, v) => { const ks = k.split("."); ks.slice(0, -1).forEach(
 $("#o-set").addEventListener("change", (e) => { const t = e.target, st = S();
   if (t.dataset.k) { const v = t.type === "checkbox" ? t.checked : t.type === "number" ? +t.value : t.value;
     if (t.dataset.k === "radius" && v > PLAT.maxKm) { toast("الحد الأقصى " + PLAT.maxKm + " كم"); return renderSettings(); }
-    setPath(st, t.dataset.k, v); toast("حُفظ"); fillSel(); draw(); }
+    setPath(st, t.dataset.k, v); toast("حُفظ"); fillSel(); draw(); if (/^(partnersOn|ownDelivery)$/.test(t.dataset.k)) renderSettings(); }
   if (t.dataset.tr) { st.team[+t.dataset.tr].r = t.value; toast("تغيّر الدور"); }
   if (t.dataset.pm) { const [r, p] = t.dataset.pm.split("|"), a = st.perms[r]; t.checked ? a.push(p) : a.splice(a.indexOf(p), 1); toast("حُدّثت الصلاحيات"); } });
 $("#o-set").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset, st = S();
@@ -1539,6 +1572,7 @@ const AH = {
       ${pc("maint", PLAT.maint, "وضع الصيانة", "يوقف الطلبات في كل البقالات ويظهر تنبيهًا للعملاء")}${pc("signup", PLAT.signup, "فتح التسجيل للبقالات الجديدة")}${pc("review", PLAT.review, "مراجعة البقالات قبل ظهورها", "البقالة الجديدة لا تظهر للعملاء حتى توافق الإدارة")}</div>
     <div class="card"><h2>العمولات والتشغيل</h2><div class="fg">${pf("commission", PLAT.commission, "العمولة الافتراضية ٪", "number", 'min="0" max="30"')}${pf("maxKm", PLAT.maxKm, "أقصى نطاق توصيل (كم)", "number", 'min="1" max="30"')}${pf("cancelMin", PLAT.cancelMin, "مهلة إلغاء العميل (دقيقة)", "number", 'min="0" max="60"')}</div></div>
     <div class="card"><h2>بوابات الدفع</h2>${pc("gw.cash", PLAT.gw.cash, "نقدًا عند الاستلام")}${pc("gw.mada", PLAT.gw.mada, "مدى")}${pc("gw.apple", PLAT.gw.apple, "Apple Pay")}${pc("gw.stc", PLAT.gw.stc, "STC Pay", "قريبًا في تطبيق العميل")}</div>
+    <div class="card"><h2>شركاء التوصيل</h2><p class="muted" style="font-size:12.5px;margin-top:-6px">تطبيقات التوصيل المرتبطة بالمنصة. السعر للعميل = الأساسي + سعر الكيلو × المسافة</p>${PLAT.partners.map((p, j) => `${pc("partners." + j + ".on", p.on, p.name, `★ ${N(p.rating)} · مثال ٥ كم: ${SAR(Math.round((p.base + p.perKm * 5) * 2) / 2)}`)}<div class="fg">${pf("partners." + j + ".base", p.base, "الأساسي (ر.س)", "number", 'min="0" step="0.5"')}${pf("partners." + j + ".perKm", p.perKm, "لكل كم", "number", 'min="0" step="0.1"')}${pf("partners." + j + ".promo", p.promo, "خصم حالي ٪", "number", 'min="0" max="90"')}</div>`).join("")}</div>
     <div class="card"><h2>الإشعارات</h2>${pc("notify.push", PLAT.notify.push, "إشعارات التطبيق")}${pc("notify.sms", PLAT.notify.sms, "رسائل SMS لحالة الطلب")}${pc("notify.email", PLAT.notify.email, "البريد الإلكتروني")}</div>
     <div class="card"><h2>قسيمة المنصة</h2><div class="fg">${pf("@cp.code", PLATFORM_CP.code, "الرمز", "text", 'dir="ltr"')}${pf("@cp.value", PLATFORM_CP.value, "القيمة", "number", 'min="0"')}${pf("@cp.min", PLATFORM_CP.min || 0, "الحد الأدنى", "number", 'min="0"')}</div>${pc("@cp.active", PLATFORM_CP.active !== false, "القسيمة فعّالة")}</div>
     <div class="card"><h2>بنرات الصفحة الرئيسية</h2>${PLAT.banners.map((b, j) => `${pc("banners." + j + ".on", b.on, "بنر " + N(j + 1))}<div class="fg">${pf("banners." + j + ".t", b.t, "العنوان")}${pf("banners." + j + ".s", b.s, "الوصف")}</div>`).join("")}</div>
@@ -1566,9 +1600,9 @@ $("#adminBody").addEventListener("submit", (e) => { e.preventDefault(); const f 
 
 // ===== الدفعة ٣: المحاسبة والطلبات والمرتجعات والجرد =====
 const ACC = [["1101", "الصندوق (نقد)", "a"], ["1102", "البنك (مدى وبطاقات)", "a"], ["1201", "المخزون", "a"], ["1301", "ضريبة المدخلات", "a"],
-  ["2101", "الموردون (ذمم دائنة)", "l"], ["2102", "مستحقات المنصة", "l"], ["2201", "ضريبة المخرجات", "l"], ["3101", "رأس المال", "e"],
+  ["2101", "الموردون (ذمم دائنة)", "l"], ["2102", "مستحقات المنصة", "l"], ["2103", "مستحقات شركات التوصيل", "l"], ["2201", "ضريبة المخرجات", "l"], ["3101", "رأس المال", "e"],
   ["4101", "مبيعات نقطة البيع", "r"], ["4102", "مبيعات التطبيق", "r"], ["4201", "مردودات المبيعات", "r"], ["4301", "فروقات جرد (زيادة)", "r"],
-  ["5101", "تكلفة البضاعة المباعة", "x"], ["5201", "الإيجار", "x"], ["5202", "الرواتب", "x"], ["5203", "الكهرباء والماء", "x"], ["5204", "عمولة المنصة", "x"], ["5205", "تالف ومفقود", "x"], ["5206", "مصروفات أخرى", "x"]];
+  ["5101", "تكلفة البضاعة المباعة", "x"], ["5201", "الإيجار", "x"], ["5202", "الرواتب", "x"], ["5203", "الكهرباء والماء", "x"], ["5204", "عمولة المنصة", "x"], ["5205", "تالف ومفقود", "x"], ["5206", "مصروفات أخرى", "x"], ["5207", "رسوم شركاء التوصيل", "x"]];
 const ACCN = Object.fromEntries(ACC.map(([c, n]) => [c, n])), TYPES = { a: "الأصول", l: "الخصوم", e: "حقوق الملكية", r: "الإيرادات", x: "المصروفات" };
 const r2 = (x) => Math.round(x * 100) / 100, ACT = [];
 const act = (t, who = "النظام") => ACT.unshift({ t, who, at: Date.now() });
@@ -1611,14 +1645,15 @@ function renderOrd() {
   <div class="kanban mt">${OST.map((t, k) => `<div class="kcol"><h3>${t} <span class="cnt">${N(col(k).length)}</span></h3>${col(k).slice(0, k === 3 ? 6 : 50).map((o) => `<div class="kcard">
     <div class="row" style="justify-content:space-between"><b>#${N(o.no)} · ${esc(o.name || "عميل")}</b><b class="pr">${SAR(o.total)}</b></div>
     <div class="s">${o.items.map((l) => `${N(l.q)}× ${esc(l.name)}`).join("، ")}</div>
-    <div class="s">${o.mode === "pickup" ? "استلام من البقالة" : "توصيل · " + esc(o.addr || "")} · ${{ cash: "نقدًا", mada: "مدى", apple: "Apple Pay" }[o.pay] || o.pay}</div>
-    ${k < 3 ? `<div class="acts">${k === 1 && o.mode !== "pickup" ? `<select class="sel" data-drv="${o.no}" aria-label="المندوب"><option value="">اختر المندوب</option>${drivers.map((m) => `<option ${o.drv === m.n ? "selected" : ""}>${esc(m.n)}</option>`).join("")}</select>` : ""}
-      <button class="btn sm" data-oadv2="${o.no}">${["قبول وتجهيز", o.mode === "pickup" ? "جاهز للاستلام" : "سلّم للمندوب", "تم التسليم"][k]}</button><button class="btn sm ghost" data-ocan="${o.no}">إلغاء</button></div>` : `<div class="s">${o.drv ? "المندوب: " + esc(o.drv) : ""}</div><button class="btn sm ghost" data-oret="${o.no}">مرتجع</button>`}</div>`).join("") || '<p class="muted" style="font-size:12.5px">لا طلبات</p>'}</div>`).join("")}</div>
+    ${o.dlv ? `<span class="pill p-info" style="align-self:flex-start">توصيل عبر ${esc(o.dlv.name)} · ${SAR(o.dlv.fee)}</span>` : ""}<div class="s">${o.mode === "pickup" ? "استلام من البقالة" : "توصيل · " + esc(o.addr || "")} · ${{ cash: "نقدًا", mada: "مدى", apple: "Apple Pay" }[o.pay] || o.pay}</div>
+    ${k < 3 ? `<div class="acts">${k === 1 && o.mode !== "pickup" && !o.dlv ? `<select class="sel" data-drv="${o.no}" aria-label="المندوب"><option value="">اختر المندوب</option>${drivers.map((m) => `<option ${o.drv === m.n ? "selected" : ""}>${esc(m.n)}</option>`).join("")}</select>` : ""}
+      <button class="btn sm" data-oadv2="${o.no}">${["قبول وتجهيز", o.mode === "pickup" ? "جاهز للاستلام" : o.dlv ? (o.drv ? "سلّم لمندوب " + esc(o.dlv.name) : "طلب مندوب من " + esc(o.dlv.name)) : "سلّم للمندوب", "تم التسليم"][k]}</button>${o.dlv && o.drv && k === 1 ? `<span class="s" style="width:100%">${ic("bike")} ${esc(o.drv)} في الطريق للبقالة</span>` : ""}<button class="btn sm ghost" data-ocan="${o.no}">إلغاء</button></div>` : `<div class="s">${o.drv ? "المندوب: " + esc(o.drv) : ""}</div><button class="btn sm ghost" data-oret="${o.no}">مرتجع</button>`}</div>`).join("") || '<p class="muted" style="font-size:12.5px">لا طلبات</p>'}</div>`).join("")}</div>
   <div class="card mt"><h2>العملاء</h2><div class="tbl"><table><thead><tr><th>العميل</th><th>الطلبات</th><th>إجمالي المشتريات</th><th>آخر طلب</th></tr></thead><tbody>${cust.map((c) => `<tr><td><b>${esc(c.n)}</b></td><td>${N(c.c)}</td><td>${SAR(c.t)}</td><td class="muted">${new Date(c.last).toLocaleDateString("ar-SA", { day: "numeric", month: "short" })}</td></tr>`).join("") || '<tr><td colspan="4" class="muted">لا عملاء بعد</td></tr>'}</tbody></table></div></div>`;
 }
 $("#o-ord").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
   const o = orders.find((x) => x.no === +(d.oadv2 || d.ocan || d.oret)); if (!o) return;
-  if (d.oadv2) { if (o.stage === 1 && o.mode !== "pickup" && !o.drv) return toast("اختر المندوب أولًا"); o.stage++; act(`طلب #${o.no}: ${OST[o.stage]}`, S().owner); toast("حُدّثت حالة الطلب #" + o.no); }
+  if (d.oadv2 && o.stage === 1 && o.dlv && !o.drv) { o.drv = `${o.dlv.name} · ${["فيصل", "تركي", "يوسف", "مازن", "حمد"][o.no % 5]}`; act(`طلب #${o.no}: طُلب مندوب من ${o.dlv.name}`, S().owner); toast(`أُرسل الطلب إلى ${o.dlv.name} وقُبل: ${o.drv.split("·")[1].trim()} في الطريق`); renderOwner(); draw(); return; }
+  if (d.oadv2) { if (o.stage === 1 && o.mode !== "pickup" && !o.drv) return toast("اختر المندوب أولًا"); o.stage++; if (o.stage === 2 && o.dlv) post(cur, `رسوم توصيل ${o.dlv.name} · طلب #${o.no}`, [["5207", o.dlv.fee / 1.15, 0], ["1301", o.dlv.fee - o.dlv.fee / 1.15, 0], ["2103", 0, o.dlv.fee]], Date.now(), "توصيل"); act(`طلب #${o.no}: ${OST[o.stage]}`, S().owner); toast("حُدّثت حالة الطلب #" + o.no); }
   if (d.ocan) { o.cancel = true; refundOrder(o, o.items.map((l) => ({ l, q: l.q })), "إلغاء الطلب", true); toast("أُلغي الطلب #" + o.no + " واستُرد المبلغ"); }
   if (d.oret) return retSheet(o);
   renderOwner(); draw(); });
@@ -1683,10 +1718,10 @@ function renderAcc() {
     led: () => { let run = 0; const ls = J.flatMap((e) => e.lines.filter((l) => l[0] === ledA).map((l) => ({ e, d: l[1], c: l[2] }))); const t = ACC.find((a) => a[0] === ledA)[2];
       return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">دفتر الأستاذ</h2><select class="sel" id="ledSel">${ACC.map(([c, n]) => `<option value="${c}" ${c === ledA ? "selected" : ""}>${c} · ${n}</option>`).join("")}</select></div>
         <div class="tbl mt"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead><tbody>${ls.map((x) => { run += (x.d - x.c) * sgn(t); return `<tr><td class="muted">${new Date(x.e.at).toLocaleDateString("ar-SA", { day: "numeric", month: "short" })}</td><td>${esc(x.e.desc)}</td><td>${x.d ? SAR(x.d) : ""}</td><td>${x.c ? SAR(x.c) : ""}</td><td><b>${SAR(run)}</b></td></tr>`; }).join("") || '<tr><td colspan="5" class="muted">لا حركات</td></tr>'}</tbody></table></div></div>`; },
-    exp: () => `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))"><div class="card"><h2>تسجيل مصروف</h2><form id="expf" class="fg"><label class="wide">الحساب<select name="a">${by("x").filter(([c]) => !["5101", "5204"].includes(c)).map(([c, n]) => `<option value="${c}">${n}</option>`).join("")}</select></label>
+    exp: () => `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))"><div class="card"><h2>تسجيل مصروف</h2><form id="expf" class="fg"><label class="wide">الحساب<select name="a">${by("x").filter(([c]) => !["5101", "5204", "5207"].includes(c)).map(([c, n]) => `<option value="${c}">${n}</option>`).join("")}</select></label>
       <label>المبلغ (قبل الضريبة)<input class="inp" name="v" type="number" min="1" step="0.01" required></label><label>طريقة الدفع<select name="m"><option value="1102">البنك</option><option value="1101">الصندوق</option></select></label>
       <label class="chk wide"><input type="checkbox" name="vat"> يشمل ضريبة مدخلات ١٥٪ (فاتورة ضريبية)</label><label class="wide">البيان<input class="inp" name="d" placeholder="مثال: صيانة الثلاجة"></label><div class="wide"><button class="btn">تسجيل وقيد</button></div></form></div>
-      <div class="card"><h2>سداد مستحقات</h2><form id="payf" class="fg"><label class="wide">الجهة<select name="to"><option value="2101">مورد (من رصيد الموردين)</option><option value="2102">مستحقات المنصة (العمولات)</option><option value="2201">صافي الضريبة لهيئة الزكاة</option></select></label>
+      <div class="card"><h2>سداد مستحقات</h2><form id="payf" class="fg"><label class="wide">الجهة<select name="to"><option value="2101">مورد (من رصيد الموردين)</option><option value="2102">مستحقات المنصة (العمولات)</option><option value="2103">شركات التوصيل</option><option value="2201">صافي الضريبة لهيئة الزكاة</option></select></label>
       <label>المبلغ<input class="inp" name="v" type="number" min="1" step="0.01" required></label><div><button class="btn">سداد من البنك</button></div></form>
       <div class="tbl mt"><table><tbody>${row("رصيد الموردين", -B["2101"])}${row("مستحقات المنصة", -B["2102"])}${row("صافي الضريبة المستحقة", -B["2201"] - B["1301"])}</tbody></table></div></div></div>`,
   };
@@ -1701,7 +1736,7 @@ $("#o-acc").addEventListener("change", (e) => { if (e.target.id === "ledSel") { 
 $("#o-acc").addEventListener("submit", (e) => { e.preventDefault(); const f = e.target, v = +f.v.value; if (!(v > 0)) return toast("اكتب المبلغ");
   if (f.id === "expf") { const vat = f.vat.checked ? v * 0.15 : 0; post(cur, f.d.value.trim() || ACCN[f.a.value], [[f.a.value, v, 0], ["1301", vat, 0], [f.m.value, 0, v + vat]], Date.now(), "مصروف"); act(`مصروف ${ACCN[f.a.value]} ${SAR(v)}`, S().owner); toast("سُجّل المصروف وقُيّد"); }
   if (f.id === "payf") { if (f.to.value === "2201") { const out = -bal(cur, "2201"), inp = bal(cur, "1301"); post(cur, "سداد صافي ضريبة القيمة المضافة", [["2201", Math.min(v + inp, out), 0], ["1301", 0, Math.min(inp, out)], ["1102", 0, Math.min(v, out - inp)]], Date.now(), "سداد"); }
-    else { post(cur, f.to.value === "2101" ? "سداد للموردين" : "سداد عمولات المنصة", [[f.to.value, v, 0], ["1102", 0, v]], Date.now(), "سداد"); if (f.to.value === "2101") { let r = v; sups().forEach((s) => { const t = Math.min(r, s.bal); s.bal -= t; r -= t; }); } }
+    else { post(cur, { "2101": "سداد للموردين", "2102": "سداد عمولات المنصة", "2103": "سداد لشركات التوصيل" }[f.to.value], [[f.to.value, v, 0], ["1102", 0, v]], Date.now(), "سداد"); if (f.to.value === "2101") { let r = v; sups().forEach((s) => { const t = Math.min(r, s.bal); s.bal -= t; r -= t; }); } }
     act("سداد " + SAR(v), S().owner); toast("سُجّل السداد"); }
   renderOwner(); });
 
