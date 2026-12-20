@@ -418,6 +418,17 @@ html[data-theme="ocean"]{--gold:#f5c451;--gold-bg:#3a2f12}
 .vlive{display:flex;align-items:center;gap:8px;padding:10px 12px;margin-bottom:8px;border-radius:12px;background:var(--bad-bg);font-size:13px}
 .vdot{width:10px;height:10px;border-radius:50%;background:var(--bad);flex:none;animation:vp 1s infinite} @keyframes vp{50%{opacity:.25}}
 #bulkT{resize:vertical;min-height:76px;font-size:13.5px}
+
+/* ===== الدفعة ٣ ===== */
+.kanban{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:12px;overflow-x:auto;padding-bottom:4px}
+.kcol{background:var(--panel-2);border-radius:16px;padding:10px;min-height:160px;box-shadow:inset 0 0 0 1px var(--line)}
+.kcol h3{margin:2px 4px 10px;font-size:14px;display:flex;justify-content:space-between} .kcol .cnt{background:var(--brand);color:var(--brand-ink);border-radius:999px;padding:0 8px;font-size:12px}
+.kcard{background:var(--panel);border-radius:14px;padding:10px;margin-bottom:8px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:5px;font-size:13px}
+.kcard .s{font-size:12px;color:var(--muted)} .kcard .acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center} .kcard .sel{font-size:12px;padding:5px 8px;border-radius:9px}
+.jent{padding:10px 0;border-bottom:1px solid var(--line)} .jent table{width:100%;margin-top:6px;font-size:12.5px} .jent td{padding:2px 4px} .jent td:nth-child(n+2){text-align:end;width:110px;font-variant-numeric:tabular-nums}
+tr.tot td{font-weight:800;border-top:2px solid var(--line-2)} tr.net td{font-size:16px} tr.net.pos td b{color:var(--ok)} tr.net.neg td b{color:var(--bad)}
+.coa{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px} .coa div{display:flex;flex-direction:column;gap:4px} .coa a{color:var(--ink);text-decoration:none;font-size:13px} .coa a:hover{color:var(--brand-text)}
+.coa a span{color:var(--muted);font-size:11.5px;margin-inline-end:4px}
 </style>
 </head>
 <body>
@@ -467,7 +478,7 @@ html[data-theme="ocean"]{--gold:#f5c451;--gold-bg:#3a2f12}
 
   <section id="v-store" role="tabpanel" aria-labelledby="m-store" class="view" hidden>
     <div class="sub-nav">
-      <div class="seg scrollseg" id="ownerTabs" role="group" aria-label="شاشات البقالة"><button data-o="pos" class="on" aria-pressed="true">نقطة البيع</button><button data-o="dash" aria-pressed="false">لوحة القيادة</button><button data-o="an" aria-pressed="false">التحليلات والتقارير</button><button data-o="products" aria-pressed="false">المنتجات والباركود</button><button data-o="wh" aria-pressed="false">المستودعات</button><button data-o="sup" aria-pressed="false">الموردون</button><button data-o="promo" aria-pressed="false">العروض والقسائم</button><button data-o="tax" aria-pressed="false">الضريبة</button><button data-o="set" aria-pressed="false">الإعدادات</button></div>
+      <div class="seg scrollseg" id="ownerTabs" role="group" aria-label="شاشات البقالة"><button data-o="pos" class="on" aria-pressed="true">نقطة البيع</button><button data-o="dash" aria-pressed="false">لوحة القيادة</button><button data-o="an" aria-pressed="false">التحليلات والتقارير</button><button data-o="ord" aria-pressed="false">الطلبات</button><button data-o="ret" aria-pressed="false">المرتجعات</button><button data-o="products" aria-pressed="false">المنتجات والباركود</button><button data-o="wh" aria-pressed="false">المستودعات</button><button data-o="sup" aria-pressed="false">الموردون</button><button data-o="promo" aria-pressed="false">العروض والقسائم</button><button data-o="tax" aria-pressed="false">الضريبة</button><button data-o="acc" aria-pressed="false">المحاسبة</button><button data-o="set" aria-pressed="false">الإعدادات</button></div>
       <label class="storesel"><span class="lg" id="selLogo">ي</span><select id="storeSel" aria-label="البقالة الحالية"></select></label>
     </div>
     <div id="o-pos">
@@ -498,6 +509,9 @@ html[data-theme="ocean"]{--gold:#f5c451;--gold-bg:#3a2f12}
     <div id="o-tax" hidden></div>
     <div id="o-an" hidden></div>
     <div id="o-set" hidden></div>
+    <div id="o-ord" hidden></div>
+    <div id="o-ret" hidden></div>
+    <div id="o-acc" hidden></div>
   </section>
 
   <section id="v-admin" role="tabpanel" aria-labelledby="m-admin" class="view" hidden>
@@ -917,9 +931,9 @@ function placeOrder() {
   const bad = Object.entries(cart).find(([k]) => used(CK()[k].p.bc) > CK()[k].p.stock);
   if (bad) { err.textContent = "تغيّر المخزون: " + CK()[bad[0]].p.name + " لم يعد متوفرًا بالكمية المطلوبة"; return; }
   const t = cartTotal(), fee = co.mode === "pickup" ? 0 : st.fee, disc = discOf(t, fee) + memD(t);
-  const items = Object.entries(cart).map(([k, n]) => { const { p, o } = CK()[k]; take(p, n * o.units); learn(p, 5); return { key: k, name: p.name + (o.units > 1 ? " · " + o.label : ""), q: n, sum: o.price * n }; });
+  const items = Object.entries(cart).map(([k, n]) => { const { p, o } = CK()[k]; take(p, n * o.units); learn(p, 5); return { key: k, name: p.name + (o.units > 1 ? " · " + o.label : ""), q: n, sum: o.price * n, c: n * o.units * p.cost, u: n * o.units, p }; });
   orders.unshift({ no: ++orderNo, si: cartStore, items, total: t + fee - disc, mode: co.mode, pay: co.pay, stage: 0, at: Date.now(), name: co.name, addr: co.addr });
-  STORES[cartStore].orders++; Object.keys(cart).forEach((k) => delete cart[k]); if (co.cp) co.cp.uses++; cartStore = -1; co.cp = null; co.pend = ""; co.note = "";
+  if (typeof onSale === "function") onSale(cartStore, items, t + fee - disc, co.pay === "cash" ? "cash" : "bank", "app", "#" + orderNo); STORES[cartStore].orders++; Object.keys(cart).forEach((k) => delete cart[k]); if (co.cp) co.cp.uses++; cartStore = -1; co.cp = null; co.pend = ""; co.note = "";
   hist.length = 0; route = { n: "orders", tab: "now" }; draw(true); toast("تم إرسال طلبك إلى البقالة"); renderOwner();
 }
 function detailsSheet(msg) {
@@ -1051,7 +1065,7 @@ function addParsed(text, voice) {
 // ===== تطبيق البقالة: نقطة البيع ولوحة القيادة والمنتجات =====
 let cur = 0, P = DATA[0], byKey = BYK[0]; const S = () => STORES[cur];
 let posView = "all"; const bill = [];
-const OTABS = ["pos", "dash", "products", "wh", "sup", "promo", "tax", "an", "set"];
+const OTABS = ["pos", "dash", "products", "wh", "sup", "promo", "tax", "an", "set", "ord", "ret", "acc"];
 $("#ownerTabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; press($("#ownerTabs"), b); OTABS.forEach((k) => ($("#o-" + k).hidden = k !== b.dataset.o)); };
 const sellables = () => P.flatMap((p) => opts(p).map((o) => ({ p, o, stock: Math.floor(p.stock / o.units) })));
 $("#posView").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; posView = b.dataset.k; press($("#posView"), b); renderPos(); };
@@ -1093,8 +1107,8 @@ $("#bill").onclick = (e) => { const b = e.target.closest("button"); if (!b) retu
     l.q = q; if (l.q <= 0) bill.splice(+b.dataset.i, 1); renderBill(); }
   if (b.dataset.pay) { const bad = bill.find((l) => billUnits(byKey[l.key].p.bc) > byKey[l.key].p.stock);
     if (bad) return toast("المخزون لا يكفي: " + byKey[bad.key].p.name);
-    const lines = bill.map((l) => { const { p, o } = byKey[l.key]; take(p, l.q * o.units); return { name: p.name + (o.units > 1 ? " · " + o.label : ""), q: l.q, sum: o.price * l.q }; });
-    lastReceipt = { no: ++receiptNo, lines, t: lines.reduce((a, l) => a + l.sum, 0) }; S().posSales = (S().posSales || 0) + lastReceipt.t; bill.length = 0; toast("تم الدفع " + b.dataset.pay); renderPos(); } };
+    const lines = bill.map((l) => { const { p, o } = byKey[l.key]; take(p, l.q * o.units); return { name: p.name + (o.units > 1 ? " · " + o.label : ""), q: l.q, sum: o.price * l.q, c: l.q * o.units * p.cost, u: l.q * o.units, p }; });
+    lastReceipt = { no: ++receiptNo, lines, t: lines.reduce((a, l) => a + l.sum, 0) }; S().posSales = (S().posSales || 0) + lastReceipt.t; onSale(cur, lines, lastReceipt.t, b.dataset.pay === "نقدًا" ? "cash" : "bank", "pos", "#" + lastReceipt.no); bill.length = 0; toast("تم الدفع " + b.dataset.pay); renderPos(); } };
 
 function renderDash() {
   const k = S().sales / 38450;
@@ -1244,7 +1258,7 @@ $("#o-wh").addEventListener("submit", (e) => {
   if (f.id === "recv") { const p = P.find((x) => x.bc === f.bc.value.trim() || x.packs.some((k) => k.bc === f.bc.value.trim())), q = +f.q.value, er = (m) => ($("#rerr").textContent = m);
     if (!p) return er("الباركود غير مسجّل: أضفه من «المنتجات والباركود»"); if (!(q > 0)) return er("اكتب الكمية"); if (!f.exp.value) return er("حدّد تاريخ الانتهاء");
     p.loc[f.wh.value] = (p.loc[f.wh.value] || 0) + q; p.stock += q; p.batches.push({ qty: q, exp: new Date(f.exp.value).getTime() }); if (+f.cost.value) p.cost = +f.cost.value;
-    S().purch = (S().purch || 0) + q * p.cost; toast(`استُلم ${N(q)} من ${p.name} إلى ${whName(f.wh.value)}`); }
+    S().purch = (S().purch || 0) + q * p.cost; post(cur, `شراء نقدي ${p.name}`, [["1201", q * p.cost, 0], ["1301", q * p.cost * 0.15, 0], ["1101", 0, q * p.cost * 1.15]], Date.now(), "مشتريات"); mv(cur, p, "استلام", q, whName(f.wh.value)); toast(`استُلم ${N(q)} من ${p.name} إلى ${whName(f.wh.value)}`); }
   if (f.id === "xfer") { const p = P.find((x) => x.bc === f.bc.value), q = +f.q.value, er = (m) => ($("#xerr").textContent = m);
     if (f.from.value === f.to.value) return er("اختر مستودعين مختلفين"); if (!(q > 0) || q > (p.loc[f.from.value] || 0)) return er(`المتاح في ${whName(f.from.value)}: ${N(p.loc[f.from.value] || 0)}`);
     p.loc[f.from.value] -= q; p.loc[f.to.value] = (p.loc[f.to.value] || 0) + q; toast(`حُوّل ${N(q)} من ${p.name}`); }
@@ -1288,7 +1302,7 @@ $("#o-sup").addEventListener("click", (e) => {
       $("#sendpo").onclick = () => save("واتساب"); $("#savepo").onclick = () => save(""); }); }
   if (b.dataset.rpo) { const o = st.pos[+b.dataset.rpo]; o.lines.forEach((l) => { const p = P.find((x) => x.bc === l.bc); const w = COLD.includes(p.cat) ? "cold" : "back";
       p.loc[w] = (p.loc[w] || 0) + l.q; p.stock += l.q; p.batches.push({ qty: l.q, exp: TODAY + p.shelf * DAY }); });
-    o.st = "مستلم"; L.find((s) => s.name === o.sup).bal += o.total; st.purch = (st.purch || 0) + o.total; rebuildK(cur); byKey = BYK[cur]; toast("استُلم أمر الشراء وأُضيف للمستودع"); renderOwner(); }
+    o.st = "مستلم"; L.find((s) => s.name === o.sup).bal += o.total * 1.15; post(cur, `استلام أمر شراء #${o.no} · ${o.sup}`, [["1201", o.total, 0], ["1301", o.total * 0.15, 0], ["2101", 0, o.total * 1.15]], Date.now(), "مشتريات"); o.lines.forEach((l) => { const p = P.find((x) => x.bc === l.bc); if (p) mv(cur, p, "استلام أمر شراء", l.q, "#" + o.no); }); st.purch = (st.purch || 0) + o.total; rebuildK(cur); byKey = BYK[cur]; toast("استُلم أمر الشراء وأُضيف للمستودع"); renderOwner(); }
 });
 $("#o-sup").addEventListener("submit", (e) => { e.preventDefault(); const f = e.target; if (!f.n.value.trim()) return toast("اكتب اسم المورد");
   sups().push({ name: f.n.value.trim(), contact: f.c.value.trim() || "—", phone: f.ph.value.trim() || "0500000000", email: "info@supplier.example", lead: 2, terms: "آجل ١٥ يومًا", bal: 0 }); toast("أُضيف المورد"); renderSup(); });
@@ -1378,7 +1392,7 @@ function renderAdmin() {
     plans: () => `<div class="plans">${PLANS.map((p) => `<div class="card plan"><b>${p.name}</b><div class="pr">${p.fee ? SAR(p.fee) + ' <small class="muted" style="font-size:13px">ر.س / شهر</small>' : "مجانية"}</div><div class="pill p-warn">عمولة ${N(p.com)}٪ على الطلبات</div><ul>${p.f.map((x) => `<li>${x}</li>`).join("")}</ul><div class="muted mt" style="font-size:12px">${N(STORES.filter((s) => s.plan === p.id).length)} بقالة</div></div>`).join("")}</div>
       <div class="card mt"><h2>باقة كل بقالة</h2><div class="tbl"><table><tbody>${STORES.map((st, i) => `<tr><td><b>${esc(st.name)}</b></td><td><select class="sel" data-pl="${i}">${PLANS.map((p) => `<option value="${p.id}" ${p.id === st.plan ? "selected" : ""}>${p.name}</option>`).join("")}</select></td><td>مستحق الشهر: <b>${SAR(com(st))}</b></td></tr>`).join("")}</tbody></table></div></div>`,
   };
-  $("#adminBody").innerHTML = (H[aTab] || AH[aTab])();
+  $("#adminBody").innerHTML = (H[aTab] || AH[aTab])() + (aTab === "users" && typeof actCard === "function" ? actCard() : "");
 }
 $("#adminTabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; press($("#adminTabs"), b); aTab = b.dataset.a2; renderAdmin(); };
 $("#adminBody").addEventListener("change", (e) => { const s = e.target.closest("[data-pl]"); if (s) { STORES[+s.dataset.pl].plan = s.value; toast("تغيّرت الباقة"); renderAdmin(); } });
@@ -1398,7 +1412,7 @@ $("#adminBody").addEventListener("click", (e) => {
   if (d.ur) toast("أُرسل رابط إعادة تعيين كلمة المرور إلى " + d.ur);
 });
 
-function renderOwner() { fillSel(); renderPos(); renderDash(); renderProducts(); renderWh(); renderSup(); renderPromo(); renderTax(); renderSettings(); renderAn(); renderAdmin(); }
+function renderOwner() { fillSel(); renderPos(); renderDash(); renderProducts(); renderWh(); renderSup(); renderPromo(); renderTax(); renderSettings(); renderAn(); if (typeof renderAcc === "function") { renderOrd(); renderRet(); renderAcc(); } renderAdmin(); }
 
 
 // ===== إعدادات البقالة (مدير البقالة) =====
@@ -1548,6 +1562,175 @@ $("#adminBody").addEventListener("click", (e) => { const b = e.target.closest("b
     saveCsv(b.dataset.prep + "-" + paDays + "d.csv", R); }
   if (b.dataset.adel) { toast("أُزيل " + ADMINS.splice(+b.dataset.adel, 1)[0].n); renderAdmin(); } });
 $("#adminBody").addEventListener("submit", (e) => { e.preventDefault(); const f = e.target; ADMINS.push({ n: f.e.value, r: f.r.value }); toast("أُضيف مدير"); renderAdmin(); });
+
+
+// ===== الدفعة ٣: المحاسبة والطلبات والمرتجعات والجرد =====
+const ACC = [["1101", "الصندوق (نقد)", "a"], ["1102", "البنك (مدى وبطاقات)", "a"], ["1201", "المخزون", "a"], ["1301", "ضريبة المدخلات", "a"],
+  ["2101", "الموردون (ذمم دائنة)", "l"], ["2102", "مستحقات المنصة", "l"], ["2201", "ضريبة المخرجات", "l"], ["3101", "رأس المال", "e"],
+  ["4101", "مبيعات نقطة البيع", "r"], ["4102", "مبيعات التطبيق", "r"], ["4201", "مردودات المبيعات", "r"], ["4301", "فروقات جرد (زيادة)", "r"],
+  ["5101", "تكلفة البضاعة المباعة", "x"], ["5201", "الإيجار", "x"], ["5202", "الرواتب", "x"], ["5203", "الكهرباء والماء", "x"], ["5204", "عمولة المنصة", "x"], ["5205", "تالف ومفقود", "x"], ["5206", "مصروفات أخرى", "x"]];
+const ACCN = Object.fromEntries(ACC.map(([c, n]) => [c, n])), TYPES = { a: "الأصول", l: "الخصوم", e: "حقوق الملكية", r: "الإيرادات", x: "المصروفات" };
+const r2 = (x) => Math.round(x * 100) / 100, ACT = [];
+const act = (t, who = "النظام") => ACT.unshift({ t, who, at: Date.now() });
+const sval = (ps) => ps.reduce((a, p) => a + p.stock * p.cost, 0);
+function jr(si) {
+  const st = STORES[si]; if (st.jr) return st.jr; st.jr = []; st.jno = 1; st.mv = []; st.rets = [];
+  const ps = DATA[si], net = st.sales / 1.15, cogs = r2(net * 0.68), pay = st.sups ? st.sups.reduce((a, s) => a + s.bal, 0) : r2(st.sales * 0.1);
+  const inv = r2(sval(ps) + cogs), cash = 25000, bank = 40000, d0 = TODAY - 31 * DAY;
+  post(si, "رصيد افتتاحي", [["1101", cash, 0], ["1102", bank, 0], ["1201", inv, 0], ["2101", 0, pay], ["3101", 0, r2(cash + bank + inv - pay)]], d0, "قيد يدوي");
+  post(si, "مبيعات آخر ٣٠ يومًا (ملخص)", [["1101", r2(st.sales * 0.4), 0], ["1102", r2(st.sales * 0.6), 0], ["4101", 0, r2(net * 0.7)], ["4102", 0, r2(net * 0.3)], ["2201", 0, r2(st.sales - net)]], d0 + DAY, "مبيعات");
+  post(si, "تكلفة مبيعات الفترة", [["5101", cogs, 0], ["1201", 0, cogs]], d0 + DAY, "مبيعات");
+  post(si, "ضريبة مدخلات مشتريات الفترة", [["1301", r2(cogs * 0.15), 0], ["1102", 0, r2(cogs * 0.15)]], d0 + 2 * DAY, "مشتريات");
+  const k0 = st.sales / 38450; [["5201", 3500, "إيجار الشهر"], ["5202", 4500, "رواتب الموظفين"], ["5203", 900, "فاتورة الكهرباء والماء"]].forEach(([a, v, t], k) => post(si, t, [[a, r2(v * k0), 0], ["1102", 0, r2(v * k0)]], d0 + (5 + k) * DAY, "مصروف"));
+  return st.jr;
+}
+function post(si, desc, lines, at = Date.now(), src = "تلقائي") {
+  const st = STORES[si]; if (!st.jr) jr(si); const L = lines.filter((l) => l[1] || l[2]).map(([a, d, c]) => [a, r2(d), r2(c)]);
+  const dr = L.reduce((x, l) => x + l[1], 0), cr = L.reduce((x, l) => x + l[2], 0); if (Math.abs(dr - cr) > 0.011) { const big = L.find((l) => l[2]) || L[0]; big[2] = r2(big[2] + dr - cr); }
+  st.jr.push({ no: st.jno++, at, desc, src, lines: L });
+}
+const mv = (si, p, type, q, note = "") => { const st = STORES[si]; if (!st.jr) jr(si); st.mv.unshift({ at: Date.now(), bc: p.bc, name: p.name, type, q, note }); };
+function onSale(si, items, total, method, ch, ref) {
+  const net = total / 1.15, cost = items.reduce((a, x) => a + x.c, 0);
+  post(si, `${ch === "app" ? "طلب تطبيق" : "فاتورة نقطة بيع"} ${ref}`, [[method === "cash" ? "1101" : "1102", total, 0], [ch === "app" ? "4102" : "4101", 0, net], ["2201", 0, total - net]], Date.now(), "مبيعات");
+  post(si, `تكلفة ${ref}`, [["5101", cost, 0], ["1201", 0, cost]], Date.now(), "مبيعات");
+  if (ch === "app") { const pl = PLANS.find((x) => x.id === STORES[si].plan), com = net * pl.com / 100; post(si, `عمولة المنصة ${pl.com}٪ · ${ref}`, [["5204", com, 0], ["2102", 0, com]], Date.now(), "عمولة"); }
+  items.forEach((x) => x.p && mv(si, x.p, "بيع", -x.u, ref));
+}
+const bal = (si, a) => jr(si).reduce((s, e) => s + e.lines.filter((l) => l[0] === a).reduce((x, l) => x + l[1] - l[2], 0), 0);
+const sgn = (t) => (t === "a" || t === "x" ? 1 : -1);
+
+// ===== تبويب الطلبات =====
+const OST = ["جديد", "قيد التجهيز", "مع المندوب / جاهز", "مكتمل"];
+function renderOrd() {
+  const st = S(), os = orders.filter((o) => o.si === cur), drivers = st.team.filter((m) => m.r === "driver" && !m.off);
+  const col = (k) => os.filter((o) => !o.cancel && o.stage === k);
+  const cust = Object.values(os.reduce((m, o) => { const k = o.name || "عميل"; (m[k] = m[k] || { n: k, c: 0, t: 0, last: 0 }); m[k].c++; m[k].t += o.total; m[k].last = Math.max(m[k].last, o.at); return m; }, {})).sort((a, b) => b.t - a.t);
+  $("#o-ord").innerHTML = `<div class="head"><div><h1>إدارة الطلبات</h1><div class="sub">طلبات التطبيق من الاستلام حتى التسليم</div></div></div>
+  <div class="grid g4">${[["جديدة", col(0).length], ["قيد التجهيز", col(1).length], ["مع المندوب", col(2).length], ["ملغاة", os.filter((o) => o.cancel).length]].map(([l, v]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${N(v)}</div></div>`).join("")}</div>
+  <div class="kanban mt">${OST.map((t, k) => `<div class="kcol"><h3>${t} <span class="cnt">${N(col(k).length)}</span></h3>${col(k).slice(0, k === 3 ? 6 : 50).map((o) => `<div class="kcard">
+    <div class="row" style="justify-content:space-between"><b>#${N(o.no)} · ${esc(o.name || "عميل")}</b><b class="pr">${SAR(o.total)}</b></div>
+    <div class="s">${o.items.map((l) => `${N(l.q)}× ${esc(l.name)}`).join("، ")}</div>
+    <div class="s">${o.mode === "pickup" ? "استلام من البقالة" : "توصيل · " + esc(o.addr || "")} · ${{ cash: "نقدًا", mada: "مدى", apple: "Apple Pay" }[o.pay] || o.pay}</div>
+    ${k < 3 ? `<div class="acts">${k === 1 && o.mode !== "pickup" ? `<select class="sel" data-drv="${o.no}" aria-label="المندوب"><option value="">اختر المندوب</option>${drivers.map((m) => `<option ${o.drv === m.n ? "selected" : ""}>${esc(m.n)}</option>`).join("")}</select>` : ""}
+      <button class="btn sm" data-oadv2="${o.no}">${["قبول وتجهيز", o.mode === "pickup" ? "جاهز للاستلام" : "سلّم للمندوب", "تم التسليم"][k]}</button><button class="btn sm ghost" data-ocan="${o.no}">إلغاء</button></div>` : `<div class="s">${o.drv ? "المندوب: " + esc(o.drv) : ""}</div><button class="btn sm ghost" data-oret="${o.no}">مرتجع</button>`}</div>`).join("") || '<p class="muted" style="font-size:12.5px">لا طلبات</p>'}</div>`).join("")}</div>
+  <div class="card mt"><h2>العملاء</h2><div class="tbl"><table><thead><tr><th>العميل</th><th>الطلبات</th><th>إجمالي المشتريات</th><th>آخر طلب</th></tr></thead><tbody>${cust.map((c) => `<tr><td><b>${esc(c.n)}</b></td><td>${N(c.c)}</td><td>${SAR(c.t)}</td><td class="muted">${new Date(c.last).toLocaleDateString("ar-SA", { day: "numeric", month: "short" })}</td></tr>`).join("") || '<tr><td colspan="4" class="muted">لا عملاء بعد</td></tr>'}</tbody></table></div></div>`;
+}
+$("#o-ord").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+  const o = orders.find((x) => x.no === +(d.oadv2 || d.ocan || d.oret)); if (!o) return;
+  if (d.oadv2) { if (o.stage === 1 && o.mode !== "pickup" && !o.drv) return toast("اختر المندوب أولًا"); o.stage++; act(`طلب #${o.no}: ${OST[o.stage]}`, S().owner); toast("حُدّثت حالة الطلب #" + o.no); }
+  if (d.ocan) { o.cancel = true; refundOrder(o, o.items.map((l) => ({ l, q: l.q })), "إلغاء الطلب", true); toast("أُلغي الطلب #" + o.no + " واستُرد المبلغ"); }
+  if (d.oret) return retSheet(o);
+  renderOwner(); draw(); });
+$("#o-ord").addEventListener("change", (e) => { const s = e.target.closest("[data-drv]"); if (!s) return; orders.find((x) => x.no === +s.dataset.drv).drv = s.value; toast("عُيّن " + s.value); });
+
+// ===== المرتجعات =====
+function refundOrder(o, sel, reason, restock) {
+  const si = o.si, st = STORES[si], gross = sel.reduce((a, x) => a + x.l.sum / x.l.q * x.q, 0), net = gross / 1.15; let cost = 0;
+  sel.forEach(({ l, q }) => { const k = BYK[si][l.key]; if (!k) return; const u = q * k.o.units; cost += u * k.p.cost;
+    if (restock) { k.p.stock += u; k.p.loc.shop = (k.p.loc.shop || 0) + u; k.p.batches.push({ qty: u, exp: TODAY + k.p.shelf * DAY }); mv(si, k.p, "مرتجع عميل", u, o.no ? "#" + o.no : "نقطة بيع"); }
+    else mv(si, k.p, "مرتجع تالف", 0, o.no ? "#" + o.no : "نقطة بيع"); });
+  post(si, `مرتجع ${o.no ? "طلب #" + o.no : "نقطة بيع"} · ${reason}`, [["4201", net, 0], ["2201", gross - net, 0], [o.pay === "cash" ? "1101" : "1102", 0, gross]], Date.now(), "مرتجع");
+  if (restock) post(si, `إعادة للمخزون · مرتجع ${o.no ? "#" + o.no : "نقطة بيع"}`, [["1201", cost, 0], ["5101", 0, cost]], Date.now(), "مرتجع");
+  if (!st.jr) jr(si); st.rets.unshift({ at: Date.now(), kind: "عميل", ref: o.no ? "#" + o.no : "نقطة بيع", items: sel.map((x) => `${N(x.q)}× ${x.l.name}`).join("، "), amt: gross, reason, restock });
+  rebuildK(si); if (si === cur) byKey = BYK[cur]; act(`مرتجع ${o.no ? "#" + o.no : ""} بقيمة ${SAR(gross)}`, st.owner);
+}
+function retSheet(o) {
+  openSheet(`<h3 id="shT">مرتجع طلب #${N(o.no)}</h3><form id="rtf">${o.items.map((l, j) => `<div class="litem"><span style="flex:1">${esc(l.name)}<small class="muted" style="display:block">${SAR(l.sum / l.q)} للوحدة</small></span><input class="inp" type="number" name="q${j}" min="0" max="${l.q}" value="0" style="width:70px" aria-label="كمية ${esc(l.name)}"><span class="muted">من ${N(l.q)}</span></div>`).join("")}
+    <label class="fld mt">السبب<select class="inp" name="why"><option>منتج تالف</option><option>منتهي الصلاحية</option><option>منتج خاطئ</option><option>طلب العميل</option></select></label>
+    <label class="chk mt"><input type="checkbox" name="rs" checked> إعادة المنتجات للمخزون (غير تالفة)</label><button class="btn w lg mt">تأكيد المرتجع واسترداد المبلغ</button></form>`, (el) => {
+    el.querySelector("#rtf").onsubmit = (ev) => { ev.preventDefault(); const f = ev.target, sel = o.items.map((l, j) => ({ l, q: Math.min(l.q, +f["q" + j].value || 0) })).filter((x) => x.q > 0);
+      if (!sel.length) return toast("حدّد كمية مرتجعة"); refundOrder(o, sel, f.why.value, f.rs.checked); closeSheet(); toast("سُجّل المرتجع واستُرد المبلغ"); renderOwner(); draw(); }; });
+}
+function renderRet() {
+  const st = S(); jr(cur); const done = orders.filter((o) => o.si === cur && o.stage === 3 && !o.cancel);
+  $("#o-ret").innerHTML = `<div class="head"><div><h1>المرتجعات</h1><div class="sub">مرتجعات العملاء والمرتجعات للموردين، مع قيودها المحاسبية وأثرها على المخزون</div></div></div>
+  <div class="grid g4">${[["عدد المرتجعات", N(st.rets.length)], ["قيمة مرتجعات العملاء", SAR(st.rets.filter((r) => r.kind === "عميل").reduce((a, r) => a + r.amt, 0))], ["أُعيدت للمخزون", N(st.rets.filter((r) => r.restock).length)], ["مرتجعات للموردين", SAR(st.rets.filter((r) => r.kind === "مورد").reduce((a, r) => a + r.amt, 0))]].map(([l, v]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("")}</div>
+  <div class="grid mt" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+    <div class="card"><h2>مرتجع من عميل</h2><div class="list">${done.slice(0, 6).map((o) => `<div class="bl"><div style="flex:1;min-width:0"><div class="t">#${N(o.no)} · ${esc(o.name || "عميل")}</div><div class="s">${o.items.map((l) => `${N(l.q)}× ${esc(l.name)}`).join("، ")}</div></div><b>${SAR(o.total)}</b><button class="btn sm ghost" data-oret="${o.no}">مرتجع</button></div>`).join("") || '<p class="muted">لا طلبات مكتملة.</p>'}</div>
+      <h2 class="mt">مرتجع نقطة البيع</h2><form id="rpos" class="fg"><label class="wide">الباركود<input class="inp" name="bc" dir="ltr" placeholder="امسح باركود المنتج"></label><label>الكمية<input class="inp" name="q" type="number" min="1" value="1"></label><label>الدفع<select name="pay"><option value="cash">نقدًا</option><option value="mada">مدى</option></select></label><label class="chk wide"><input type="checkbox" name="rs" checked> إعادة للمخزون</label><div class="wide"><button class="btn">تسجيل المرتجع</button></div></form></div>
+    <div class="card"><h2>مرتجع إلى مورد</h2><form id="rsup" class="fg"><label class="wide">المنتج<select name="bc">${prodOpts()}</select></label><label>الكمية<input class="inp" name="q" type="number" min="1" value="1"></label><label>السبب<select name="why"><option>قريب الانتهاء</option><option>تالف من المصدر</option><option>زيادة عن الطلب</option></select></label><div class="wide"><button class="btn">إرجاع للمورد</button></div></form>
+      <p class="muted" style="font-size:12.5px">يُخصم من المخزون ويُخفَّض رصيد المورد، مع عكس ضريبة المدخلات.</p></div></div>
+  <div class="card mt"><h2>سجل المرتجعات</h2><div class="tbl"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>المرجع</th><th>الأصناف</th><th>السبب</th><th>القيمة</th></tr></thead><tbody>${st.rets.map((r) => `<tr><td class="muted">${new Date(r.at).toLocaleDateString("ar-SA", { day: "numeric", month: "short" })}</td><td><span class="pill ${r.kind === "عميل" ? "p-warn" : "p-ok"}">${r.kind}</span></td><td>${esc(r.ref)}</td><td>${esc(r.items)}</td><td>${esc(r.reason)}${r.restock ? "" : r.kind === "عميل" ? " · تالف" : ""}</td><td><b>${SAR(r.amt)}</b></td></tr>`).join("") || '<tr><td colspan="6" class="muted">لا مرتجعات بعد.</td></tr>'}</tbody></table></div></div>`;
+}
+$("#o-ret").addEventListener("click", (e) => { const b = e.target.closest("[data-oret]"); if (b) retSheet(orders.find((x) => x.no === +b.dataset.oret)); });
+$("#o-ret").addEventListener("submit", (e) => { e.preventDefault(); const f = e.target, st = S(), q = +f.q.value;
+  if (f.id === "rpos") { const k = Object.values(byKey).find((x) => x.o.bc === f.bc.value.trim() || (x.o.units === 1 && x.p.bc === f.bc.value.trim())); if (!k) return toast("الباركود غير مسجّل"); if (!(q > 0)) return toast("اكتب الكمية");
+    refundOrder({ si: cur, no: 0, pay: f.pay.value }, [{ l: { key: k.o.key, name: k.p.name, q, sum: k.o.price * q }, q }], "مرتجع نقطة البيع", f.rs.checked); toast("سُجّل مرتجع نقطة البيع"); }
+  if (f.id === "rsup") { const p = P.find((x) => x.bc === f.bc.value); if (!(q > 0) || q > p.stock) return toast(`المتوفر ${N(p.stock)} فقط`); take(p, q);
+    const amt = q * p.cost, s = sups().find((x) => x.name === p.sup); if (s) s.bal = Math.max(0, s.bal - amt * 1.15);
+    post(cur, `مرتجع للمورد ${p.sup} · ${f.why.value}`, [["2101", amt * 1.15, 0], ["1201", 0, amt], ["1301", 0, amt * 0.15]], Date.now(), "مرتجع");
+    mv(cur, p, "مرتجع لمورد", -q, p.sup); st.rets.unshift({ at: Date.now(), kind: "مورد", ref: p.sup, items: `${N(q)}× ${p.name}`, amt: amt * 1.15, reason: f.why.value, restock: true }); rebuildK(cur); byKey = BYK[cur]; toast("أُرجع للمورد " + p.sup); }
+  renderOwner(); draw(); });
+
+// ===== المحاسبة =====
+let accTab = "is", ledA = "1101";
+function renderAcc() {
+  const st = S(), J = jr(cur), B = Object.fromEntries(ACC.map(([c]) => [c, bal(cur, c)])), by = (t) => ACC.filter((a) => a[2] === t);
+  const rev = by("r").reduce((a, [c]) => a - B[c], 0), exp = by("x").reduce((a, [c]) => a + B[c], 0), ni = rev - exp;
+  const tA = by("a").reduce((a, [c]) => a + B[c], 0), tL = by("l").reduce((a, [c]) => a - B[c], 0), tE = by("e").reduce((a, [c]) => a - B[c], 0) + ni;
+  const row = (n, v, cls = "") => `<tr class="${cls}"><td>${n}</td><td><b>${SAR(v)}</b></td></tr>`;
+  const T = {
+    is: () => `<div class="card"><h2>قائمة الدخل</h2><div class="tbl"><table><tbody>${by("r").map(([c, n]) => row(n, -B[c])).join("")}${row("إجمالي الإيرادات", rev, "tot")}${by("x").map(([c, n]) => row(n, B[c])).join("")}${row("إجمالي المصروفات", exp, "tot")}${row(ni >= 0 ? "صافي الربح" : "صافي الخسارة", ni, "net " + (ni >= 0 ? "pos" : "neg"))}</tbody></table></div></div>`,
+    bs: () => `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><div class="card"><h2>الأصول</h2><div class="tbl"><table><tbody>${by("a").map(([c, n]) => row(n, B[c])).join("")}${row("إجمالي الأصول", tA, "tot")}</tbody></table></div></div>
+      <div class="card"><h2>الخصوم وحقوق الملكية</h2><div class="tbl"><table><tbody>${by("l").map(([c, n]) => row(n, -B[c])).join("")}${row("إجمالي الخصوم", tL, "tot")}${by("e").map(([c, n]) => row(n, -B[c])).join("")}${row("صافي ربح الفترة", ni)}${row("إجمالي الخصوم وحقوق الملكية", tL + tE, "tot")}</tbody></table></div>
+      <p class="pill ${Math.abs(tA - tL - tE) < 1 ? "p-ok" : "p-bad"}" style="display:inline-block">${Math.abs(tA - tL - tE) < 1 ? "الميزانية متوازنة ✓" : "غير متوازنة"}</p></div></div>`,
+    tb: () => { const dr = ACC.reduce((a, [c]) => a + Math.max(0, B[c]), 0), cr = ACC.reduce((a, [c]) => a + Math.max(0, -B[c]), 0);
+      return `<div class="card"><h2>ميزان المراجعة</h2><div class="tbl"><table><thead><tr><th>الرمز</th><th>الحساب</th><th>النوع</th><th>مدين</th><th>دائن</th></tr></thead><tbody>${ACC.map(([c, n, t]) => `<tr><td dir="ltr">${c}</td><td><a href="#" data-led="${c}">${n}</a></td><td class="muted">${TYPES[t]}</td><td>${B[c] > 0.004 ? SAR(B[c]) : ""}</td><td>${B[c] < -0.004 ? SAR(-B[c]) : ""}</td></tr>`).join("")}
+        <tr class="tot"><td></td><td>الإجمالي</td><td></td><td>${SAR(dr)}</td><td>${SAR(cr)}</td></tr></tbody></table></div><p class="pill ${Math.abs(dr - cr) < 0.05 ? "p-ok" : "p-bad"}" style="display:inline-block">${Math.abs(dr - cr) < 0.05 ? "المدين = الدائن ✓" : "غير متوازن"}</p></div>`; },
+    jr: () => `<div class="card"><h2>دفتر اليومية <small class="muted" style="font-weight:500">${N(J.length)} قيد</small></h2><div class="list">${J.slice().reverse().slice(0, 40).map((e) => `<div class="jent"><div class="row" style="justify-content:space-between"><b>قيد ${N(e.no)} · ${esc(e.desc)}</b><span class="muted" style="font-size:12px">${new Date(e.at).toLocaleDateString("ar-SA", { day: "numeric", month: "short" })} · <span class="pill">${e.src}</span></span></div>
+      <table><tbody>${e.lines.map(([a, d, c]) => `<tr><td>${c ? "&nbsp;&nbsp;&nbsp;إلى " : "من "}${ACCN[a]}</td><td>${d ? SAR(d) : ""}</td><td>${c ? SAR(c) : ""}</td></tr>`).join("")}</tbody></table></div>`).join("")}</div></div>`,
+    led: () => { let run = 0; const ls = J.flatMap((e) => e.lines.filter((l) => l[0] === ledA).map((l) => ({ e, d: l[1], c: l[2] }))); const t = ACC.find((a) => a[0] === ledA)[2];
+      return `<div class="card"><div class="row" style="justify-content:space-between"><h2 style="margin:0">دفتر الأستاذ</h2><select class="sel" id="ledSel">${ACC.map(([c, n]) => `<option value="${c}" ${c === ledA ? "selected" : ""}>${c} · ${n}</option>`).join("")}</select></div>
+        <div class="tbl mt"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>مدين</th><th>دائن</th><th>الرصيد</th></tr></thead><tbody>${ls.map((x) => { run += (x.d - x.c) * sgn(t); return `<tr><td class="muted">${new Date(x.e.at).toLocaleDateString("ar-SA", { day: "numeric", month: "short" })}</td><td>${esc(x.e.desc)}</td><td>${x.d ? SAR(x.d) : ""}</td><td>${x.c ? SAR(x.c) : ""}</td><td><b>${SAR(run)}</b></td></tr>`; }).join("") || '<tr><td colspan="5" class="muted">لا حركات</td></tr>'}</tbody></table></div></div>`; },
+    exp: () => `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))"><div class="card"><h2>تسجيل مصروف</h2><form id="expf" class="fg"><label class="wide">الحساب<select name="a">${by("x").filter(([c]) => !["5101", "5204"].includes(c)).map(([c, n]) => `<option value="${c}">${n}</option>`).join("")}</select></label>
+      <label>المبلغ (قبل الضريبة)<input class="inp" name="v" type="number" min="1" step="0.01" required></label><label>طريقة الدفع<select name="m"><option value="1102">البنك</option><option value="1101">الصندوق</option></select></label>
+      <label class="chk wide"><input type="checkbox" name="vat"> يشمل ضريبة مدخلات ١٥٪ (فاتورة ضريبية)</label><label class="wide">البيان<input class="inp" name="d" placeholder="مثال: صيانة الثلاجة"></label><div class="wide"><button class="btn">تسجيل وقيد</button></div></form></div>
+      <div class="card"><h2>سداد مستحقات</h2><form id="payf" class="fg"><label class="wide">الجهة<select name="to"><option value="2101">مورد (من رصيد الموردين)</option><option value="2102">مستحقات المنصة (العمولات)</option><option value="2201">صافي الضريبة لهيئة الزكاة</option></select></label>
+      <label>المبلغ<input class="inp" name="v" type="number" min="1" step="0.01" required></label><div><button class="btn">سداد من البنك</button></div></form>
+      <div class="tbl mt"><table><tbody>${row("رصيد الموردين", -B["2101"])}${row("مستحقات المنصة", -B["2102"])}${row("صافي الضريبة المستحقة", -B["2201"] - B["1301"])}</tbody></table></div></div></div>`,
+  };
+  const tabs = [["is", "قائمة الدخل"], ["bs", "الميزانية العمومية"], ["tb", "ميزان المراجعة"], ["jr", "دفتر اليومية"], ["led", "دفتر الأستاذ"], ["exp", "المصروفات والسداد"]];
+  $("#o-acc").innerHTML = `<div class="head"><div><h1>المحاسبة <span class="demo-tag">قيد مزدوج تلقائي</span></h1><div class="sub">كل بيع وشراء ومرتجع ومصروف يُقيد تلقائيًا في دفتر اليومية</div></div></div>
+    <div class="grid g4">${[["الإيرادات", SAR(rev)], ["المصروفات", SAR(exp)], [ni >= 0 ? "صافي الربح" : "صافي الخسارة", SAR(ni)], ["النقد والبنك", SAR(B["1101"] + B["1102"])]].map(([l, v]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("")}</div>
+    <div class="seg scrollseg mt" id="accTabs" role="group" aria-label="أقسام المحاسبة" style="margin-bottom:14px">${tabs.map(([k, t]) => `<button data-at="${k}" class="${k === accTab ? "on" : ""}" aria-pressed="${k === accTab}">${t}</button>`).join("")}</div>${T[accTab]()}
+    <div class="card mt"><h2>دليل الحسابات</h2><div class="coa">${Object.entries(TYPES).map(([t, n]) => `<div><b>${n}</b>${by(t).map(([c, nm]) => `<a href="#" data-led="${c}"><span dir="ltr">${c}</span> ${nm}</a>`).join("")}</div>`).join("")}</div></div>`;
+}
+$("#o-acc").addEventListener("click", (e) => { const t = e.target.closest("[data-at],[data-led]"); if (!t) return; e.preventDefault(); if (t.dataset.at) accTab = t.dataset.at; else { ledA = t.dataset.led; accTab = "led"; } renderAcc(); });
+$("#o-acc").addEventListener("change", (e) => { if (e.target.id === "ledSel") { ledA = e.target.value; renderAcc(); } });
+$("#o-acc").addEventListener("submit", (e) => { e.preventDefault(); const f = e.target, v = +f.v.value; if (!(v > 0)) return toast("اكتب المبلغ");
+  if (f.id === "expf") { const vat = f.vat.checked ? v * 0.15 : 0; post(cur, f.d.value.trim() || ACCN[f.a.value], [[f.a.value, v, 0], ["1301", vat, 0], [f.m.value, 0, v + vat]], Date.now(), "مصروف"); act(`مصروف ${ACCN[f.a.value]} ${SAR(v)}`, S().owner); toast("سُجّل المصروف وقُيّد"); }
+  if (f.id === "payf") { if (f.to.value === "2201") { const out = -bal(cur, "2201"), inp = bal(cur, "1301"); post(cur, "سداد صافي ضريبة القيمة المضافة", [["2201", Math.min(v + inp, out), 0], ["1301", 0, Math.min(inp, out)], ["1102", 0, Math.min(v, out - inp)]], Date.now(), "سداد"); }
+    else { post(cur, f.to.value === "2101" ? "سداد للموردين" : "سداد عمولات المنصة", [[f.to.value, v, 0], ["1102", 0, v]], Date.now(), "سداد"); if (f.to.value === "2101") { let r = v; sups().forEach((s) => { const t = Math.min(r, s.bal); s.bal -= t; r -= t; }); } }
+    act("سداد " + SAR(v), S().owner); toast("سُجّل السداد"); }
+  renderOwner(); });
+
+// ===== الجرد وحركة المخزون (توسيع المستودعات) =====
+const _renderWh = renderWh;
+renderWh = function () { _renderWh(); const st = S(); jr(cur);
+  $("#o-wh").insertAdjacentHTML("beforeend", `<div class="grid mt" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+    <div class="card"><h2>الجرد الفعلي وتسوية الفروقات</h2><form id="cnt" class="fg"><label class="wide">المنتج<select name="bc">${prodOpts()}</select></label><label>الكمية المعدودة<input class="inp" name="q" type="number" min="0" required></label><label>السبب<select name="why"><option>جرد دوري</option><option>تالف</option><option>فقد / سرقة</option></select></label><div class="wide row"><button class="btn">تسوية</button><span class="muted" id="cntHint"></span></div></form>
+      <p class="muted" style="font-size:12.5px">العجز يُقيد «تالف ومفقود» والزيادة «فروقات جرد» بسعر التكلفة.</p></div>
+    <div class="card"><h2>حركة المخزون</h2><div class="tbl" style="max-height:320px;overflow:auto"><table><thead><tr><th>الوقت</th><th>المنتج</th><th>الحركة</th><th>الكمية</th><th>المرجع</th></tr></thead><tbody>${st.mv.slice(0, 60).map((m) => `<tr><td class="muted">${new Date(m.at).toLocaleTimeString("ar-SA", { hour: "numeric", minute: "2-digit" })}</td><td>${esc(m.name)}</td><td><span class="pill ${m.q > 0 ? "p-ok" : m.q < 0 ? "p-warn" : "p-bad"}">${m.type}</span></td><td dir="ltr"><b>${m.q > 0 ? "+" : ""}${N(m.q)}</b></td><td class="muted">${esc(m.note)}</td></tr>`).join("") || '<tr><td colspan="5" class="muted">تظهر هنا كل حركة بيع واستلام ومرتجع وجرد.</td></tr>'}</tbody></table></div></div></div>`); };
+$("#o-wh").addEventListener("submit", (e) => { const f = e.target; if (f.id !== "cnt") return; e.preventDefault(); e.stopImmediatePropagation();
+  const p = P.find((x) => x.bc === f.bc.value), q = +f.q.value, d = q - p.stock; if (!(q >= 0)) return toast("اكتب الكمية");
+  if (!d) return toast("لا فروقات: المخزون مطابق"); const v = Math.abs(d) * p.cost;
+  if (d < 0) { take(p, -d); post(cur, `عجز جرد ${p.name} · ${f.why.value}`, [["5205", v, 0], ["1201", 0, v]], Date.now(), "جرد"); }
+  else { p.stock += d; p.loc.shop = (p.loc.shop || 0) + d; p.batches.push({ qty: d, exp: TODAY + p.shelf * DAY }); post(cur, `زيادة جرد ${p.name}`, [["1201", v, 0], ["4301", 0, v]], Date.now(), "جرد"); }
+  mv(cur, p, d < 0 ? "عجز جرد" : "زيادة جرد", d, f.why.value); act(`تسوية جرد ${p.name}: ${d > 0 ? "+" : ""}${d}`, S().owner); rebuildK(cur); byKey = BYK[cur]; toast(`سُوّي المخزون (${d > 0 ? "+" : ""}${N(d)})`); renderOwner(); }, true);
+
+// ===== الموردون: كشف حساب وسداد =====
+const _renderSup = renderSup;
+renderSup = function () { _renderSup(); const L = sups();
+  $("#o-sup").insertAdjacentHTML("beforeend", `<div class="card mt"><h2>حسابات الموردين</h2><div class="tbl"><table><thead><tr><th>المورد</th><th>شروط الدفع</th><th>الرصيد المستحق</th><th>آخر أمر</th><th></th></tr></thead><tbody>${L.map((s, i) => { const lo = S().pos.find((o) => o.sup === s.name);
+    return `<tr><td><b>${esc(s.name)}</b><div class="muted" style="font-size:11.5px">${esc(s.contact)}</div></td><td>${esc(s.terms)}</td><td><b style="color:${s.bal ? "var(--bad)" : "var(--ok)"}">${SAR(s.bal)}</b></td><td class="muted">${lo ? "#" + N(lo.no) + " · " + lo.st : "—"}</td><td>${s.bal ? `<button class="btn sm" data-spay="${i}">سداد</button>` : ""}</td></tr>`; }).join("")}</tbody></table></div></div>`); };
+$("#o-sup").addEventListener("click", (e) => { const b = e.target.closest("[data-spay]"); if (!b) return; const s = sups()[+b.dataset.spay];
+  openSheet(`<h3 id="shT">سداد للمورد ${esc(s.name)}</h3><p class="muted">الرصيد المستحق ${SAR(s.bal)}</p><form id="spf"><input class="inp" name="v" type="number" min="1" max="${s.bal}" step="0.01" value="${s.bal.toFixed(2)}" aria-label="المبلغ"><button class="btn w lg mt">سداد من البنك</button></form>`, (el) => {
+    el.querySelector("#spf").onsubmit = (ev) => { ev.preventDefault(); const v = Math.min(+ev.target.v.value, s.bal); if (!(v > 0)) return; s.bal = r2(s.bal - v); post(cur, "سداد للمورد " + s.name, [["2101", v, 0], ["1102", 0, v]], Date.now(), "سداد"); act(`سداد ${SAR(v)} للمورد ${s.name}`, S().owner); closeSheet(); toast("تم السداد وقُيّد"); renderOwner(); }; }); });
+
+// سجل النشاط في حسابات المنصة
+const actCard = () => `<div class="card mt"><h2>سجل النشاط</h2><div class="list">${ACT.slice(0, 25).map((a) => `<div class="bl"><div style="flex:1"><div class="t">${esc(a.t)}</div><div class="s">${esc(a.who)}</div></div><small class="muted">${new Date(a.at).toLocaleTimeString("ar-SA", { hour: "numeric", minute: "2-digit" })}</small></div>`).join("") || '<p class="muted">لا نشاط بعد.</p>'}</div></div>`;
+STORES.forEach((st, i) => { const c = cur; cur = i; P = DATA[i]; sups(); jr(i); cur = c; P = DATA[cur]; });
 
 const fitPhone = () => document.documentElement.style.setProperty("--pz", innerWidth > 900 ? Math.min(1, Math.max(0.6, (innerHeight - 110) / 866)).toFixed(3) : 1);
 addEventListener("resize", fitPhone); fitPhone();
