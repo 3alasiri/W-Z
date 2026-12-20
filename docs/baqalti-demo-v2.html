@@ -350,6 +350,31 @@ svg.i,.ibtn svg,.btn svg,.tabbar svg,.nav svg{filter:drop-shadow(0 2px 3px rgba(
 .mini{position:relative;width:48px;height:48px;flex:none;border-radius:12px;background:var(--panel-2);box-sizing:border-box;overflow:hidden;box-shadow:var(--sh)}
 .cover span{overflow:hidden;padding:6px;box-sizing:border-box}
 .cover img{width:100%;height:100%}
+
+/* ===== v2 دفعة ١: صور مفرغة بلا إطار، أسعار ملوّنة، مفضلة وسلة، قائمة/شبكة ===== */
+:root{--gold:#b8860b;--gold-bg:#fff5d6}
+html[data-theme="ocean"]{--gold:#f5c451;--gold-bg:#3a2f12}
+.pimg{background:transparent!important;box-shadow:none!important;border:0!important;overflow:visible}
+.pimg img{filter:drop-shadow(0 10px 10px rgba(15,23,42,.22)) drop-shadow(0 2px 3px rgba(15,23,42,.12))}
+.mini{background:transparent;box-shadow:none} .mini img{filter:drop-shadow(0 4px 5px rgba(15,23,42,.22))}
+.pr,.prow .pr b,.pc .pr,.poscard .pr{color:var(--ok)}
+.sale .pr,.prow .pr.sale b,.pc .prs.sale .pr{color:var(--bad)}
+.mp{display:flex;align-items:center;gap:3px;color:var(--gold);font-size:11px;font-weight:800;cursor:pointer;margin-top:2px}
+.mp svg.i{width:13px;height:13px;stroke:var(--gold)}
+.prs{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px}
+.pc{position:relative}
+.fav{position:absolute;top:6px;inset-inline-end:6px;z-index:2;width:28px;height:28px;border-radius:50%;background:var(--panel);display:grid;place-items:center;box-shadow:var(--sh);cursor:pointer;color:var(--muted)}
+.fav svg.i{width:15px;height:15px} .fav.on{color:var(--bad)} .fav.on svg.i{fill:currentColor}
+.prow .im{position:relative}
+.cartb{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:6px;padding:7px;border-radius:12px;background:var(--brand);color:var(--brand-ink);font-size:12px;font-weight:800;box-shadow:var(--sh)}
+.cartb svg.i{width:15px;height:15px}
+.plus svg.i{width:16px;height:16px}
+.vtog{display:flex;gap:6px;justify-content:flex-end;margin:10px 16px 0}
+.vtog button{all:unset;cursor:pointer;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--panel);color:var(--muted);box-shadow:var(--sh)}
+.vtog button.on{background:var(--brand);color:var(--brand-ink)}
+.pgrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:10px}
+.pgrid .pc{flex:none;width:auto}
+.btn.gold{background:linear-gradient(135deg,#d4a017,#f5c451);color:#2b1d00;border:0}
 </style>
 </head>
 <body>
@@ -455,6 +480,11 @@ svg.i,.ibtn svg,.btn svg,.tabbar svg,.nav svg{filter:drop-shadow(0 2px 3px rgba(
   <symbol id="ic-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="ic-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
   <symbol id="ic-bike" viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M6 17h6l3-7h3M9 7h3l3 10"/></symbol>
+  <symbol id="ic-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></symbol>
+  <symbol id="ic-heart" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-8.6-9A4.6 4.6 0 0 1 12 6.6 4.6 4.6 0 0 1 20.6 11C19 15.6 12 20 12 20z"/></symbol>
+  <symbol id="ic-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="ic-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
+  <symbol id="ic-crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></symbol>
   <symbol id="ic-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
   <symbol id="ic-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="ic-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
@@ -504,6 +534,10 @@ const cart = {}; let cartStore = -1;           // سلة واحدة لبقالة
 const orders = []; let orderNo = 1040;
 const co = { name: "", phone: "", mode: "delivery", addr: "حي الياسمين، شارع الأمير سعود، مبنى 12", when: "now", pay: "cash", coupon: "", disc: 0, note: "" };
 let route = { n: "home" }; const hist = []; let fchip = "near";
+const favs = new Set(); let pview = "list", member = false; const PLUS = { name: "بقالتي بلس", fee: 19, pct: 5 };
+const memP = (x) => Math.round(x * (1 - PLUS.pct / 100) * 100) / 100, memD = (t) => (member ? Math.round(t * PLUS.pct) / 100 : 0);
+const favBtn = (si, p) => `<span class="fav ${favs.has(si + "|" + p.bc) ? "on" : ""}" role="button" tabindex="0" data-fav="${si}|${p.bc}" aria-label="${favs.has(si + "|" + p.bc) ? "إزالة من" : "إضافة إلى"} المفضلة">${ic("heart")}</span>`;
+const priceHtml = (o) => `<span class="pr">${SAR(o.price)}</span>${o.price < o.orig ? ` <s>${SAR(o.orig)}</s>` : ""}<span class="mp" data-plus-info>${ic("crown")} ${SAR(memP(o.price))} للمشتركين</span>`;
 const CK = () => BYK[cartStore];
 const used = (bc, except) => Object.entries(cart).reduce((a, [k, n]) => k.startsWith(bc + "|") && k !== except ? a + n * CK()[k].o.units : a, 0);
 const room = (si, p, o) => si !== cartStore ? Math.floor(p.stock / o.units) : Math.floor((p.stock - used(p.bc, o.key)) / o.units) - (cart[o.key] || 0);
@@ -650,8 +684,9 @@ function storeCard({ st, i }) {
       <div class="tags">${st.offers.length ? `<span class="tag">${N(st.offers.length)} عروض</span>` : ""}${!st.fee ? '<span class="tag g">توصيل مجاني</span>' : ""}${st.km > 4 ? '<span class="tag b">استلام فقط</span>' : ""}</div></div></button>`;
 }
 const prodCard = (si, p, why) => { const o = opts(p)[0];
-  return `<button class="pc" data-prod="${si}|${p.bc}" aria-label="${esc(p.name)} من ${esc(STORES[si].name)}، ${o.price} ريال">${p.offer ? `<span class="off">-${N(p.offer)}٪</span>` : ""}${img(p)}<b>${esc(p.name)}</b>
-    <span><span class="pr">${SAR(o.price)}</span> ${o.price < o.orig ? `<s>${SAR(o.orig)}</s>` : ""}</span><small>${why ? `<span class="why">${esc(why)}</span>` : esc(STORES[si].name)}</small></button>`; };
+  return `<button class="pc" data-prod="${si}|${p.bc}" aria-label="${esc(p.name)} من ${esc(STORES[si].name)}، ${o.price} ريال">${p.offer ? `<span class="off">-${N(p.offer)}٪</span>` : ""}${favBtn(si, p)}${img(p)}<b>${esc(p.name)}</b>
+    <span class="prs ${o.price < o.orig ? "sale" : ""}">${priceHtml(o)}</span><small>${why ? `<span class="why">${esc(why)}</span>` : esc(STORES[si].name)}</small>
+    <span class="cartb" role="button" tabindex="0" data-plus="${si}|${p.bc}" aria-label="أضف ${esc(p.name)} إلى السلة">${ic("cart")} أضف للسلة${inCart(si, p.bc) ? ` · ${N(inCart(si, p.bc))}` : ""}</span></button>`; };
 
 function vHome() {
   const fs = { near: (a, b) => a.st.km - b.st.km, rate: (a, b) => b.st.rating - a.st.rating };
@@ -672,6 +707,8 @@ function vHome() {
   <div class="sec"><div class="cats">${CATS.map((c) => `<button class="cat" data-cat="${esc(c)}"><span class="ci"><img src="${IMGS[CAT_IMG[c]]}" alt=""></span>${esc(c)}</button>`).join("")}
     <button class="cat" data-r="offers"><span class="ci pct">٪</span>العروض</button></div></div>
   ${past.length ? `<div class="sec"><div class="sech">اطلب مجددًا</div><div class="hscroll">${past.map((o) => `<button class="pc" data-reorder="${o.no}" style="flex-basis:210px"><b style="min-height:0">${esc(STORES[o.si].name)}</b><small>${N(o.items.length)} منتجات · ${SAR(o.total)}</small><span class="btn sm ghost" style="margin-top:6px">اطلب مجددًا</span></button>`).join("")}</div></div>` : ""}
+  ${(() => { const rs = suggest(null, 10); return rs.length ? `<div class="sec"><div class="sech">مقترح لك <small class="muted" style="font-weight:500;font-size:11.5px">حسب مشترياتك وتصفّحك</small></div><div class="hscroll">${rs.map((r) => prodCard(r.si, r.p, r.why)).join("")}</div></div>` : ""; })()}
+  ${favs.size ? `<div class="sec"><div class="sech">المفضلة</div><div class="hscroll">${[...favs].map((k) => { const [si, bc] = k.split("|"), p = DATA[+si].find((x) => x.bc === bc); return p && STORES[+si].active ? prodCard(+si, p) : ""; }).join("")}</div></div>` : ""}
   <div class="sec"><div class="sech">بقالات قريبة منك <a data-r="offers">العروض</a></div></div>
   <div class="fchips" role="group" aria-label="ترتيب وتصفية">${[["near", "الأقرب"], ["rate", "الأعلى تقييمًا"], ["free", "توصيل مجاني"], ["offers", "عروض"], ["open", "مفتوح الآن"]].map(([k, t]) => `<button class="fchip ${fchip === k ? "on" : ""}" aria-pressed="${fchip === k}" data-f="${k}">${t}</button>`).join("")}</div>
   <div class="sec" style="margin-top:12px" id="storeList">${list.map(storeCard).join("") || '<p class="muted">لا بقالات مطابقة.</p>'}</div>
@@ -684,8 +721,8 @@ function vStore() {
     return `<article class="prow" data-prod="${si}|${p.bc}"><div class="txt"><b>${esc(p.name)}</b>
       <span class="desc">${os.length > 1 ? "متوفر: " + os.map((x) => (x.units > 1 ? esc(x.label) : "حبة")).join("، ") : "بالحبة"}</span>
       ${p.stock > 0 && p.stock <= 8 ? `<span class="low">متبقٍ ${N(p.stock)} فقط</span>` : ""}${!r ? `<span class="low" style="color:var(--bad)">نفد المخزون</span>` : ""}
-      <div class="pr"><b>${SAR(o.price)}</b>${o.price < o.orig ? `<s>${SAR(o.orig)}</s><span class="tag">-${N(p.offer)}٪</span>` : ""}</div></div>
-      <div class="im">${img(p)}<button class="plus ${n ? "n" : ""}" data-plus="${si}|${p.bc}" aria-label="${n ? `في السلة ${n}، أضف المزيد من` : "أضف"} ${esc(p.name)}" ${r && st.open ? "" : "disabled"}>${n ? N(n) : "+"}</button></div></article>`; };
+      <div class="pr ${o.price < o.orig ? "sale" : ""}"><b>${SAR(o.price)}</b>${o.price < o.orig ? `<s>${SAR(o.orig)}</s><span class="tag">-${N(p.offer)}٪</span>` : ""}</div><span class="mp" data-plus-info>${ic("crown")} ${SAR(memP(o.price))} للمشتركين</span></div>
+      <div class="im">${favBtn(si, p)}${img(p)}<button class="plus ${n ? "n" : ""}" data-plus="${si}|${p.bc}" aria-label="${n ? `في السلة ${n}، أضف المزيد من` : "أضف"} ${esc(p.name)}" ${r && st.open ? "" : "disabled"}>${n ? N(n) : ic("cart")}</button></div></article>`; };
   const pics = [...offersP, ...ps].slice(0, 4);
   return `<div class="shero">${pics.map((p) => `<span><img src="${p.img}" alt=""></span>`).join("")}
     <div class="tb"><button class="ibtn" data-back aria-label="رجوع">${ic("back")}</button><button class="ibtn" id="stSearch" aria-label="بحث في البقالة">${ic("search")}</button></div></div>
@@ -694,7 +731,8 @@ function vStore() {
   <div class="vch">${st.offers.length ? `<div>${ic("tag")} خصم ٢٥٪ على منتجات مختارة</div>` : ""}${st.coupons.filter((c) => c.active).map((c) => `<div role="button" tabindex="0" data-usecp="${c.code}">${ic("gift")} ${c.code} · ${cpText(c)}</div>`).join("")}<div role="button" tabindex="0" data-usecp="BAQALA10">${ic("gift")} BAQALA10 · ١٠٪</div>${!st.fee ? `<div>${ic("bike")} توصيل مجاني</div>` : ""}</div>
   ${st.aiRecs ? (() => { const rs = suggest(si, 8); return rs.length ? `<div class="sec"><div class="sech">مقترح لك</div><div class="hscroll">${rs.map((r) => prodCard(r.si, r.p, r.why)).join("")}</div></div>` : ""; })() : ""}
   <nav class="stabs" id="stabs" aria-label="أقسام البقالة">${secs.map(([c], k) => `<button data-sec="${k}" class="${k ? "" : "on"}">${esc(c)}</button>`).join("")}</nav>
-  <div class="menu">${secs.map(([c, list], k) => `<h3 id="sec-${k}">${esc(c)}</h3>${list.map(row).join("")}`).join("")}</div>`;
+  <div class="vtog" role="group" aria-label="طريقة العرض"><button data-pview="list" class="${pview === "list" ? "on" : ""}" aria-pressed="${pview === "list"}" aria-label="قائمة">${ic("list")}</button><button data-pview="grid" class="${pview === "grid" ? "on" : ""}" aria-pressed="${pview === "grid"}" aria-label="شبكة">${ic("grid")}</button></div>
+  <div class="menu ${pview}">${secs.map(([c, list], k) => `<h3 id="sec-${k}">${esc(c)}</h3>${pview === "grid" ? `<div class="pgrid">${list.map((p) => prodCard(si, p)).join("")}</div>` : list.map(row).join("")}`).join("")}</div>`;
 }
 function vSearch() {
   const q = (route.q || "").trim();
@@ -748,7 +786,7 @@ function vCart() {
   if (!co.cp && co.pend) { const [c] = findCoupon(co.pend, cartStore); if (c) co.cp = c; }
   if (!STORES[cartStore].pickup && co.mode === "pickup") co.mode = "delivery";
   { const po = payOpts(STORES[cartStore]); if (po.length && !po.some(([k]) => k === co.pay)) co.pay = po[0][0]; }
-  const st = STORES[cartStore], t = cartTotal(), fee = co.mode === "pickup" ? 0 : st.fee, disc = discOf(t, fee);
+  const st = STORES[cartStore], t = cartTotal(), fee = co.mode === "pickup" ? 0 : st.fee, disc = discOf(t, fee) + memD(t);
   const sugg = DATA[cartStore].filter((p) => !inCart(cartStore, p.bc) && room(cartStore, p, opts(p)[0]) > 0).sort((a, b) => b.offer - a.offer).slice(0, 6);
   return `<div class="bar"><button class="ibtn" data-back aria-label="رجوع">${ic("back")}</button><h2>السلة<small>${esc(st.name)}</small></h2></div>
   <div class="box" style="padding:6px"><div class="seg2" role="group" aria-label="طريقة الاستلام"><button data-mode="delivery" class="${co.mode === "delivery" ? "on" : ""}" aria-pressed="${co.mode === "delivery"}" ${st.km > 4 ? "disabled style=opacity:.4" : ""}>توصيل</button>${st.pickup ? `<button data-mode="pickup" class="${co.mode === "pickup" ? "on" : ""}" aria-pressed="${co.mode === "pickup"}">استلام من البقالة</button>` : ""}</div></div>
@@ -765,7 +803,7 @@ function vCart() {
       : `<div class="hscroll" style="padding:8px 0 0">${[PLATFORM_CP, ...st.coupons.filter((c) => c.active)].map((c) => `<button class="vchip" data-usecp="${c.code}">${ic("gift")}<span><b dir="ltr">${c.code}</b><small>${cpText(c)}${c.min ? " · فوق " + SAR(c.min) : ""}</small></span></button>`).join("")}</div>`}</div>
   <div class="box"><h4>الدفع</h4>${payOpts(st).map(([k, t2]) => `<label class="opt ${co.pay === k ? "on" : ""}"><input type="radio" name="pay" value="${k}" ${co.pay === k ? "checked" : ""}><span class="ot"><b>${t2}</b></span></label>`).join("") || '<p class="muted">لا توجد طريقة دفع متاحة</p>'}</div>
   <div class="box sum"><h4>ملخص الطلب</h4><div class="r"><span>المنتجات</span><span>${SAR(t)}</span></div><div class="r"><span>${co.mode === "pickup" ? "استلام من البقالة" : "التوصيل"}</span><span>${fee ? SAR(fee) : '<span class="free">مجاني</span>'}</span></div>
-    ${disc ? `<div class="r"><span>الخصم (${esc(co.cp.code)})</span><span class="neg">− ${SAR(disc)}</span></div>` : ""}<div class="r big"><span>الإجمالي</span><span>${SAR(t + fee - disc)}</span></div><div class="muted" style="font-size:11.5px">الأسعار شاملة ضريبة القيمة المضافة</div></div>
+    ${disc ? `<div class="r"><span>الخصم (${[co.cp && esc(co.cp.code), member && PLUS.name].filter(Boolean).join(" + ")})</span><span class="neg">− ${SAR(disc)}</span></div>` : ""}<div class="r big"><span>الإجمالي</span><span>${SAR(t + fee - disc)}</span></div><div class="muted" style="font-size:11.5px">الأسعار شاملة ضريبة القيمة المضافة</div></div>
   <div class="err" id="coErr" role="alert" style="margin:10px 14px 0"></div>`;
 }
 
@@ -779,7 +817,7 @@ function draw(top) {
   // شريط السلة أو زر التأكيد
   const cb = $("#cbar"), cta = $("#cta"); if (cta) cta.remove();
   if (r === "cart" && cartCount()) {
-    const st = STORES[cartStore], t = cartTotal(), fee = co.mode === "pickup" ? 0 : st.fee, disc = discOf(t, fee), short = t < st.min;
+    const st = STORES[cartStore], t = cartTotal(), fee = co.mode === "pickup" ? 0 : st.fee, disc = discOf(t, fee) + memD(t), short = t < st.min;
     cb.hidden = true;
     $("#phone").insertAdjacentHTML("beforeend", `<div class="cta" id="cta">${short ? `<div class="muted" style="font-size:12.5px;margin-bottom:6px">أضف ${SAR(st.min - t)} للوصول إلى الحد الأدنى</div>` : ""}<button class="btn w lg" id="place" ${short || !st.open || PLAT.maint || !payOpts(st).length ? "disabled" : ""}>${PLAT.maint ? "الطلبات متوقفة مؤقتًا" : st.open ? "تأكيد الطلب · " + SAR(t + fee - disc) : "البقالة مغلقة حاليًا"}</button></div>`);
   } else if (cartCount() && ["home", "store", "search", "offers"].includes(r)) {
@@ -805,7 +843,7 @@ function placeOrder() {
   if (miss) { err.textContent = miss; return detailsSheet(miss); }
   const bad = Object.entries(cart).find(([k]) => used(CK()[k].p.bc) > CK()[k].p.stock);
   if (bad) { err.textContent = "تغيّر المخزون: " + CK()[bad[0]].p.name + " لم يعد متوفرًا بالكمية المطلوبة"; return; }
-  const t = cartTotal(), fee = co.mode === "pickup" ? 0 : st.fee, disc = discOf(t, fee);
+  const t = cartTotal(), fee = co.mode === "pickup" ? 0 : st.fee, disc = discOf(t, fee) + memD(t);
   const items = Object.entries(cart).map(([k, n]) => { const { p, o } = CK()[k]; take(p, n * o.units); learn(p, 5); return { key: k, name: p.name + (o.units > 1 ? " · " + o.label : ""), q: n, sum: o.price * n }; });
   orders.unshift({ no: ++orderNo, si: cartStore, items, total: t + fee - disc, mode: co.mode, pay: co.pay, stage: 0, at: Date.now(), name: co.name, addr: co.addr });
   STORES[cartStore].orders++; Object.keys(cart).forEach((k) => delete cart[k]); if (co.cp) co.cp.uses++; cartStore = -1; co.cp = null; co.pend = ""; co.note = "";
@@ -839,6 +877,9 @@ $("#scr").addEventListener("click", (e) => {
   if (b("[data-q]")) { route.q = b("[data-q]").dataset.q; return draw(); }
   if (b("[data-f]")) { fchip = b("[data-f]").dataset.f; return draw(); }
   if (b("[data-store]")) { const i = +b("[data-store]").dataset.store; if (!STORES[i].active) return; return go("store", { si: i }); }
+  if (b("[data-fav]")) { const k = b("[data-fav]").dataset.fav; favs.has(k) ? favs.delete(k) : favs.add(k); toast(favs.has(k) ? "أُضيف إلى المفضلة" : "أُزيل من المفضلة"); return draw(); }
+  if (b("[data-plus-info]")) return plusSheet();
+  if (b("[data-pview]")) { pview = b("[data-pview]").dataset.pview; return draw(); }
   if (b("[data-plus]")) { const [si, bc] = b("[data-plus]").dataset.plus.split("|"); const p = DATA[+si].find((x) => x.bc === bc);
     return opts(p).length > 1 ? productSheet(+si, bc) : addToCart(+si, bc + "|s", 1); }
   if (b("[data-prod]")) { const [si, bc] = b("[data-prod]").dataset.prod.split("|"); return productSheet(+si, bc); }
@@ -896,6 +937,12 @@ $("#sheet").addEventListener("click", (e) => {
 });
 
 const payOpts = (st) => [["cash", "نقدًا عند الاستلام"], ["mada", "مدى عند الاستلام"], ["apple", "Apple Pay"]].filter(([k]) => st.pay[k] && PLAT.gw[k]);
+
+function plusSheet() {
+  openSheet(`<h3 id="shT">${ic("crown")} ${PLUS.name}</h3><p class="muted">اشتراك شهري يمنحك سعر المشتركين على كل المنتجات في كل البقالات.</p>
+    <div class="box"><div class="line"><b style="flex:1">خصم ${N(PLUS.pct)}٪ على كل طلب</b></div><div class="line"><b style="flex:1">أولوية في التوصيل</b></div><div class="line"><b style="flex:1">عروض حصرية للمشتركين</b></div></div>
+    <button class="btn w lg mt gold" id="plusGo">${member ? "إلغاء الاشتراك" : `اشترك بـ ${SAR(PLUS.fee)} شهريًا`}</button>`, (el) => { el.querySelector("#plusGo").onclick = () => { member = !member; closeSheet(); toast(member ? "أصبحت مشتركًا في " + PLUS.name : "أُلغي الاشتراك"); draw(); }; });
+}
 
 // ===== تطبيق البقالة: نقطة البيع ولوحة القيادة والمنتجات =====
 let cur = 0, P = DATA[0], byKey = BYK[0]; const S = () => STORES[cur];
