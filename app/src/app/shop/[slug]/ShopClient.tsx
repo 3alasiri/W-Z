@@ -195,25 +195,25 @@ export default function ShopClient({ store, products, coupons, loggedIn, me, onl
   const row = (p: P) => {
     const opts = optsOf(p); const o = view === "packs" ? opts[opts.length - 1] : opts[0];
     const n = inCart(p.id); const single = view === "single" || opts.length === 1; const sn = cart[opts[0].key] ?? 0;
-    const can = room(p, opts[0]) > sn; const fav = favs.has(p.id);
+    const can = room(p, opts[0]) > sn;
     return (
-      <div className="k-card" key={p.id}>
-        <button className={`k-fav ${fav ? "on" : ""}`} aria-pressed={fav} aria-label={fav ? `إزالة ${p.name} من المفضلة` : `أضف ${p.name} للمفضلة`} onClick={() => toggleFav(p.id)}>
-          <svg viewBox="0 0 24 24" aria-hidden><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.8 5c2 0 3.6 1.1 4.2 2.4C11.6 6.1 13.2 5 15.2 5c3.5 0 5.6 3.6 4.3 6.8C19.5 16.4 12 21 12 21z" /></svg></button>
-        <button className="k-cimg" onClick={() => openP(p)} aria-label={`تفاصيل ${p.name}`}>
+      <div className="k-prow" key={p.id} role="button" tabIndex={0} aria-label={`${p.name}، ${SAR(o.price)}`}
+        onClick={() => single ? (can && add(p, opts[0], 1)) : openP(p)} onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) (single ? add(p, opts[0], 1) : openP(p)); }}>
+        <div className="tx">
+          <b>{p.name}</b>
+          <small>{o.units > 1 ? `${o.label} · ${SAR(o.price / o.units)} للحبة` : opts.length > 1 ? `متوفر: حبة · ${opts.slice(1).map((x) => x.label).join(" · ")}` : p.unit || "حبة"}{p.available <= 5 ? ` · متبقٍ ${num(p.available)}` : ""}</small>
+          <div className="k-price"><b>{SAR(o.price)}</b>{o.price < o.original_price && <><s>{SAR(o.original_price)}</s><span className="k-off">-{num(pct(o))}٪</span></>}</div>
+        </div>
+        <div className="k-pic" onClick={(e) => e.stopPropagation()}>
+          <button className={`k-fav ${favs.has(p.id) ? "on" : ""}`} aria-pressed={favs.has(p.id)} aria-label={favs.has(p.id) ? `إزالة ${p.name} من المفضلة` : `أضف ${p.name} للمفضلة`} onClick={() => toggleFav(p.id)}>
+            <svg viewBox="0 0 24 24" aria-hidden><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.8 5c2 0 3.6 1.1 4.2 2.4C11.6 6.1 13.2 5 15.2 5c3.5 0 5.6 3.6 4.3 6.8C19.5 16.4 12 21 12 21z" /></svg></button>
           <ProductImage src={p.image_url} name={p.name} category={p.category} />
-          {o.price < o.original_price && <span className="k-off k-offtag">-{num(pct(o))}٪</span>}
-        </button>
-        <b className="k-cname">{p.name}</b>
-        <small className="k-csub">{o.units > 1 ? `${o.label} · ${SAR(o.price / o.units)} للحبة` : opts.length > 1 ? `حبة · ${opts.slice(1).map((x) => x.label).join(" · ")}` : p.unit || "حبة"}{p.available <= 5 && p.available > 0 ? ` · متبقٍ ${num(p.available)}` : ""}</small>
-        <div className="k-price"><b>{SAR(o.price)}</b>{o.price < o.original_price && <s>{SAR(o.original_price)}</s>}</div>
-        {p.available < 1 ? <div className="k-cact out">نفد المخزون</div>
-          : single && sn ? <div className="k-cact k-cstep" role="group" aria-label={`كمية ${p.name}`}>
-              <button onClick={() => add(p, opts[0], -1)} aria-label={`إنقاص ${p.name}`}>{sn === 1 ? "🗑" : "−"}</button><b aria-live="polite">{num(sn)}</b>
+          {single && sn ? <div className="k-step" role="group" aria-label={`كمية ${p.name}`}>
+              <button onClick={() => add(p, opts[0], -1)} aria-label={`إنقاص ${p.name}`}>−</button><b aria-live="polite">{num(sn)}</b>
               <button onClick={() => add(p, opts[0], 1)} disabled={!can} aria-label={`زيادة ${p.name}`}>+</button></div>
-          : <button className={`k-cact k-cart ${n ? "n" : ""}`} disabled={!open} onClick={() => quick(p)} aria-label={n ? `${p.name}: ${num(n)} في السلة، تعديل` : `أضف ${p.name} للسلة`}>
-              <svg viewBox="0 0 24 24" aria-hidden><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 1.9-1.4L21 8H6.2" /><circle cx="10" cy="20" r="1.4" /><circle cx="17" cy="20" r="1.4" /></svg>
-              {n ? `${num(n)} في السلة` : single ? "أضف" : "اختر العبوة"}</button>}
+            : <button className={`k-plus ${n ? "n" : ""}`} disabled={!open || p.available < 1} aria-label={n ? `${p.name}: ${num(n)} في السلة` : `أضف ${p.name}`}
+                onClick={() => quick(p)}>{n ? num(n) : "+"}</button>}
+        </div>
       </div>);
   };
 
@@ -315,9 +315,9 @@ export default function ShopClient({ store, products, coupons, loggedIn, me, onl
         {groups.map(([c]) => <button key={c} className={tab === c ? "on" : ""} onClick={() => jump(c)}>{c}</button>)}
       </nav>
       <div className="k-menu">
-        {favList.length > 0 && <><h3 data-sec={FAVS}>المفضلة</h3><div className="k-grid">{favList.map(row)}</div></>}
-        {offers.length > 0 && <><h3 data-sec={OFFERS}>العروض</h3><div className="k-grid">{offers.map(row)}</div></>}
-        {groups.map(([c, ps]) => <div key={c}><h3 data-sec={c}>{c}</h3><div className="k-grid">{ps.map(row)}</div></div>)}
+        {favList.length > 0 && <><h3 data-sec={FAVS}>المفضلة</h3><div className="list" style={{ gap: 10 }}>{favList.map(row)}</div></>}
+        {offers.length > 0 && <><h3 data-sec={OFFERS}>العروض</h3><div className="list" style={{ gap: 10 }}>{offers.map(row)}</div></>}
+        {groups.map(([c, ps]) => <div key={c} className="list" style={{ gap: 10 }}><h3 data-sec={c}>{c}</h3>{ps.map(row)}</div>)}
         {shown.length === 0 && <p className="muted">لا منتجات مطابقة.</p>}
       </div>
       {count > 0 && <div className="k-cartbar"><button onClick={() => { setCheckout(true); window.scrollTo(0, 0); }}>
