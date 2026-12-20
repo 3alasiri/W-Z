@@ -810,12 +810,8 @@ function vList() {
   const L = LISTS[curList], qs = listQuote(L), best = qs[0], left = L.items.filter((x) => !x.done).length;
   return `<div class="bar"><button class="ibtn" data-back aria-label="رجوع">${ic("back")}</button><h2>قوائم المشتريات<small>اكتب ما تحتاجه ونجد لك أفضل بقالة</small></h2><button class="ibtn" id="newList" aria-label="قائمة جديدة">${ic("plus")}</button></div>
   <div class="fchips" role="group" aria-label="القوائم" style="margin-top:10px">${LISTS.map((l, k) => `<button class="fchip ${k === curList ? "on" : ""}" data-list="${k}">${esc(l.name)} · ${N(l.items.length)}</button>`).join("")}</div>
-  <div class="box"><form id="addItem" style="display:flex;gap:8px"><input id="itT" class="inp" placeholder="أضف منتجًا، مثال: لبن" list="itSug" autocomplete="off" style="flex:1"><input id="itQ" class="inp" type="number" min="1" value="1" aria-label="الكمية" style="width:64px"><button class="btn">إضافة</button></form>
-    <div class="lbulk"><button class="btn ghost ${listening ? "rec" : ""}" id="voiceBtn" type="button" aria-pressed="${listening}">${ic("mic")} ${listening ? "إيقاف التسجيل" : "أملِ طلبك صوتيًا"}</button><button class="btn ghost" id="pasteBtn" type="button">${ic("paste")} لصق قائمة</button></div>
-    ${listening ? `<div class="vlive"><span class="vdot"></span><span id="vpart">تحدّث الآن… مثال: «حليب اثنين وخبز وثلاث زبادي»</span></div>` : ""}
-    <textarea id="bulkT" class="inp" rows="3" placeholder="اكتب أو الصق قائمتك هنا: كل عنصر في سطر، أو افصل بفاصلة أو «و»&#10;مثال: ٢ حليب، خبز، زبادي ×4" aria-label="قائمة نصية"></textarea>
-    <button class="btn w" id="bulkAdd" type="button" style="margin-top:8px">ترتيب وإضافة إلى القائمة</button>
-    <datalist id="itSug">${[...new Set(DATA[0].map((p) => p.name))].map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
+  <div class="box"><textarea id="bulkT" class="inp" rows="3" placeholder="اكتب أو الصق قائمتك هنا: كل عنصر في سطر، أو افصل بفاصلة أو «و»&#10;مثال: ٢ حليب، خبز، زبادي ×4" aria-label="قائمة نصية"></textarea>
+    <button class="btn w" id="bulkAdd" type="button" style="margin-top:8px">إضافة إلى القائمة</button>
     <div class="list mt">${L.items.map((x, k) => `<div class="litem ${x.done ? "done" : ""}"><label><input type="checkbox" data-ldone="${k}" ${x.done ? "checked" : ""}> <b>${esc(x.t)}</b></label><span class="muted">× ${N(x.q)}</span><button class="btn sm ghost" data-ldel="${k}" aria-label="حذف ${esc(x.t)}">${ic("x")}</button></div>`).join("") || '<p class="muted">القائمة فارغة.</p>'}</div></div>
   ${left && best ? `<div class="box"><h4>أفضل بقالة لقائمتك</h4>${qs.slice(0, 3).map((g, k) => `<div class="line"><div style="flex:1"><div class="t">${k === 0 ? '<span class="pill p-ok">الأفضل</span> ' : ""}${esc(g.st.name)}</div><div class="s">متوفر ${N(g.hit)} من ${N(left)} · ${N(g.st.km)} كم · ${g.st.fee ? "توصيل " + SAR(g.st.fee) : '<span style="color:var(--ok)">توصيل مجاني</span>'}</div></div><b class="pr">${SAR(g.total)}</b></div>`).join("")}
     <div class="list mt">${best.m.map(({ x, p }) => `<div class="litem"><span class="mini">${p ? `<img src="${p.img}" alt="">` : ""}</span><span style="flex:1;min-width:0"><b>${esc(x.t)}</b><small class="muted" style="display:block">${p ? esc(p.name) : "غير متوفر في هذه البقالة"}</small></span>${p ? `<b class="pr">${SAR(opts(p)[0].price * x.q)}</b>` : ""}</div>`).join("")}</div>
@@ -955,9 +951,7 @@ $("#scr").addEventListener("click", (e) => {
   if (b("[data-f]")) { fchip = b("[data-f]").dataset.f; return draw(); }
   if (b("[data-store]")) { const i = +b("[data-store]").dataset.store; if (!STORES[i].active) return; return go("store", { si: i }); }
   if (b("[data-r2]")) return go(b("[data-r2]").dataset.r2);
-  if (b("#voiceBtn")) return toggleVoice();
   if (b("#bulkAdd")) { const v = $("#bulkT").value; if (!v.trim()) return toast("اكتب أو الصق قائمتك أولًا"); return addParsed(v); }
-  if (b("#pasteBtn")) { const ta = $("#bulkT"); return navigator.clipboard && navigator.clipboard.readText ? navigator.clipboard.readText().then((t) => { if (t.trim()) { ta.value = t; toast("لُصقت القائمة، راجعها ثم اضغط ترتيب وإضافة"); } else ta.focus(); }, () => { ta.focus(); toast("الصق قائمتك في المربع (Ctrl+V)"); }) : ta.focus(); }
   if (b("[data-scat]")) { route.cat = b("[data-scat]").dataset.scat; return draw(); }
   if (b("[data-list]")) { curList = +b("[data-list]").dataset.list; return draw(); }
   if (b("[data-ldel]")) { LISTS[curList].items.splice(+b("[data-ldel]").dataset.ldel, 1); return draw(); }
@@ -996,8 +990,6 @@ $("#scr").addEventListener("input", (e) => { if (e.target.id === "sq") { route.q
 $("#scr").addEventListener("change", (e) => { if (e.target.name === "pay") { co.pay = e.target.value; draw(); }
   if (e.target.id === "ssort") { route.sort = e.target.value; draw(); }
   if (e.target.dataset.ldone) { const x = LISTS[curList].items[+e.target.dataset.ldone]; x.done = e.target.checked; draw(); } });
-$("#scr").addEventListener("submit", (e) => { if (e.target.id !== "addItem") return; e.preventDefault(); const t = $("#itT").value.trim(), q = Math.max(1, +$("#itQ").value || 1);
-  if (!t) return; const L = LISTS[curList].items, ex = L.find((x) => x.t === t); ex ? (ex.q += q) : L.push({ t, q, done: false }); draw(); setTimeout(() => $("#itT") && $("#itT").focus(), 0); });
 $("#bnav").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; hist.length = 0; route = { n: b.dataset.r }; draw(true); };
 $("#cbar").onclick = () => go("cart");
 $("#phone").addEventListener("click", (e) => { if (e.target.id === "place") placeOrder(); });
@@ -1054,21 +1046,6 @@ function addParsed(text, voice) {
   const its = parseItems(text); if (!its.length) return toast("لم أتعرف على عناصر");
   const L = LISTS[curList].items; its.forEach(({ t, q }) => { const ex = L.find((x) => x.t === t); ex ? (ex.q += q) : L.push({ t, q, done: false }); });
   toast(`أُضيف ${N(its.length)} ${its.length > 2 ? "عناصر" : "عنصر"} إلى القائمة`); if (route.n === "list") draw();
-}
-let DICT = null, SRX = null, listening = false;
-if (window.claude && claude.use) claude.use("dictation").then((d) => { if (!d) return; DICT = d;
-  d.onPartial(({ text }) => { const e = $("#vpart"); if (e) e.textContent = text; });
-  d.onFinal(({ text }) => addParsed(text, true));
-  d.onState(({ state, reason }) => { const on = state === "listening" || state === "starting"; if (on !== listening) { listening = on; if (route.n === "list") draw(); }
-    if (reason === "not_granted") toast("الإملاء غير مسموح، اكتب أو الصق قائمتك"); }); }, () => {});
-function toggleVoice() {
-  if (DICT) { if (listening) return DICT.stop().catch(() => {}); return DICT.start({ language: "ar" }).catch((er) => { listening = false; draw(); toast(er && er.code === "not_granted" ? "الإملاء غير مسموح" : "تعذّر بدء الإملاء"); }); }
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return toast("الإملاء الصوتي غير مدعوم في هذا المتصفح");
-  if (listening && SRX) return SRX.stop();
-  SRX = new SR(); SRX.lang = "ar-SA"; SRX.interimResults = true; SRX.continuous = true;
-  SRX.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) addParsed(r[0].transcript, true); else { const v = $("#vpart"); if (v) v.textContent = r[0].transcript; } } };
-  SRX.onend = () => { listening = false; SRX = null; draw(); }; SRX.onerror = (e) => toast(e.error === "not-allowed" ? "اسمح باستخدام الميكروفون" : "تعذّر الإملاء");
-  SRX.start(); listening = true; draw();
 }
 
 // ===== تطبيق البقالة: نقطة البيع ولوحة القيادة والمنتجات =====
