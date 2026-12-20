@@ -413,6 +413,11 @@ html[data-theme="ocean"]{--gold:#f5c451;--gold-bg:#3a2f12}
 .litem.done b{text-decoration:line-through;color:var(--muted)}
 .litem .btn svg.i{width:14px;height:14px}
 .bar h2 small{display:block}
+.lbulk{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 8px} .lbulk .btn{justify-content:center;gap:6px} .lbulk svg.i{width:17px;height:17px}
+.btn.rec{background:var(--bad);color:#fff;border-color:var(--bad)}
+.vlive{display:flex;align-items:center;gap:8px;padding:10px 12px;margin-bottom:8px;border-radius:12px;background:var(--bad-bg);font-size:13px}
+.vdot{width:10px;height:10px;border-radius:50%;background:var(--bad);flex:none;animation:vp 1s infinite} @keyframes vp{50%{opacity:.25}}
+#bulkT{resize:vertical;min-height:76px;font-size:13.5px}
 </style>
 </head>
 <body>
@@ -525,6 +530,8 @@ html[data-theme="ocean"]{--gold:#f5c451;--gold-bg:#3a2f12}
   <symbol id="ic-note" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
   <symbol id="ic-sort" viewBox="0 0 24 24"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3"/></symbol>
   <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="ic-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+  <symbol id="ic-paste" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6"/></symbol>
   <symbol id="ic-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
   <symbol id="ic-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="ic-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
@@ -804,6 +811,10 @@ function vList() {
   return `<div class="bar"><button class="ibtn" data-back aria-label="رجوع">${ic("back")}</button><h2>قوائم المشتريات<small>اكتب ما تحتاجه ونجد لك أفضل بقالة</small></h2><button class="ibtn" id="newList" aria-label="قائمة جديدة">${ic("plus")}</button></div>
   <div class="fchips" role="group" aria-label="القوائم" style="margin-top:10px">${LISTS.map((l, k) => `<button class="fchip ${k === curList ? "on" : ""}" data-list="${k}">${esc(l.name)} · ${N(l.items.length)}</button>`).join("")}</div>
   <div class="box"><form id="addItem" style="display:flex;gap:8px"><input id="itT" class="inp" placeholder="أضف منتجًا، مثال: لبن" list="itSug" autocomplete="off" style="flex:1"><input id="itQ" class="inp" type="number" min="1" value="1" aria-label="الكمية" style="width:64px"><button class="btn">إضافة</button></form>
+    <div class="lbulk"><button class="btn ghost ${listening ? "rec" : ""}" id="voiceBtn" type="button" aria-pressed="${listening}">${ic("mic")} ${listening ? "إيقاف التسجيل" : "أملِ طلبك صوتيًا"}</button><button class="btn ghost" id="pasteBtn" type="button">${ic("paste")} لصق قائمة</button></div>
+    ${listening ? `<div class="vlive"><span class="vdot"></span><span id="vpart">تحدّث الآن… مثال: «حليب اثنين وخبز وثلاث زبادي»</span></div>` : ""}
+    <textarea id="bulkT" class="inp" rows="3" placeholder="اكتب أو الصق قائمتك هنا: كل عنصر في سطر، أو افصل بفاصلة أو «و»&#10;مثال: ٢ حليب، خبز، زبادي ×4" aria-label="قائمة نصية"></textarea>
+    <button class="btn w" id="bulkAdd" type="button" style="margin-top:8px">ترتيب وإضافة إلى القائمة</button>
     <datalist id="itSug">${[...new Set(DATA[0].map((p) => p.name))].map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
     <div class="list mt">${L.items.map((x, k) => `<div class="litem ${x.done ? "done" : ""}"><label><input type="checkbox" data-ldone="${k}" ${x.done ? "checked" : ""}> <b>${esc(x.t)}</b></label><span class="muted">× ${N(x.q)}</span><button class="btn sm ghost" data-ldel="${k}" aria-label="حذف ${esc(x.t)}">${ic("x")}</button></div>`).join("") || '<p class="muted">القائمة فارغة.</p>'}</div></div>
   ${left && best ? `<div class="box"><h4>أفضل بقالة لقائمتك</h4>${qs.slice(0, 3).map((g, k) => `<div class="line"><div style="flex:1"><div class="t">${k === 0 ? '<span class="pill p-ok">الأفضل</span> ' : ""}${esc(g.st.name)}</div><div class="s">متوفر ${N(g.hit)} من ${N(left)} · ${N(g.st.km)} كم · ${g.st.fee ? "توصيل " + SAR(g.st.fee) : '<span style="color:var(--ok)">توصيل مجاني</span>'}</div></div><b class="pr">${SAR(g.total)}</b></div>`).join("")}
@@ -944,6 +955,9 @@ $("#scr").addEventListener("click", (e) => {
   if (b("[data-f]")) { fchip = b("[data-f]").dataset.f; return draw(); }
   if (b("[data-store]")) { const i = +b("[data-store]").dataset.store; if (!STORES[i].active) return; return go("store", { si: i }); }
   if (b("[data-r2]")) return go(b("[data-r2]").dataset.r2);
+  if (b("#voiceBtn")) return toggleVoice();
+  if (b("#bulkAdd")) { const v = $("#bulkT").value; if (!v.trim()) return toast("اكتب أو الصق قائمتك أولًا"); return addParsed(v); }
+  if (b("#pasteBtn")) { const ta = $("#bulkT"); return navigator.clipboard && navigator.clipboard.readText ? navigator.clipboard.readText().then((t) => { if (t.trim()) { ta.value = t; toast("لُصقت القائمة، راجعها ثم اضغط ترتيب وإضافة"); } else ta.focus(); }, () => { ta.focus(); toast("الصق قائمتك في المربع (Ctrl+V)"); }) : ta.focus(); }
   if (b("[data-scat]")) { route.cat = b("[data-scat]").dataset.scat; return draw(); }
   if (b("[data-list]")) { curList = +b("[data-list]").dataset.list; return draw(); }
   if (b("[data-ldel]")) { LISTS[curList].items.splice(+b("[data-ldel]").dataset.ldel, 1); return draw(); }
@@ -1023,6 +1037,38 @@ function plusSheet() {
   openSheet(`<h3 id="shT">${ic("crown")} ${PLUS.name}</h3><p class="muted">اشتراك شهري يمنحك سعر المشتركين على كل المنتجات في كل البقالات.</p>
     <div class="box"><div class="line"><b style="flex:1">خصم ${N(PLUS.pct)}٪ على كل طلب</b></div><div class="line"><b style="flex:1">أولوية في التوصيل</b></div><div class="line"><b style="flex:1">عروض حصرية للمشتركين</b></div></div>
     <button class="btn w lg mt gold" id="plusGo">${member ? "إلغاء الاشتراك" : `اشترك بـ ${SAR(PLUS.fee)} شهريًا`}</button>`, (el) => { el.querySelector("#plusGo").onclick = () => { member = !member; closeSheet(); toast(member ? "أصبحت مشتركًا في " + PLUS.name : "أُلغي الاشتراك"); draw(); }; });
+}
+
+// ===== إدخال القائمة: صوت ولصق ونص =====
+const AR_N = { "واحد": 1, "واحدة": 1, "اثنين": 2, "اثنتين": 2, "ثنتين": 2, "حبتين": 2, "علبتين": 2, "ثلاث": 3, "ثلاثة": 3, "أربع": 4, "اربع": 4, "أربعة": 4, "خمس": 5, "خمسة": 5, "ست": 6, "ستة": 6, "سبع": 7, "ثمان": 8, "تسع": 9, "عشر": 10, "عشرة": 10 };
+function parseItems(text) {
+  const nd = (x) => x.replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+  return nd(text).split(/[\n,،؛;]+|\s+و(?=[^\s])|\s+و\s+|\s+ثم\s+/).map((x) => x.replace(/^[\s\-–•*·▪◦\d]+[.)\-:]\s*/, "").replace(/^[\s\-–•*·▪◦]+/, "").trim()).filter(Boolean).map((x) => {
+    let q = 1, t = x; const m = t.match(/(?:^|\s)[x×*]?\s*(\d{1,3})\s*[x×*]?(?:\s|$)/);
+    if (m) { q = +m[1]; t = t.replace(m[0], " "); }
+    t.split(/\s+/).forEach((w) => { if (AR_N[w]) { q = AR_N[w]; t = t.replace(new RegExp("(^|\\s)" + w + "(\\s|$)"), " "); } });
+    t = t.replace(/\b(حبة|حبات|علبة|علب)\b/g, "").replace(/\s+/g, " ").trim();
+    return { t, q: Math.max(1, Math.min(q, 99)) }; }).filter((x) => x.t.length > 1);
+}
+function addParsed(text, voice) {
+  const its = parseItems(text); if (!its.length) return toast("لم أتعرف على عناصر");
+  const L = LISTS[curList].items; its.forEach(({ t, q }) => { const ex = L.find((x) => x.t === t); ex ? (ex.q += q) : L.push({ t, q, done: false }); });
+  toast(`أُضيف ${N(its.length)} ${its.length > 2 ? "عناصر" : "عنصر"} إلى القائمة`); if (route.n === "list") draw();
+}
+let DICT = null, SRX = null, listening = false;
+if (window.claude && claude.use) claude.use("dictation").then((d) => { if (!d) return; DICT = d;
+  d.onPartial(({ text }) => { const e = $("#vpart"); if (e) e.textContent = text; });
+  d.onFinal(({ text }) => addParsed(text, true));
+  d.onState(({ state, reason }) => { const on = state === "listening" || state === "starting"; if (on !== listening) { listening = on; if (route.n === "list") draw(); }
+    if (reason === "not_granted") toast("الإملاء غير مسموح، اكتب أو الصق قائمتك"); }); }, () => {});
+function toggleVoice() {
+  if (DICT) { if (listening) return DICT.stop().catch(() => {}); return DICT.start({ language: "ar" }).catch((er) => { listening = false; draw(); toast(er && er.code === "not_granted" ? "الإملاء غير مسموح" : "تعذّر بدء الإملاء"); }); }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return toast("الإملاء الصوتي غير مدعوم في هذا المتصفح");
+  if (listening && SRX) return SRX.stop();
+  SRX = new SR(); SRX.lang = "ar-SA"; SRX.interimResults = true; SRX.continuous = true;
+  SRX.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) addParsed(r[0].transcript, true); else { const v = $("#vpart"); if (v) v.textContent = r[0].transcript; } } };
+  SRX.onend = () => { listening = false; SRX = null; draw(); }; SRX.onerror = (e) => toast(e.error === "not-allowed" ? "اسمح باستخدام الميكروفون" : "تعذّر الإملاء");
+  SRX.start(); listening = true; draw();
 }
 
 // ===== تطبيق البقالة: نقطة البيع ولوحة القيادة والمنتجات =====
