@@ -9,14 +9,14 @@ type L = { href: string; t: string; i: string; badge?: "alerts" | "drafts" | "or
 const GROUPS: { g: string; items: L[] }[] = [
   { g: "اليوم", items: [
     { href: "/", t: "لوحة القيادة", i: "home" }, { href: "/assistant", t: "المساعد الذكي", i: "spark" },
-    { href: "/insights", t: "الذكاء والتحليلات", i: "chart" }] },
+    { href: "/analytics", t: "الإحصائيات", i: "chart" }, { href: "/insights", t: "الذكاء والتنبؤات", i: "spark" }] },
   { g: "البيع", items: [
     { href: "/pos", t: "نقطة البيع", i: "cart" }, { href: "/orders", t: "الطلبات", i: "bag", badge: "orders" },
     { href: "/promotions", t: "العروض والقسائم", i: "tag" }, { href: "/sales", t: "المبيعات", i: "receipt" }, { href: "/customers", t: "العملاء", i: "users" }] },
   { g: "المخزون", items: [
     { href: "/products", t: "المنتجات", i: "box" }, { href: "/receive", t: "استلام بضاعة", i: "inbox" },
     { href: "/alerts", t: "التنبيهات", i: "bell", badge: "alerts" }, { href: "/purchasing", t: "المشتريات", i: "truck", badge: "drafts" },
-    { href: "/suppliers", t: "الموردون", i: "factory" }] },
+    { href: "/suppliers", t: "الموردون", i: "factory" }, { href: "/warehouses", t: "المستودعات", i: "box" }] },
   { g: "الإدارة", items: [
     { href: "/accounting", t: "المحاسبة", i: "calc" }, { href: "/team", t: "الفريق", i: "team" }, { href: "/settings", t: "الإعدادات", i: "gear" }] },
 ];

@@ -3,17 +3,11 @@ import { useEffect, useState } from "react";
 import { THEMES, FONTS, applyAppearance } from "@/lib/appearance";
 
 function useAppearance() {
-  const [theme, setTheme] = useState("auto");
+  const [theme, setTheme] = useState("keeta");
   const [font, setFont] = useState("tajawal");
   useEffect(() => {
-    try { setTheme(localStorage.getItem("ui-theme") || "auto"); setFont(localStorage.getItem("ui-font") || "tajawal"); } catch {}
+    try { setTheme(localStorage.getItem("ui-theme") || "keeta"); setFont(localStorage.getItem("ui-font") || "tajawal"); } catch {}
   }, []);
-  useEffect(() => {
-    if (theme !== "auto") return;
-    const m = matchMedia("(prefers-color-scheme: dark)");
-    const on = () => applyAppearance("auto", font);
-    m.addEventListener("change", on); return () => m.removeEventListener("change", on);
-  }, [theme, font]);
   const set = (t: string, f: string) => { setTheme(t); setFont(f); applyAppearance(t, f); };
   return { theme, font, set };
 }
@@ -42,7 +36,7 @@ export function AppearanceMini() {
     <div className="list" style={{ gap: 8 }}>
       <div className="appear-mini" role="group" aria-label="المظهر">{THEMES.map((t) => (
         <button key={t.id} title={t.name} aria-label={t.name} className={theme === t.id ? "on" : ""} onClick={() => set(t.id, font)}
-          style={{ background: t.id === "auto" ? `linear-gradient(135deg, ${t.sw[0]} 50%, ${t.sw[2]} 50%)` : `linear-gradient(135deg, ${t.sw[0]} 45%, ${t.sw[1]} 45%)` }} />))}</div>
+          style={{ background: `linear-gradient(135deg, ${t.sw[0]} 45%, ${t.sw[1]} 45%)` }} />))}</div>
       <select value={font} onChange={(e) => set(theme, e.target.value)} aria-label="الخط">
         {FONTS.map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</select>
     </div>

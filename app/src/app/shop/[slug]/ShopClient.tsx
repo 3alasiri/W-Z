@@ -6,7 +6,8 @@ import { supabaseBrowser } from "@/lib/supabase-browser";
 import { SAR, num } from "@/lib/format";
 import ProductImage from "@/components/ProductImage";
 
-type Store = { id: string; slug: string; name: string; phone: string | null; address: string | null; district?: string | null; city?: string | null; delivery_fee: number; min_order: number; radius_km: number; accepting_orders: boolean; has_location: boolean };
+type Store = { id: string; slug: string; name: string; phone: string | null; address: string | null; district?: string | null; city?: string | null; delivery_fee: number; min_order: number; radius_km: number; accepting_orders: boolean; has_location: boolean;
+  open_time?: string | null; close_time?: string | null; is_open?: boolean; pickup_enabled?: boolean; pay_cash?: boolean; pay_card?: boolean; pay_online?: boolean; popup_enabled?: boolean; ai_recs?: boolean; prep_minutes?: number };
 type Pk = { id: string; name: string; units: number; price: number; original_price: number };
 type P = { id: string; name: string; category: string | null; unit: string; image_url: string | null; price: number; original_price: number; available: number; packs: Pk[] };
 type O = { key: string; pack_id: string | null; label: string; units: number; price: number; original_price: number };
@@ -36,6 +37,17 @@ export default function ShopClient({ store, products, coupons, loggedIn, me, onl
   const [tab, setTab] = useState("");
   const [code, setCode] = useState(""); const [cp, setCp] = useState<{ code: string; discount: number } | null>(null); const [cpMsg, setCpMsg] = useState("");
   const sheetRef = useRef<HTMLDivElement>(null);
+  const open = store.accepting_orders && store.is_open !== false;
+  const hhmm = (t?: string | null) => (t ? t.slice(0, 5) : "");
+  const pays = ([...(onlinePay && store.pay_online !== false ? [["online", "ادفع الآن", "مدى، Apple Pay، بطاقة"]] : []), ...(store.pay_cash !== false ? [["cash", "نقدًا عند الاستلام", ""]] : []),
+    ...(store.pay_card !== false ? [["card", "مدى عند الاستلام", "جهاز الشبكة مع المندوب"]] : [])] as string[][]);
+  useEffect(() => { if (pays.length && !pays.some(([k]) => k === f.payment)) setF((x) => ({ ...x, payment: pays[0][0] })); }, [pays.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  // سلوك العميل محليًا: الأقسام والمنتجات التي يشاهدها ويضيفها
+  const [beh, setBeh] = useState<Record<string, number>>({});
+  const [welcome, setWelcome] = useState(false);
+  useEffect(() => { try { setBeh(JSON.parse(localStorage.getItem(`beh:${store.slug}`) || "{}")); } catch {} }, [store.slug]);
+  const learn = (p: P, w: number) => setBeh((b) => { const n = { ...b, ["c:" + (p.category || "")]: (b["c:" + (p.category || "")] ?? 0) + w, ["p:" + p.id]: (b["p:" + p.id] ?? 0) + w };
+    try { localStorage.setItem(`beh:${store.slug}`, JSON.stringify(n)); } catch {} return n; });
 
   useEffect(() => { try {
     const raw = JSON.parse(localStorage.getItem(key) || "{}") as Record<string, number>;
@@ -53,7 +65,7 @@ export default function ShopClient({ store, products, coupons, loggedIn, me, onl
   const usedUnits = (pid: string, except: string) => Object.entries(cart).reduce((a, [k, n]) => k.startsWith(pid + "|") && k !== except ? a + n * (allOpts[k]?.o.units ?? 1) : a, 0);
   const room = (p: P, o: O) => Math.max(0, Math.floor((p.available - usedUnits(p.id, o.key)) / o.units));
   const setQty = (p: P, o: O, n: number) => { const c = { ...cart }; const v = Math.min(room(p, o), Math.max(0, n)); if (v) c[o.key] = v; else delete c[o.key]; save(c); };
-  const add = (p: P, o: O, d: number) => setQty(p, o, (cart[o.key] ?? 0) + d);
+  const add = (p: P, o: O, d: number) => { if (d > 0) learn(p, 3); setQty(p, o, (cart[o.key] ?? 0) + d); };
 
   const shown = products.filter((p) => (!q || p.name.includes(q)) && (view !== "packs" || (p.packs ?? []).length > 0));
   const offers = shown.filter((p) => optsOf(p).some((o) => o.price < o.original_price));
@@ -78,6 +90,26 @@ export default function ShopClient({ store, products, coupons, loggedIn, me, onl
   const jump = (id: string) => { setTab(id); document.querySelector(`[data-sec="${CSS.escape(id)}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" }); };
 
   const byId = useMemo(() => Object.fromEntries(products.map((p) => [p.id, p])), [products]);
+  const forYou = useMemo<Rec[]>(() => {
+    if (store.ai_recs === false) return [];
+    const inCart = new Set(Object.keys(cart).map((k) => k.split("|")[0]));
+    const mine = products.filter((p) => p.available > 0 && !inCart.has(p.id)).map((p) => {
+      const c = beh["c:" + (p.category || "")] ?? 0, pp = beh["p:" + p.id] ?? 0, off = Number(p.price) < Number(p.original_price);
+      return { p, sc: c + pp * 0.6 + (off ? 3 : 0), why: pp >= 5 ? "تشتريه كثيرًا" : c >= 4 ? `لأنك تهتم بـ${p.category}` : off ? `عرض -${pct(p)}٪` : "" };
+    }).filter((x) => x.sc >= 3).sort((a, b) => b.sc - a.sc).slice(0, 8)
+      .map(({ p, why }) => ({ id: p.id, name: p.name, price: Number(p.price), original_price: Number(p.original_price), available: p.available, reason: why }));
+    const seen = new Set(mine.map((x) => x.id));
+    const out = [...mine, ...recs.filter((x) => !seen.has(x.id))];
+    // عميل جديد بلا سلوك: منتج من كل قسم لبدء التعرّف على اهتماماته
+    if (out.length < 4) { const cats = new Set<string>(); products.forEach((p) => { const c = p.category || ""; if (p.available > 0 && !inCart.has(p.id) && !cats.has(c) && !out.some((x) => x.id === p.id)) { cats.add(c);
+      out.push({ id: p.id, name: p.name, price: Number(p.price), original_price: Number(p.original_price), available: p.available, reason: `من قسم ${c || "منتجات أخرى"}` }); } }); }
+    return out.slice(0, 12);
+  }, [products, beh, recs, cart, store.ai_recs]);
+  useEffect(() => {
+    if (store.popup_enabled === false) return;
+    try { if (sessionStorage.getItem(`welcome:${store.slug}`)) return; sessionStorage.setItem(`welcome:${store.slug}`, "1"); } catch {}
+    const t = setTimeout(() => setWelcome(true), 500); return () => clearTimeout(t);
+  }, [store.slug, store.popup_enabled]);
   const lines = Object.entries(cart).filter(([k]) => allOpts[k]).map(([k, n]) => ({ ...allOpts[k], q: n }));
   const itemsTotal = lines.reduce((a, l) => a + l.o.price * l.q, 0);
   const fee = f.fulfillment === "delivery" ? Number(store.delivery_fee) : 0;
@@ -117,7 +149,7 @@ export default function ShopClient({ store, products, coupons, loggedIn, me, onl
   const openP = (p: P) => {
     const opts = optsOf(p).filter((o) => view !== "packs" || o.units > 1);
     const first = opts.find((o) => cart[o.key]) ?? opts.find((o) => room(p, o) > 0) ?? opts[0];
-    setSheet({ p, key: first.key, n: Math.max(1, cart[first.key] ?? 1) });
+    learn(p, 1); setSheet({ p, key: first.key, n: Math.max(1, cart[first.key] ?? 1) });
   };
   const quick = (p: P) => { if (view === "single" || !(p.packs ?? []).length) add(p, optsOf(p)[0], 1); else openP(p); };
 
@@ -160,7 +192,7 @@ export default function ShopClient({ store, products, coupons, loggedIn, me, onl
           {single && sn ? <div className="k-step" role="group" aria-label={`كمية ${p.name}`}>
               <button onClick={() => add(p, opts[0], -1)} aria-label={`إنقاص ${p.name}`}>−</button><b aria-live="polite">{num(sn)}</b>
               <button onClick={() => add(p, opts[0], 1)} disabled={!can} aria-label={`زيادة ${p.name}`}>+</button></div>
-            : <button className={`k-plus ${n ? "n" : ""}`} disabled={!store.accepting_orders || p.available < 1} aria-label={n ? `${p.name}: ${num(n)} في السلة` : `أضف ${p.name}`}
+            : <button className={`k-plus ${n ? "n" : ""}`} disabled={!open || p.available < 1} aria-label={n ? `${p.name}: ${num(n)} في السلة` : `أضف ${p.name}`}
                 onClick={() => quick(p)}>{n ? num(n) : "+"}</button>}
         </div>
       </div>);
@@ -173,7 +205,7 @@ export default function ShopClient({ store, products, coupons, loggedIn, me, onl
         {!lines.length && <div className="k-box"><b>سلتك فارغة</b><button type="button" className="btn" onClick={() => setCheckout(false)}>تسوّق الآن</button></div>}
         {lines.length > 0 && <>
           <div className="k-seg" role="group" aria-label="طريقة الاستلام">
-            {([["delivery", "توصيل"], ["pickup", "استلام من البقالة"]] as const).map(([k, t]) =>
+            {([["delivery", "توصيل"], ["pickup", "استلام من البقالة"]] as const).filter(([k]) => k === "delivery" || store.pickup_enabled !== false).map(([k, t]) =>
               <button type="button" key={k} className={f.fulfillment === k ? "on" : ""} aria-pressed={f.fulfillment === k} onClick={() => setF({ ...f, fulfillment: k })}>{t}</button>)}
           </div>
           <div className="k-box"><h2>المنتجات ({num(count)})</h2>
@@ -186,7 +218,7 @@ export default function ShopClient({ store, products, coupons, loggedIn, me, onl
             </div>)}
             <button type="button" className="k-link" style={{ alignSelf: "flex-start" }} onClick={() => setCheckout(false)}>+ أضف منتجات</button>
           </div>
-          {recs.length > 0 && <div className="k-box"><h2>قد يعجبك أيضًا</h2><div className="k-hs">{recs.map((x) => { const p = byId[x.id]; if (!p) return null; const o = optsOf(p)[0]; return (
+          {store.ai_recs !== false && recs.length > 0 && <div className="k-box"><h2>قد يعجبك أيضًا</h2><div className="k-hs">{recs.map((x) => { const p = byId[x.id]; if (!p) return null; const o = optsOf(p)[0]; return (
             <div className="k-mini" key={x.id}><ProductImage src={p.image_url} name={p.name} category={p.category} /><b>{x.name}</b>
               <div className="k-price"><b style={{ fontSize: 13 }}>{SAR(x.price)}</b></div>
               <button type="button" className="btn sm ghost" disabled={room(p, o) <= (cart[o.key] ?? 0)} onClick={() => add(p, o, 1)}>{cart[o.key] ? `في السلة (${num(cart[o.key])})` : "أضف"}</button></div>); })}</div></div>}
@@ -209,7 +241,7 @@ export default function ShopClient({ store, products, coupons, loggedIn, me, onl
               <div className="field"><label htmlFor="cno">ملاحظات</label><input id="cno" value={f.notes} onChange={(e) => setF({ ...f, notes: e.target.value })} placeholder="مثال: البوابة الخلفية" /></div>
             </div>
             <div className="k-box"><h2>طريقة الدفع</h2>
-              {([...(onlinePay ? [["online", "ادفع الآن", "مدى، Apple Pay، بطاقة"]] : []), ["cash", "نقدًا عند الاستلام", ""], ["card", "مدى عند الاستلام", "جهاز الشبكة مع المندوب"]] as string[][]).map(([k, t, s]) =>
+              {pays.map(([k, t, s]) =>
                 <button type="button" key={k} className={`k-opt ${f.payment === k ? "on" : ""}`} aria-pressed={f.payment === k} onClick={() => setF({ ...f, payment: k })}>
                   <span className="rd" /><span className="tx"><b>{t}</b>{s && <small>{s}</small>}</span></button>)}
             </div>
@@ -222,7 +254,7 @@ export default function ShopClient({ store, products, coupons, loggedIn, me, onl
           </div>
           {err && <div className="err">{err}</div>}
           {belowMin && <div className="err">الحد الأدنى للطلب {SAR(store.min_order)}، أضف {SAR(Number(store.min_order) - itemsTotal)}</div>}
-          {loggedIn && <div className="k-pay"><button className="btn" disabled={busy || !lines.length || belowMin || !store.accepting_orders}>
+          {loggedIn && <div className="k-pay"><button className="btn" disabled={busy || !lines.length || belowMin || !open}>
             {busy ? "جارٍ الإرسال..." : f.payment === "online" ? `ادفع ${SAR(grand)}` : `تأكيد الطلب · ${SAR(grand)}`}</button></div>}
         </>}
       </form>
@@ -238,14 +270,14 @@ export default function ShopClient({ store, products, coupons, loggedIn, me, onl
       <div className="k-info">
         <h1>{store.name}</h1>
         <div className="k-meta"><span>{[store.district && "حي " + store.district, store.city].filter(Boolean).join("، ") || store.address || ""}</span>
-          <span className={`pill ${store.accepting_orders ? "p-ok" : "p-bad"}`}>{store.accepting_orders ? "مفتوح" : "مغلق الآن"}</span></div>
+          <span className={`pill ${open ? "p-ok" : "p-bad"}`}>{open ? "مفتوح" : "مغلق الآن"}</span>{store.open_time && <span className="muted">{hhmm(store.open_time)} - {hhmm(store.close_time)}</span>}</div>
         <div className="k-row3">
           <div><b>{Number(store.delivery_fee) ? SAR(store.delivery_fee) : "مجاني"}</b><small>التوصيل</small></div>
           <div><b>{Number(store.min_order) ? SAR(store.min_order) : "بدون"}</b><small>الحد الأدنى</small></div>
           <div><b>{num(store.radius_km)} كم</b><small>نطاق التوصيل</small></div>
         </div>
       </div>
-      {!store.accepting_orders && <div className="k-sec"><div className="err">البقالة لا تستقبل طلبات الآن.</div></div>}
+      {!open && <div className="k-sec"><div className="err">{store.accepting_orders && store.open_time ? `البقالة مغلقة الآن، تستقبل الطلبات من ${hhmm(store.open_time)} إلى ${hhmm(store.close_time)}.` : "البقالة لا تستقبل طلبات الآن."}</div></div>}
       {coupons.length > 0 && <div className="k-sec"><div className="k-hs">{coupons.map((c) =>
         <button key={c.code} className={`k-vch ${cp?.code === c.code ? "on" : ""}`} onClick={() => { setCode(c.code); setCp(null); setCpMsg(""); applyCoupon(c.code); }}>
           {cp?.code === c.code ? "✓ " : "🎟 "}{c.title || cpText(c)} <code>{c.code}</code></button>)}</div></div>}
@@ -254,9 +286,9 @@ export default function ShopClient({ store, products, coupons, loggedIn, me, onl
         <div className="k-fchips" role="group" aria-label="نوع العبوة">{([["all", "الكل"], ["single", "بالحبة"], ["packs", "عائلي وجملة"]] as const).map(([k, t]) =>
           <button key={k} className={view === k ? "on" : ""} aria-pressed={view === k} onClick={() => setView(k)}>{t}</button>)}</div>
       </div>
-      {recs.length > 0 && !q && view === "all" && <div className="k-sec"><h2>مقترح لك</h2><div className="k-hs">{recs.map((x) => { const p = byId[x.id]; if (!p) return null; const o = optsOf(p)[0]; const n = cart[o.key] ?? 0; return (
+      {forYou.length > 0 && !q && view === "all" && <div className="k-sec"><h2>مقترح لك</h2><div className="k-hs">{forYou.map((x) => { const p = byId[x.id]; if (!p) return null; const o = optsOf(p)[0]; const n = cart[o.key] ?? 0; return (
         <div className="k-mini" key={x.id}><div className="k-pic" style={{ width: "100%" }}><ProductImage src={p.image_url} name={p.name} category={p.category} />
-          <button className={`k-plus ${n ? "n" : ""}`} disabled={!store.accepting_orders || room(p, o) <= n} onClick={() => add(p, o, 1)} aria-label={`أضف ${p.name}`}>{n ? num(n) : "+"}</button></div>
+          <button className={`k-plus ${n ? "n" : ""}`} disabled={!open || room(p, o) <= n} onClick={() => add(p, o, 1)} aria-label={`أضف ${p.name}`}>{n ? num(n) : "+"}</button></div>
           <b>{x.name}</b><div className="k-price"><b style={{ fontSize: 13 }}>{SAR(x.price)}</b></div><small className="muted" style={{ fontSize: 11 }}>{x.reason}</small></div>); })}</div></div>}
       <nav className="k-tabs" aria-label="الأقسام" style={{ marginTop: 14 }}>
         {offers.length > 0 && <button className={tab === OFFERS ? "on" : ""} onClick={() => jump(OFFERS)}>العروض</button>}
@@ -288,12 +320,28 @@ export default function ShopClient({ store, products, coupons, loggedIn, me, onl
               <div className="k-foot">
                 <div className="k-step" role="group" aria-label="الكمية"><button onClick={() => setSheet({ ...sheet, key: o.key, n: Math.max(1, n - 1) })} aria-label="إنقاص" disabled={n <= 1}>−</button>
                   <b aria-live="polite">{num(n)}</b><button onClick={() => setSheet({ ...sheet, key: o.key, n: n + 1 })} disabled={n >= max} aria-label="زيادة">+</button></div>
-                <button className="btn" disabled={max < 1 || !store.accepting_orders} onClick={() => { setQty(p, o, n); setSheet(null); }}>
+                <button className="btn" disabled={max < 1 || !open} onClick={() => { setQty(p, o, n); setSheet(null); }}>
                   {cart[o.key] ? "تحديث السلة" : "أضف للسلة"} · {SAR(o.price * n)}</button>
               </div>
             </div>
           </div>);
       })()}
+      {welcome && (() => { const deals = products.filter((p) => p.available > 0 && optsOf(p).some((o) => o.price < o.original_price)).slice(0, 10);
+        if (!coupons.length && !deals.length && !forYou.length) return null;
+        const Mini = ({ p, why }: { p: P; why?: string }) => { const o = optsOf(p)[0]; const n = cart[o.key] ?? 0; return (
+          <div className="k-mini"><div className="k-pic" style={{ width: "100%" }}><ProductImage src={p.image_url} name={p.name} category={p.category} />
+            <button className={`k-plus ${n ? "n" : ""}`} disabled={!open || room(p, o) <= n} onClick={() => add(p, o, 1)} aria-label={`أضف ${p.name}`}>{n ? num(n) : "+"}</button></div>
+            <b>{p.name}</b><div className="k-price"><b style={{ fontSize: 13 }}>{SAR(o.price)}</b>{o.price < o.original_price && <s>{SAR(o.original_price)}</s>}</div>{why && <small className="muted" style={{ fontSize: 11 }}>{why}</small>}</div>); };
+        return (<div className="k-sheet" onClick={() => setWelcome(false)} onKeyDown={(e) => e.key === "Escape" && setWelcome(false)}>
+          <div className="pn k-welcome" role="dialog" aria-modal="true" aria-labelledby="wT" onClick={(e) => e.stopPropagation()}>
+            <div className="grab" /><h2 id="wT">أهلًا بك في {store.name} 👋</h2>
+            {coupons.length > 0 && <><h3>قسائم لك</h3><div className="k-wcps">{coupons.map((c) =>
+              <button key={c.code} className={`k-wcp ${cp?.code === c.code ? "on" : ""}`} onClick={() => { setCode(c.code); setCp(null); setCpMsg(""); applyCoupon(c.code); }}>
+                <b>{c.title || cpText(c)}</b><small>{cpText(c)}</small><code dir="ltr">{c.code}</code></button>)}</div></>}
+            {deals.length > 0 && <><h3>عروض اليوم</h3><div className="k-hs">{deals.map((p) => <Mini key={p.id} p={p} />)}</div></>}
+            {forYou.length > 0 && <><h3>مقترح لك</h3><div className="k-hs">{forYou.slice(0, 8).map((x) => byId[x.id] && <Mini key={x.id} p={byId[x.id]} why={x.reason} />)}</div></>}
+            <button className="btn" style={{ width: "100%", marginTop: 14 }} autoFocus onClick={() => setWelcome(false)}>ابدأ التسوق</button>
+          </div></div>); })()}
     </div>
   );
 }

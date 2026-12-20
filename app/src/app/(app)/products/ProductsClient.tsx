@@ -1,4 +1,5 @@
 "use client";
+import { isEan13, newInternal, printLabels } from "@/lib/ean";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { supabaseBrowser } from "@/lib/supabase-browser";
@@ -127,7 +128,9 @@ export default function ProductsClient({ storeId, rows, cats, sups, packs }: { s
           </div>
         </div>
         <div className="form" style={{ marginTop: 14 }}>
-          <div className="field"><label htmlFor="bc">الباركود</label><input id="bc" required value={f.barcode} onChange={set("barcode")} dir="ltr" /></div>
+          <div className="field"><label htmlFor="bc">الباركود</label><div style={{ display: "flex", gap: 6 }}><input id="bc" required value={f.barcode} onChange={set("barcode")} dir="ltr" style={{ flex: 1, minWidth: 0 }} />
+            {!f.id && <button type="button" className="btn ghost sm" title="للمنتجات المحلية والسائبة بلا باركود" onClick={() => setF({ ...f, barcode: newInternal(new Set(rows.map((x) => x.barcode))) })}>توليد داخلي</button>}</div>
+            {f.barcode && /^\d{13}$/.test(f.barcode) && !isEan13(f.barcode) && <small className="err" style={{ fontSize: 11 }}>رقم التحقق في الباركود غير صحيح، تأكد من المسح</small>}</div>
           <div className="field" style={{ gridColumn: "span 2" }}><label htmlFor="nm">الاسم (مع الحجم)</label><input id="nm" required value={f.name} onChange={set("name")} placeholder="مثال: حليب المراعي كامل الدسم 1 لتر" /></div>
           <div className="field"><label htmlFor="un">وحدة البيع المفردة</label><input id="un" value={f.unit} onChange={set("unit")} placeholder="حبة، علبة، كيلو" /></div>
           <div className="field"><label htmlFor="ct">الفئة</label><input id="ct" list="cats" value={f.category} onChange={set("category")} /></div>
@@ -184,7 +187,8 @@ export default function ProductsClient({ storeId, rows, cats, sups, packs }: { s
             <td>{x.next_expiry ? <span className={`pill ${d! < 0 || d! <= 3 ? "p-bad" : d! <= 7 ? "p-warn" : "p-info"}`}>{expiryLabel(x.next_expiry)}</span> : "—"}</td>
             <td><b>{SAR(x.price)}</b><div className="muted" style={{ fontSize: 11 }}>تكلفة {SAR(x.cost)}</div></td>
             <td style={{ whiteSpace: "normal" }}>{pk.length ? <div className="chips">{pk.map((p) => <span key={p.id} className="pill p-info">{p.name} · {SAR(p.price)}</span>)}</div> : <span className="muted">مفرد فقط</span>}</td>
-            <td><button className="btn ghost sm" onClick={() => edit(x)}>تعديل</button></td></tr>);
+            <td><button className="btn ghost sm" onClick={() => edit(x)}>تعديل</button>{" "}
+              <button className="btn ghost sm" onClick={() => printLabels([{ name: x.name, code: x.barcode, price: SAR(x.price) }, ...pk.filter((p) => p.barcode).map((p) => ({ name: `${x.name} · ${p.name}`, code: p.barcode!, price: SAR(p.price) }))]) || alert("اسمح بالنوافذ المنبثقة لطباعة الملصق")}>ملصق</button></td></tr>);
         })}</tbody></table>
         {shown.length === 0 && <p className="muted">لا منتجات بعد. امسح باركود أول منتج لتعريفه.</p>}
       </div>

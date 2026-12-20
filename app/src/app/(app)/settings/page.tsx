@@ -3,6 +3,6 @@ import SettingsClient from "./SettingsClient";
 
 export default async function Settings() {
   const { sb, storeId, role } = await requireStore();
-  const { data } = await sb.from("stores").select("*").eq("id", storeId).single();
-  return <SettingsClient s={data} canEdit={role === "owner" || role === "manager"} />;
+  const [{ data }, { data: { user } }] = await Promise.all([sb.from("stores").select("*").eq("id", storeId).single(), sb.auth.getUser()]);
+  return <SettingsClient s={data} canEdit={role === "owner" || role === "manager"} email={user?.email ?? ""} role={role} />;
 }
