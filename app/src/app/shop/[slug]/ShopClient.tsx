@@ -20,7 +20,7 @@ type Rec = { id: string; name: string; price: number; original_price: number; av
 type Me = { name: string; phone: string | null; address: string | null; lat: number | null; lng: number | null } | null;
 const pct = (o: { price: number; original_price: number }) => Math.round((1 - o.price / o.original_price) * 100);
 const cpText = (c: Cp) => (c.kind === "pct" ? `خصم ${num(c.value)}٪` : `خصم ${SAR(c.value)}`) + (Number(c.min_order) ? ` للطلبات فوق ${SAR(c.min_order)}` : "");
-const OFFERS = "__offers";
+const OFFERS = "__offers", FAVS = "__favs";
 
 export default function ShopClient({ store, products, coupons, loggedIn, me, onlinePay }: { store: Store; products: P[]; coupons: Cp[]; loggedIn: boolean; me: Me; onlinePay: boolean }) {
   const r = useRouter();
@@ -42,6 +42,22 @@ export default function ShopClient({ store, products, coupons, loggedIn, me, onl
   const pays = ([...(onlinePay && store.pay_online !== false ? [["online", "ادفع الآن", "مدى، Apple Pay، بطاقة"]] : []), ...(store.pay_cash !== false ? [["cash", "نقدًا عند الاستلام", ""]] : []),
     ...(store.pay_card !== false ? [["card", "مدى عند الاستلام", "جهاز الشبكة مع المندوب"]] : [])] as string[][]);
   useEffect(() => { if (pays.length && !pays.some(([k]) => k === f.payment)) setF((x) => ({ ...x, payment: pays[0][0] })); }, [pays.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  // المفضلة: على الجهاز، وتُزامَن مع الحساب عند تسجيل الدخول
+  const [favs, setFavs] = useState<Set<string>>(new Set());
+  useEffect(() => { let local: string[] = []; try { local = JSON.parse(localStorage.getItem(`fav:${store.slug}`) || "[]"); } catch {}
+    setFavs(new Set(local));
+    if (!loggedIn) return;
+    const ids = products.map((p) => p.id); const sb = supabaseBrowser();
+    sb.from("favorites").select("product_id").in("product_id", ids).then(({ data }) => {
+      const remote = (data ?? []).map((x) => x.product_id as string); const miss = local.filter((x) => !remote.includes(x));
+      if (miss.length) sb.from("favorites").upsert(miss.map((product_id) => ({ product_id })), { ignoreDuplicates: true }).then(() => {});
+      const all = new Set([...local, ...remote]); setFavs(all); try { localStorage.setItem(`fav:${store.slug}`, JSON.stringify([...all])); } catch {}
+    });
+  }, [store.slug, loggedIn]); // eslint-disable-line react-hooks/exhaustive-deps
+  const toggleFav = (id: string) => setFavs((f) => { const n = new Set(f); const on = !n.has(id); if (on) n.add(id); else n.delete(id);
+    try { localStorage.setItem(`fav:${store.slug}`, JSON.stringify([...n])); } catch {}
+    if (loggedIn) { const t = supabaseBrowser().from("favorites"); (on ? t.insert({ product_id: id }) : t.delete().eq("product_id", id)).then(() => {}); }
+    const p = products.find((x) => x.id === id); if (on && p) learn(p, 4); return n; });
   // سلوك العميل محليًا: الأقسام والمنتجات التي يشاهدها ويضيفها
   const [beh, setBeh] = useState<Record<string, number>>({});
   const [welcome, setWelcome] = useState(false);
@@ -68,6 +84,7 @@ export default function ShopClient({ store, products, coupons, loggedIn, me, onl
   const add = (p: P, o: O, d: number) => { if (d > 0) learn(p, 3); setQty(p, o, (cart[o.key] ?? 0) + d); };
 
   const shown = products.filter((p) => (!q || p.name.includes(q)) && (view !== "packs" || (p.packs ?? []).length > 0));
+  const favList = shown.filter((p) => favs.has(p.id));
   const offers = shown.filter((p) => optsOf(p).some((o) => o.price < o.original_price));
   const groups = useMemo(() => {
     const m = new Map<string, P[]>();
@@ -178,23 +195,25 @@ export default function ShopClient({ store, products, coupons, loggedIn, me, onl
   const row = (p: P) => {
     const opts = optsOf(p); const o = view === "packs" ? opts[opts.length - 1] : opts[0];
     const n = inCart(p.id); const single = view === "single" || opts.length === 1; const sn = cart[opts[0].key] ?? 0;
-    const can = room(p, opts[0]) > sn;
+    const can = room(p, opts[0]) > sn; const fav = favs.has(p.id);
     return (
-      <div className="k-prow" key={p.id} role="button" tabIndex={0} aria-label={`${p.name}، ${SAR(o.price)}`}
-        onClick={() => single ? (can && add(p, opts[0], 1)) : openP(p)} onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) (single ? add(p, opts[0], 1) : openP(p)); }}>
-        <div className="tx">
-          <b>{p.name}</b>
-          <small>{o.units > 1 ? `${o.label} · ${SAR(o.price / o.units)} للحبة` : opts.length > 1 ? `متوفر: حبة · ${opts.slice(1).map((x) => x.label).join(" · ")}` : p.unit || "حبة"}{p.available <= 5 ? ` · متبقٍ ${num(p.available)}` : ""}</small>
-          <div className="k-price"><b>{SAR(o.price)}</b>{o.price < o.original_price && <><s>{SAR(o.original_price)}</s><span className="k-off">-{num(pct(o))}٪</span></>}</div>
-        </div>
-        <div className="k-pic" onClick={(e) => e.stopPropagation()}>
+      <div className="k-card" key={p.id}>
+        <button className={`k-fav ${fav ? "on" : ""}`} aria-pressed={fav} aria-label={fav ? `إزالة ${p.name} من المفضلة` : `أضف ${p.name} للمفضلة`} onClick={() => toggleFav(p.id)}>
+          <svg viewBox="0 0 24 24" aria-hidden><path d="M12 21s-7.5-4.6-9.5-9.2C1.2 8.6 3.3 5 6.8 5c2 0 3.6 1.1 4.2 2.4C11.6 6.1 13.2 5 15.2 5c3.5 0 5.6 3.6 4.3 6.8C19.5 16.4 12 21 12 21z" /></svg></button>
+        <button className="k-cimg" onClick={() => openP(p)} aria-label={`تفاصيل ${p.name}`}>
           <ProductImage src={p.image_url} name={p.name} category={p.category} />
-          {single && sn ? <div className="k-step" role="group" aria-label={`كمية ${p.name}`}>
-              <button onClick={() => add(p, opts[0], -1)} aria-label={`إنقاص ${p.name}`}>−</button><b aria-live="polite">{num(sn)}</b>
+          {o.price < o.original_price && <span className="k-off k-offtag">-{num(pct(o))}٪</span>}
+        </button>
+        <b className="k-cname">{p.name}</b>
+        <small className="k-csub">{o.units > 1 ? `${o.label} · ${SAR(o.price / o.units)} للحبة` : opts.length > 1 ? `حبة · ${opts.slice(1).map((x) => x.label).join(" · ")}` : p.unit || "حبة"}{p.available <= 5 && p.available > 0 ? ` · متبقٍ ${num(p.available)}` : ""}</small>
+        <div className="k-price"><b>{SAR(o.price)}</b>{o.price < o.original_price && <s>{SAR(o.original_price)}</s>}</div>
+        {p.available < 1 ? <div className="k-cact out">نفد المخزون</div>
+          : single && sn ? <div className="k-cact k-cstep" role="group" aria-label={`كمية ${p.name}`}>
+              <button onClick={() => add(p, opts[0], -1)} aria-label={`إنقاص ${p.name}`}>{sn === 1 ? "🗑" : "−"}</button><b aria-live="polite">{num(sn)}</b>
               <button onClick={() => add(p, opts[0], 1)} disabled={!can} aria-label={`زيادة ${p.name}`}>+</button></div>
-            : <button className={`k-plus ${n ? "n" : ""}`} disabled={!open || p.available < 1} aria-label={n ? `${p.name}: ${num(n)} في السلة` : `أضف ${p.name}`}
-                onClick={() => quick(p)}>{n ? num(n) : "+"}</button>}
-        </div>
+          : <button className={`k-cact k-cart ${n ? "n" : ""}`} disabled={!open} onClick={() => quick(p)} aria-label={n ? `${p.name}: ${num(n)} في السلة، تعديل` : `أضف ${p.name} للسلة`}>
+              <svg viewBox="0 0 24 24" aria-hidden><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 1.9-1.4L21 8H6.2" /><circle cx="10" cy="20" r="1.4" /><circle cx="17" cy="20" r="1.4" /></svg>
+              {n ? `${num(n)} في السلة` : single ? "أضف" : "اختر العبوة"}</button>}
       </div>);
   };
 
@@ -291,12 +310,14 @@ export default function ShopClient({ store, products, coupons, loggedIn, me, onl
           <button className={`k-plus ${n ? "n" : ""}`} disabled={!open || room(p, o) <= n} onClick={() => add(p, o, 1)} aria-label={`أضف ${p.name}`}>{n ? num(n) : "+"}</button></div>
           <b>{x.name}</b><div className="k-price"><b style={{ fontSize: 13 }}>{SAR(x.price)}</b></div><small className="muted" style={{ fontSize: 11 }}>{x.reason}</small></div>); })}</div></div>}
       <nav className="k-tabs" aria-label="الأقسام" style={{ marginTop: 14 }}>
+        {favList.length > 0 && <button className={tab === FAVS ? "on" : ""} onClick={() => jump(FAVS)}>♥ المفضلة</button>}
         {offers.length > 0 && <button className={tab === OFFERS ? "on" : ""} onClick={() => jump(OFFERS)}>العروض</button>}
         {groups.map(([c]) => <button key={c} className={tab === c ? "on" : ""} onClick={() => jump(c)}>{c}</button>)}
       </nav>
       <div className="k-menu">
-        {offers.length > 0 && <><h3 data-sec={OFFERS}>العروض</h3>{offers.map(row)}</>}
-        {groups.map(([c, ps]) => <div key={c} className="list" style={{ gap: 10 }}><h3 data-sec={c}>{c}</h3>{ps.map(row)}</div>)}
+        {favList.length > 0 && <><h3 data-sec={FAVS}>المفضلة</h3><div className="k-grid">{favList.map(row)}</div></>}
+        {offers.length > 0 && <><h3 data-sec={OFFERS}>العروض</h3><div className="k-grid">{offers.map(row)}</div></>}
+        {groups.map(([c, ps]) => <div key={c}><h3 data-sec={c}>{c}</h3><div className="k-grid">{ps.map(row)}</div></div>)}
         {shown.length === 0 && <p className="muted">لا منتجات مطابقة.</p>}
       </div>
       {count > 0 && <div className="k-cartbar"><button onClick={() => { setCheckout(true); window.scrollTo(0, 0); }}>

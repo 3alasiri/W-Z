@@ -26,6 +26,7 @@ function Form() {
         <div className="field"><label htmlFor="n">اسم البقالة</label><input id="n" required value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="مثال: بقالة النرجس" /></div>
         <div className="field"><label htmlFor="d">الحي</label><input id="d" value={f.district} onChange={(e) => setF({ ...f, district: e.target.value })} placeholder="مثال: النرجس" /></div>
         <div className="field"><label htmlFor="c">المدينة</label><input id="c" value={f.city} onChange={(e) => setF({ ...f, city: e.target.value })} placeholder="مثال: الرياض" /></div>
+        <p className="muted" style={{ fontSize: 12.5, margin: 0 }}>تبدأ العمل فورًا، وتظهر بقالتك في دليل العملاء بعد اعتماد إدارة المنصة.</p>
         {err && <div className="err" role="alert">{err}</div>}
         <button className="btn" disabled={busy}>{isNew ? "إضافة الفرع" : "إنشاء المتجر"}</button>
         {isNew && <Link href="/" className="btn ghost" style={{ textAlign: "center" }}>رجوع</Link>}

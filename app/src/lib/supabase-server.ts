@@ -25,7 +25,8 @@ export async function requireStore(next = "/"): Promise<Ctx> {
   const sb = await supabaseServer();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) redirect(`/login?next=${encodeURIComponent(next)}`);
-  const { data } = await sb.from("store_members").select("role, stores(id,name,created_at)").eq("user_id", user.id);
+  const [{ data }, { data: suspended }] = await Promise.all([sb.from("store_members").select("role, stores(id,name,created_at)").eq("user_id", user.id), sb.rpc("am_suspended")]);
+  if (suspended) redirect("/suspended");
   const stores = (data ?? []).map((m) => { const s = m.stores as unknown as { id: string; name: string; created_at: string };
     return { id: s.id, name: s.name, role: m.role as string, at: s.created_at }; })
     .sort((a, b) => a.at.localeCompare(b.at)).map(({ at: _at, ...r }) => r); // eslint-disable-line @typescript-eslint/no-unused-vars
