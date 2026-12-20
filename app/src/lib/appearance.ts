@@ -1,9 +1,11 @@
 export const THEMES = [
-  { id: "keeta", name: "أصفر", hint: "مشمس وأسود (افتراضي)", sw: ["#f6f6f4", "#ffd200", "#141414"] },
-  { id: "glass", name: "شبه شفاف", hint: "زجاجي حيوي", sw: ["#eef0ff", "#5b4cff", "#ff5fa2"] },
-  { id: "rose", name: "برغندي", hint: "خمري أنيق", sw: ["#f8f4f5", "#7d2443", "#c9973a"] },
+  { id: "keeta", name: "كيتا", hint: "أصفر وأسود (افتراضي)", sw: ["#f6f6f4", "#ffd200", "#141414"] },
+  { id: "glass", name: "زجاجي", hint: "شبه شفاف حيوي", sw: ["#eef0ff", "#5b4cff", "#ff5fa2"] },
+  { id: "rose", name: "عنّابي", hint: "خمري أنيق", sw: ["#f8f4f5", "#7d2443", "#c9973a"] },
+  { id: "royal", name: "ملكي", hint: "كحلي وذهبي", sw: ["#f4f5f9", "#1f3a6e", "#d9a032"] },
+  { id: "ocean", name: "محيط داكن", hint: "داكن أزرق", sw: ["#0b1220", "#5aa9ff", "#ffcf6a"] },
 ] as const;
-const OK = ["keeta", "glass", "rose"];
+const OK = ["keeta", "glass", "rose", "royal", "ocean"];
 
 export const FONTS = [
   { id: "tajawal", name: "تجوال", family: "Tajawal" },
@@ -18,7 +20,7 @@ export const FONTS_URL =
 
 /** يُنفَّذ قبل عرض الصفحة لتطبيق المظهر والخط المحفوظين دون وميض */
 export const BOOT_SCRIPT = `(function(){try{var d=document.documentElement,t=localStorage.getItem('ui-theme')||'keeta',f=localStorage.getItem('ui-font')||'tajawal';
-if(['keeta','glass','rose'].indexOf(t)<0){t='keeta'}d.setAttribute('data-theme',t);d.setAttribute('data-font',f)}catch(e){}})()`;
+if(['keeta','glass','rose','royal','ocean'].indexOf(t)<0){t='keeta'}d.setAttribute('data-theme',t);d.setAttribute('data-font',f)}catch(e){}})()`;
 
 export function applyAppearance(theme: string, font: string) {
   const d = document.documentElement;

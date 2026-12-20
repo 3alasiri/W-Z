@@ -296,20 +296,6 @@ html[data-theme="keeta"] .banner.b1{color:#141414} html[data-theme="keeta"] .ban
 .bnav button .bd{box-shadow:0 0 0 2px var(--brand)}
 .top .logo{color:var(--brand-ink)}
 
-/* ===== كامل الصفحة ===== */
-.aside{display:none} .stage{display:block}
-main.app-mode{padding:0;max-width:none} main.app-mode #note{display:none}
-.phone{height:calc(100dvh - var(--toph,58px));min-height:0;border:0;border-radius:0;box-shadow:none}
-.scr>*{max-width:1080px;margin-inline:auto}
-.scr>.sticky-top,.scr>.bar,.scr>.shero,.scr>.stabs{max-width:none;padding-inline:max(14px,calc((100% - 1080px)/2))}
-.cbar,.cta{max-width:1080px;margin-inline:auto} .cta{inset-inline:max(0px,calc((100% - 1080px)/2))}
-.sheet .pn{width:100%;max-width:640px;margin-inline:auto}
-@media (min-width:900px){#storeList{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px} .bnav{padding-inline:calc((100% - 640px)/2)}}
-/* ===== مربعات المنتجات بلا حدود ===== */
-.pc,.poscard,.prow{border:0!important;box-shadow:none!important;background:transparent!important}
-.pc:hover,.poscard:hover,.prow:hover{background:color-mix(in srgb,var(--ink) 4%,transparent)!important;transform:none}
-.pc small .why{color:var(--brand-text);font-weight:700}
-html[data-theme=keeta] .pc small .why{color:#9a6b00}
 /* قسائم */
 .vchip{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:flex;gap:8px;align-items:center;padding:8px 12px;border-radius:12px;background:var(--bad-bg);color:var(--bad)}
 .vchip span{display:flex;flex-direction:column} .vchip small{font-size:11px;opacity:.85} .vchip .i{width:18px;height:18px}
@@ -356,9 +342,11 @@ body>.sheet{position:fixed;z-index:90} body>.sheet .pn{max-height:85vh;border-ra
     <button role="tab" id="m-admin" aria-controls="v-admin" aria-selected="false" tabindex="-1" data-m="admin">إدارة المنصة</button>
   </nav>
   <div class="themes" role="group" aria-label="المظهر">
-    <button data-t="keeta" class="on" aria-pressed="true" title="أصفر" aria-label="مظهر أصفر" style="background:linear-gradient(135deg,#141414 45%,#ffd200 45%)"></button>
-    <button data-t="glass" aria-pressed="false" title="شبه شفاف" aria-label="مظهر شبه شفاف" style="background:linear-gradient(135deg,#ff5fa2,#5b4cff 55%,#00c8dc)"></button>
-    <button data-t="rose" aria-pressed="false" title="برغندي" aria-label="مظهر برغندي" style="background:linear-gradient(135deg,#f8f4f5 45%,#7d2443 45%)"></button>
+    <button data-t="royal" aria-pressed="false" title="ملكي" aria-label="مظهر ملكي" style="background:linear-gradient(135deg,#f3f4f8 45%,#1f3a6e 45%)"></button>
+    <button data-t="rose" aria-pressed="false" title="عنّابي" aria-label="مظهر عنّابي" style="background:linear-gradient(135deg,#f8f4f5 45%,#7d2443 45%)"></button>
+    <button data-t="keeta" class="on" aria-pressed="true" title="كيتا" aria-label="مظهر كيتا" style="background:linear-gradient(135deg,#141414 45%,#ffd200 45%)"></button>
+    <button data-t="glass" aria-pressed="false" title="زجاجي" aria-label="مظهر زجاجي شبه شفاف" style="background:linear-gradient(135deg,#ff5fa2,#5b4cff 55%,#00c8dc)"></button>
+    <button data-t="ocean" aria-pressed="false" title="محيط داكن" aria-label="مظهر محيط داكن" style="background:linear-gradient(135deg,#0a111e 45%,#5aa9ff 45%)"></button>
   </div>
 </div></header>
 
