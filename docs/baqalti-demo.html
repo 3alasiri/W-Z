@@ -276,6 +276,25 @@ th{color:var(--muted);font-size:12px;font-weight:700;background:var(--panel-2)} 
 @media (max-width:900px){.g4{grid-template-columns:repeat(2,minmax(0,1fr))} .g3{grid-template-columns:1fr} .modes{order:3;margin:0;width:100%} .posgrid{max-height:none} .storesel{margin-inline-start:0}}
 @media (max-width:480px){h1{font-size:21px} .kpi .v{font-size:20px}}
 html[data-theme="keeta"] .banner.b1{color:#141414} html[data-theme="keeta"] .banner.b1 .bcta{background:#141414;color:#ffd200}
+/* لون الثيم في الهيدر والشريطين العلوي والسفلي */
+.top{background:linear-gradient(185deg,var(--brand-2),var(--brand));color:var(--brand-ink)}
+.top .modes{background:color-mix(in srgb,var(--brand-ink) 12%,transparent)}
+.top .modes button{color:var(--brand-ink);opacity:.8} .top .modes button.on{opacity:1;background:var(--brand-ink);color:var(--brand)}
+.top small,.top .sub{color:inherit;opacity:.8}
+.sticky-top,.ahead{background:linear-gradient(180deg,var(--brand-2),var(--brand))} .ahead{background:transparent}
+.sticky-top .addr,.sticky-top .addr small{color:var(--brand-ink)} .sticky-top .addr small{opacity:.8}
+.sticky-top .addr .pin{background:color-mix(in srgb,var(--brand-ink) 16%,transparent);color:var(--brand-ink)}
+.sticky-top .ibtn{background:color-mix(in srgb,var(--brand-ink) 16%,transparent);color:var(--brand-ink);box-shadow:none}
+.sticky-top .sbox{background:var(--panel);border-color:transparent;box-shadow:0 6px 14px -8px rgba(0,0,0,.3)}
+.bar{background:linear-gradient(180deg,var(--brand-2),var(--brand));color:var(--brand-ink);border-bottom:0}
+.bar h2,.bar small{color:var(--brand-ink)} .bar small{opacity:.8}
+.bar .ibtn{background:color-mix(in srgb,var(--brand-ink) 16%,transparent);color:var(--brand-ink);border:0}
+.bar .sbox{background:var(--panel);border-color:transparent}
+.bnav{background:linear-gradient(0deg,var(--brand),var(--brand-2));border-top:0;box-shadow:0 -8px 18px -12px rgba(0,0,0,.35)}
+.bnav button{color:var(--brand-ink);opacity:.7} .bnav button.on{color:var(--brand-ink);opacity:1}
+.bnav button.on::after{content:"";position:absolute;bottom:-3px;width:18px;height:3px;border-radius:2px;background:var(--brand-ink)}
+.bnav button .bd{box-shadow:0 0 0 2px var(--brand)}
+.top .logo{color:var(--brand-ink)}
 </style>
 </head>
 <body>

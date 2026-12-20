@@ -8,7 +8,7 @@ export default function ProductImage({ src, name, category, size }: { src?: stri
   const [bad, setBad] = useState(false);
   const style = size ? { width: size, height: size, flex: "none" as const } : undefined;
   if (src && !bad) return (
-    <div className="pimg" style={style}><img src={src} alt={name} loading="lazy" decoding="async" onError={() => setBad(true)} /></div>
+    <div className={`pimg${/^\/demo\/|\.png($|\?)/.test(src) ? "" : " photo"}`} style={style}><img src={src} alt={name} loading="lazy" decoding="async" onError={() => setBad(true)} /></div>
   );
   const h = HUES[category ?? ""] ?? 220;
   return (

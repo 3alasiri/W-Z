@@ -385,6 +385,9 @@ video.cam { width: 100%; max-height: 260px; border-radius: 12px; background: #00
 }
 .pimg img { width: 92%; height: 92%; object-fit: contain; filter: drop-shadow(0 8px 10px rgba(0,0,0,.16)) drop-shadow(0 2px 3px rgba(0,0,0,.08)); transition: transform .35s var(--ease); }
 .pimg.ph { overflow: hidden; border-radius: 16px; }
+/* صور فوتوغرافية بخلفيتها (من مصادر خارجية): تُعرض داخل بطاقة بيضاء أنيقة */
+.pimg.photo { background: #fff; overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px var(--line), var(--shadow); }
+.pimg.photo img { width: 100%; height: 100%; object-fit: cover; filter: none; }
 .pimg.ph span { font-weight: 800; font-size: 34px; opacity: .85; }
 html[data-theme="night"] .pimg img, html[data-theme="ocean"] .pimg img { filter: drop-shadow(0 8px 14px rgba(0,0,0,.55)); }
 .prod:hover .pimg img { transform: scale(1.06); }
@@ -551,3 +554,24 @@ html[data-theme="keeta"] .logo i { background: var(--brand); color: #141414; }
 .k-cover.ph { display: grid; grid-template-columns: 1fr; place-items: center; font-size: 64px; font-weight: 800; color: var(--brand-ink);
   background: radial-gradient(circle at 25% 20%, color-mix(in srgb, var(--brand) 55%, #fff), var(--brand) 55%, color-mix(in srgb, var(--brand) 70%, #000)); }
 .k-cover.ph span { opacity: .35; transform: translateY(-14px); }
+/* لون الثيم في الهيدر والشريطين العلوي والسفلي */
+.k-bar { background: linear-gradient(180deg, var(--brand-2), var(--brand)); color: var(--brand-ink); border-bottom: 0; box-shadow: 0 8px 18px -14px rgba(0,0,0,.4); }
+.k-bar .k-ib { background: color-mix(in srgb, var(--brand-ink) 16%, transparent); color: var(--brand-ink); border: 0; box-shadow: none; }
+.k-bar .k-link { background: var(--brand-ink); color: var(--brand); }
+.k-hero { background: linear-gradient(180deg, var(--brand-2), var(--brand) 62%, transparent 62%); }
+.k-hero .k-addr, .k-hero .k-addr small { color: var(--brand-ink); }
+.k-hero .k-addr .pin { background: color-mix(in srgb, var(--brand-ink) 16%, transparent); box-shadow: none; }
+.k-hero .k-link { background: var(--brand-ink); color: var(--brand); }
+.k-hero > .muted { color: var(--brand-ink); }
+.k-cartbar button { background: linear-gradient(0deg, var(--brand), var(--brand-2)); color: var(--brand-ink); }
+.k-cartbar i { background: var(--brand-ink); color: var(--brand); }
+.k-pay .btn { background: linear-gradient(0deg, var(--brand), var(--brand-2)); color: var(--brand-ink); }
+@media (max-width: 900px) {
+  .side { background: linear-gradient(180deg, var(--brand-2), var(--brand)); color: var(--brand-ink); }
+  .side a, .side a svg { color: var(--brand-ink); }
+  .side a:hover { background: color-mix(in srgb, var(--brand-ink) 10%, transparent); color: var(--brand-ink); }
+  .side a.on { background: var(--brand-ink); color: var(--brand); }
+  .side a.on svg { color: var(--brand); }
+}
+.k-banner { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #000)); color: #fff; box-shadow: var(--shadow-lg); }
+html[data-theme="keeta"] .k-banner { color: #fff; }

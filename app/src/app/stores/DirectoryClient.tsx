@@ -55,7 +55,7 @@ export default function DirectoryClient({ initial }: { initial: Row[] }) {
       <div className="k-stores" style={{ marginTop: 10 }}>
         {list.map((s) => (
           <Link key={s.slug} href={`/shop/${s.slug}`} className="k-store" aria-label={`${s.name}${s.district ? "، حي " + s.district : ""}`}>
-            <div className="cv" aria-hidden>{s.name.replace(/^بقالة\s*/, "").slice(0, 1)}{!s.accepting_orders && <span className="closed">مغلق حاليًا</span>}</div>
+            <div className="cv" aria-hidden>{s.name.replace(/^بقالة\s*(ال)?/, "").slice(0, 1)}{!s.accepting_orders && <span className="closed">مغلق حاليًا</span>}</div>
             <div className="bd">
               <b>{s.name}</b>
               <div className="ln"><span>{[s.district && "حي " + s.district, s.city].filter(Boolean).join("، ") || s.address || "—"}</span>

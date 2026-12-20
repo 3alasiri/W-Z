@@ -234,7 +234,7 @@ export default function ShopClient({ store, products, coupons, loggedIn, me, onl
       <div className="k-bar"><Link className="k-ib" href="/stores" aria-label="كل البقالات">→</Link><b>{store.name}</b>
         {loggedIn ? <Link className="k-link" href={`/shop/${store.slug}/orders`}>طلباتي</Link> : <Link className="k-link" href={`/login?next=/shop/${store.slug}`}>دخول</Link>}</div>
       {imgs.length >= 2 ? <div className="k-cover" aria-hidden>{imgs.map((p) => <ProductImage key={p.id} src={p.image_url} name={p.name} category={p.category} />)}</div>
-        : <div className="k-cover ph" aria-hidden><span>{store.name.replace(/^بقالة\s*/, "").slice(0, 1)}</span></div>}
+        : <div className="k-cover ph" aria-hidden><span>{store.name.replace(/^بقالة\s*(ال)?/, "").slice(0, 1)}</span></div>}
       <div className="k-info">
         <h1>{store.name}</h1>
         <div className="k-meta"><span>{[store.district && "حي " + store.district, store.city].filter(Boolean).join("، ") || store.address || ""}</span>
