@@ -402,6 +402,17 @@ html[data-theme="ocean"]{--gold:#f5c451;--gold-bg:#3a2f12}
 
 /* أيقونات الأصناف أكبر */
 .cats{gap:14px 6px} .cat .ci{width:84px;height:84px;border-radius:26px} .cat .ci img{width:60px;height:60px} .cat .ci.pct{font-size:38px} .cat{font-size:13px}
+
+/* ===== دفعة ٢: البحث والفرز وقوائم المشتريات ===== */
+.sortbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 16px 0}
+.sortbar .muted{display:flex;align-items:center;gap:4px;font-size:13px} .sortbar svg.i{width:16px;height:16px}
+.sortbar select{font:inherit;font-weight:700;font-size:13px;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+#scr .pgrid{margin:0}
+.litem{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)} .litem:last-child{border:0}
+.litem label{flex:1;display:flex;align-items:center;gap:8px;cursor:pointer} .litem input[type=checkbox]{width:18px;height:18px;accent-color:var(--brand)}
+.litem.done b{text-decoration:line-through;color:var(--muted)}
+.litem .btn svg.i{width:14px;height:14px}
+.bar h2 small{display:block}
 </style>
 </head>
 <body>
@@ -487,7 +498,7 @@ html[data-theme="ocean"]{--gold:#f5c451;--gold-bg:#3a2f12}
   <section id="v-admin" role="tabpanel" aria-labelledby="m-admin" class="view" hidden>
     <div class="head"><div><h1>إدارة المنصة <span class="demo-tag">بيانات تجريبية</span></h1><div class="sub">البقالات وحساباتها، وطلبات الانضمام، والمستخدمون، والباقات والعمولات</div></div></div>
     <div class="grid g4" id="akpis"></div>
-    <div class="sub-nav" style="margin-top:16px"><div class="seg scrollseg" id="adminTabs" role="group" aria-label="أقسام إدارة المنصة"><button data-a2="stores" class="on" aria-pressed="true">البقالات</button><button data-a2="join" aria-pressed="false">طلبات الانضمام <span class="cnt" id="joinCnt"></span></button><button data-a2="users" aria-pressed="false">الحسابات والمستخدمون</button><button data-a2="orders" aria-pressed="false">الطلبات</button><button data-a2="plans" aria-pressed="false">الباقات والعمولات</button><button data-a2="settings" aria-pressed="false">إعدادات المنصة</button></div></div>
+    <div class="sub-nav" style="margin-top:16px"><div class="seg scrollseg" id="adminTabs" role="group" aria-label="أقسام إدارة المنصة"><button data-a2="an" aria-pressed="false">التحليلات</button><button data-a2="stores" class="on" aria-pressed="true">البقالات</button><button data-a2="join" aria-pressed="false">طلبات الانضمام <span class="cnt" id="joinCnt"></span></button><button data-a2="users" aria-pressed="false">الحسابات والمستخدمون</button><button data-a2="orders" aria-pressed="false">الطلبات</button><button data-a2="plans" aria-pressed="false">الباقات والعمولات</button><button data-a2="settings" aria-pressed="false">إعدادات المنصة</button></div></div>
     <div id="adminBody"></div>
   </section>
   <p class="note" id="note">نموذج تفاعلي متعدد البقالات ببيانات تجريبية ثابتة داخل الملف، والواجهات (العميل والبقالة والمنصة) معروضة معًا للتجربة فقط. صور المنتجات رسمية من موقع شركة المراعي. لا يُحفظ أي شيء.</p>
@@ -511,6 +522,9 @@ html[data-theme="ocean"]{--gold:#f5c451;--gold-bg:#3a2f12}
   <symbol id="ic-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></symbol>
   <symbol id="ic-list" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></symbol>
   <symbol id="ic-crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></symbol>
+  <symbol id="ic-note" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></symbol>
+  <symbol id="ic-sort" viewBox="0 0 24 24"><path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3"/></symbol>
+  <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="ic-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
   <symbol id="ic-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="ic-phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></symbol>
@@ -723,7 +737,7 @@ function vHome() {
   const deals = visibleStores().flatMap(({ i }) => DATA[i].filter((p) => p.offer).map((p) => [i, p]));
   const past = orders.filter((o) => o.stage >= 3).slice(0, 4);
   return `<div class="sticky-top"><div class="ahead"><button class="addr" id="addrBtn" aria-label="تغيير عنوان التوصيل"><span class="pin">${ic("pin")}</span><span style="min-width:0"><small>التوصيل إلى</small><b>${esc(co.addr.split("،")[0])}، الرياض ${ic("down")}</b></span></button>
-      <button class="ibtn" aria-label="الإشعارات، تنبيه جديد" id="bell">${ic("bell")}<span class="dot"></span></button></div>
+      <button class="ibtn" aria-label="قوائم المشتريات" data-r2="list">${ic("note")}</button><button class="ibtn" aria-label="الإشعارات، تنبيه جديد" id="bell">${ic("bell")}<span class="dot"></span></button></div>
     <button class="sbox" id="goSearch" aria-label="بحث">${ic("search")}ابحث عن بقالة أو منتج</button></div>
   ${PLAT.maint ? `<div class="sec"><div class="err" style="background:var(--bad-bg);padding:10px 12px;border-radius:12px">المنصة في صيانة مؤقتة، الطلبات متوقفة حاليًا. للدعم ${PLAT.support}</div></div>` : ""}
   <div class="sec" style="margin-top:14px"><div class="hscroll" id="banners">
@@ -761,15 +775,40 @@ function vStore() {
   <div class="vtog" role="group" aria-label="طريقة العرض"><button data-pview="list" class="${pview === "list" ? "on" : ""}" aria-pressed="${pview === "list"}" aria-label="قائمة">${ic("list")}</button><button data-pview="grid" class="${pview === "grid" ? "on" : ""}" aria-pressed="${pview === "grid"}" aria-label="شبكة">${ic("grid")}</button></div>
   <div class="menu ${pview}">${secs.map(([c, list], k) => `<h3 id="sec-${k}">${esc(c)}</h3>${pview === "grid" ? `<div class="pgrid">${list.map((p) => prodCard(si, p)).join("")}</div>` : list.map(row).join("")}`).join("")}</div>`;
 }
+const SORTS = [["rel", "الأنسب"], ["pa", "السعر: الأقل"], ["pd", "السعر: الأعلى"], ["off", "العروض أولًا"], ["best", "الأكثر مبيعًا"]];
 function vSearch() {
-  const q = (route.q || "").trim();
+  const q = (route.q || "").trim(), cat = route.cat || "", so = route.sort || "rel";
   const st = visibleStores().filter(({ st }) => q && (st.name.includes(q) || st.district.includes(q)));
-  const ps = q ? visibleStores().flatMap(({ i }) => DATA[i].filter((p) => p.name.includes(q) || p.cat === q).map((p) => [i, p])) : [];
+  let ps = q || cat ? visibleStores().flatMap(({ i }) => DATA[i].filter((p) => (!q || p.name.includes(q) || p.cat === q) && (!cat || p.cat === cat)).map((p) => [i, p])) : [];
+  const pr = ([, p]) => opts(p)[0].price;
+  if (so === "pa") ps.sort((a, b) => pr(a) - pr(b)); if (so === "pd") ps.sort((a, b) => pr(b) - pr(a)); if (so === "off") ps.sort((a, b) => b[1].offer - a[1].offer); if (so === "best") ps.sort((a, b) => b[1].rate - a[1].rate);
   return `<div class="bar"><button class="ibtn" data-back aria-label="رجوع">${ic("back")}</button><label class="sbox" style="margin:0;flex:1">${ic("search")}<input id="sq" value="${esc(q)}" placeholder="ابحث عن بقالة أو منتج" aria-label="بحث" autocomplete="off"></label></div>
-  ${!q ? `<div class="sec"><div class="sech">عمليات بحث شائعة</div><div class="fchips" style="padding:0;flex-wrap:wrap">${["حليب", "زبادي", "خبز", "عصير", "جبنة", "آيس كريم"].map((t) => `<button class="fchip" data-q="${t}">${t}</button>`).join("")}</div></div>` : ""}
+  <div class="fchips" role="group" aria-label="الصنف" style="margin-top:10px"><button class="fchip ${!cat ? "on" : ""}" data-scat="">كل الأصناف</button>${CATS.map((c) => `<button class="fchip ${cat === c ? "on" : ""}" aria-pressed="${cat === c}" data-scat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
+  ${q || cat ? `<div class="sortbar"><span class="muted">${ic("sort")} ترتيب</span><select id="ssort" class="sel" aria-label="ترتيب النتائج">${SORTS.map(([k, t]) => `<option value="${k}" ${k === so ? "selected" : ""}>${t}</option>`).join("")}</select></div>` : ""}
+  ${!q && !cat ? `<div class="sec"><div class="sech">عمليات بحث شائعة</div><div class="fchips" style="padding:0;flex-wrap:wrap">${["حليب", "زبادي", "خبز", "عصير", "جبنة", "آيس كريم"].map((t) => `<button class="fchip" data-q="${t}">${t}</button>`).join("")}</div></div>` : ""}
   ${st.length ? `<div class="sec"><div class="sech">البقالات</div>${st.map(storeCard).join("")}</div>` : ""}
-  ${ps.length ? `<div class="sec"><div class="sech">المنتجات <span class="muted" style="font-size:13px">${N(ps.length)}</span></div><div style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px">${ps.map(([i, p]) => prodCard(i, p)).join("")}</div></div>` : ""}
-  ${q && !st.length && !ps.length ? `<div class="empty"><div class="ei">${ic("search")}</div><b>لا نتائج لـ «${esc(q)}»</b>جرّب كلمة أخرى</div>` : ""}`;
+  ${ps.length ? `<div class="sec"><div class="sech">المنتجات <span class="muted" style="font-size:13px">${N(ps.length)}</span></div><div class="pgrid">${ps.map(([i, p]) => prodCard(i, p)).join("")}</div></div>` : ""}
+  ${(q || cat) && !st.length && !ps.length ? `<div class="empty"><div class="ei">${ic("search")}</div><b>لا نتائج${q ? ` لـ «${esc(q)}»` : ""}</b>جرّب كلمة أو صنفًا آخر</div>` : ""}`;
+}
+// ===== قوائم المشتريات =====
+const LISTS = [{ name: "مقاضي الأسبوع", items: [{ t: "حليب", q: 2, done: false }, { t: "خبز", q: 1, done: false }, { t: "زبادي", q: 4, done: false }, { t: "عصير برتقال", q: 1, done: false }, { t: "جبنة", q: 1, done: false }] }];
+let curList = 0;
+const matchIn = (i, t) => DATA[i].filter((p) => p.name.includes(t) || t.split(" ").every((w) => p.name.includes(w))).sort((a, b) => opts(a)[0].price - opts(b)[0].price)[0];
+function listQuote(L) {
+  return visibleStores().filter(({ st }) => st.open).map(({ st, i }) => { const m = L.items.filter((x) => !x.done).map((x) => ({ x, p: matchIn(i, x.t) }));
+    const hit = m.filter((y) => y.p); return { st, i, m, hit: hit.length, total: hit.reduce((a, y) => a + opts(y.p)[0].price * y.x.q, 0) }; })
+    .sort((a, b) => b.hit - a.hit || a.total - b.total);
+}
+function vList() {
+  const L = LISTS[curList], qs = listQuote(L), best = qs[0], left = L.items.filter((x) => !x.done).length;
+  return `<div class="bar"><button class="ibtn" data-back aria-label="رجوع">${ic("back")}</button><h2>قوائم المشتريات<small>اكتب ما تحتاجه ونجد لك أفضل بقالة</small></h2><button class="ibtn" id="newList" aria-label="قائمة جديدة">${ic("plus")}</button></div>
+  <div class="fchips" role="group" aria-label="القوائم" style="margin-top:10px">${LISTS.map((l, k) => `<button class="fchip ${k === curList ? "on" : ""}" data-list="${k}">${esc(l.name)} · ${N(l.items.length)}</button>`).join("")}</div>
+  <div class="box"><form id="addItem" style="display:flex;gap:8px"><input id="itT" class="inp" placeholder="أضف منتجًا، مثال: لبن" list="itSug" autocomplete="off" style="flex:1"><input id="itQ" class="inp" type="number" min="1" value="1" aria-label="الكمية" style="width:64px"><button class="btn">إضافة</button></form>
+    <datalist id="itSug">${[...new Set(DATA[0].map((p) => p.name))].map((n) => `<option value="${esc(n)}">`).join("")}</datalist>
+    <div class="list mt">${L.items.map((x, k) => `<div class="litem ${x.done ? "done" : ""}"><label><input type="checkbox" data-ldone="${k}" ${x.done ? "checked" : ""}> <b>${esc(x.t)}</b></label><span class="muted">× ${N(x.q)}</span><button class="btn sm ghost" data-ldel="${k}" aria-label="حذف ${esc(x.t)}">${ic("x")}</button></div>`).join("") || '<p class="muted">القائمة فارغة.</p>'}</div></div>
+  ${left && best ? `<div class="box"><h4>أفضل بقالة لقائمتك</h4>${qs.slice(0, 3).map((g, k) => `<div class="line"><div style="flex:1"><div class="t">${k === 0 ? '<span class="pill p-ok">الأفضل</span> ' : ""}${esc(g.st.name)}</div><div class="s">متوفر ${N(g.hit)} من ${N(left)} · ${N(g.st.km)} كم · ${g.st.fee ? "توصيل " + SAR(g.st.fee) : '<span style="color:var(--ok)">توصيل مجاني</span>'}</div></div><b class="pr">${SAR(g.total)}</b></div>`).join("")}
+    <div class="list mt">${best.m.map(({ x, p }) => `<div class="litem"><span class="mini">${p ? `<img src="${p.img}" alt="">` : ""}</span><span style="flex:1;min-width:0"><b>${esc(x.t)}</b><small class="muted" style="display:block">${p ? esc(p.name) : "غير متوفر في هذه البقالة"}</small></span>${p ? `<b class="pr">${SAR(opts(p)[0].price * x.q)}</b>` : ""}</div>`).join("")}</div>
+    <button class="btn w lg mt" id="listToCart" data-si="${best.i}">أضف المتوفر إلى السلة من ${esc(best.st.name)}</button></div>` : ""}`;
 }
 function vOffers() {
   const groups = visibleStores().map(({ st, i }) => ({ st, i, ps: DATA[i].filter((p) => p.offer) })).filter((g) => g.ps.length);
@@ -836,7 +875,7 @@ function vCart() {
 
 function draw(top) {
   const r = route.n, scr = $("#scr");
-  const V = { home: vHome, store: vStore, search: vSearch, offers: vOffers, orders: vOrders, account: vAccount, cart: vCart }[r];
+  const V = { home: vHome, store: vStore, search: vSearch, list: vList, offers: vOffers, orders: vOrders, account: vAccount, cart: vCart }[r];
   const y = scr.scrollTop; scr.innerHTML = V(); scr.scrollTop = top ? 0 : y;
   const tabbed = ["home", "offers", "orders", "account"].includes(r);
   $("#bnav").hidden = !tabbed; $("#bnav").querySelectorAll("button").forEach((b) => { const on = b.dataset.r === r; b.classList.toggle("on", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
@@ -904,6 +943,17 @@ $("#scr").addEventListener("click", (e) => {
   if (b("[data-q]")) { route.q = b("[data-q]").dataset.q; return draw(); }
   if (b("[data-f]")) { fchip = b("[data-f]").dataset.f; return draw(); }
   if (b("[data-store]")) { const i = +b("[data-store]").dataset.store; if (!STORES[i].active) return; return go("store", { si: i }); }
+  if (b("[data-r2]")) return go(b("[data-r2]").dataset.r2);
+  if (b("[data-scat]")) { route.cat = b("[data-scat]").dataset.scat; return draw(); }
+  if (b("[data-list]")) { curList = +b("[data-list]").dataset.list; return draw(); }
+  if (b("[data-ldel]")) { LISTS[curList].items.splice(+b("[data-ldel]").dataset.ldel, 1); return draw(); }
+  if (b("#newList")) return openSheet(`<h3 id="shT">قائمة جديدة</h3><form id="nlf"><input class="inp" id="nln" maxlength="30" value="قائمة ${N(LISTS.length + 1)}" aria-label="اسم القائمة" autofocus><button class="btn w lg mt">إنشاء</button></form>`, (el) => {
+    el.querySelector("#nlf").onsubmit = (ev) => { ev.preventDefault(); const n = el.querySelector("#nln").value.trim(); if (!n) return; LISTS.push({ name: n, items: [] }); curList = LISTS.length - 1; closeSheet(); draw(); }; });
+  if (b("#listToCart")) { const si = +b("#listToCart").dataset.si, g = listQuote(LISTS[curList]).find((x) => x.i === si);
+    const doIt = () => { let n = 0; g.m.forEach(({ x, p }) => { if (!p) return; const o = opts(p)[0], q = Math.min(x.q, room(si, p, o)); if (q > 0) { cartStore = si; cart[o.key] = (cart[o.key] || 0) + q; n++; } });
+      toast(`أُضيف ${N(n)} من قائمتك إلى السلة`); hist.length = 0; route = { n: "cart" }; draw(true); };
+    if (cartStore !== -1 && cartStore !== si && cartCount()) return confirmSheet(`سلتك فيها منتجات من ${STORES[cartStore].name}`, "هل تريد تفريغها وإضافة قائمتك؟", "إضافة", () => { Object.keys(cart).forEach((k) => delete cart[k]); cartStore = -1; doIt(); });
+    return doIt(); }
   if (b("[data-fav]")) { const k = b("[data-fav]").dataset.fav; favs.has(k) ? favs.delete(k) : favs.add(k); toast(favs.has(k) ? "أُضيف إلى المفضلة" : "أُزيل من المفضلة"); return draw(); }
   if (b("[data-plus-info]")) return plusSheet();
   if (b("[data-pview]")) { pview = b("[data-pview]").dataset.pview; return draw(); }
@@ -929,7 +979,11 @@ $("#scr").addEventListener("click", (e) => {
 });
 $("#scr").addEventListener("keydown", (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("[role=button]")) { e.preventDefault(); e.target.click(); } });
 $("#scr").addEventListener("input", (e) => { if (e.target.id === "sq") { route.q = e.target.value; clearTimeout(window._sq); window._sq = setTimeout(draw, 200); } if (e.target.id === "note") co.note = e.target.value; });
-$("#scr").addEventListener("change", (e) => { if (e.target.name === "pay") { co.pay = e.target.value; draw(); } });
+$("#scr").addEventListener("change", (e) => { if (e.target.name === "pay") { co.pay = e.target.value; draw(); }
+  if (e.target.id === "ssort") { route.sort = e.target.value; draw(); }
+  if (e.target.dataset.ldone) { const x = LISTS[curList].items[+e.target.dataset.ldone]; x.done = e.target.checked; draw(); } });
+$("#scr").addEventListener("submit", (e) => { if (e.target.id !== "addItem") return; e.preventDefault(); const t = $("#itT").value.trim(), q = Math.max(1, +$("#itQ").value || 1);
+  if (!t) return; const L = LISTS[curList].items, ex = L.find((x) => x.t === t); ex ? (ex.q += q) : L.push({ t, q, done: false }); draw(); setTimeout(() => $("#itT") && $("#itT").focus(), 0); });
 $("#bnav").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; hist.length = 0; route = { n: b.dataset.r }; draw(true); };
 $("#cbar").onclick = () => go("cart");
 $("#phone").addEventListener("click", (e) => { if (e.target.id === "place") placeOrder(); });
@@ -1369,7 +1423,7 @@ $("#o-set").addEventListener("submit", (e) => { e.preventDefault(); const f = e.
 // ===== التحليلات والإحصائيات والتقارير =====
 let anDays = 30;
 const rnd = (a) => { const x = Math.sin(a * 9301 + 49297) * 233280; return x - Math.floor(x); };
-function anData(st, days, off = 0) {
+function anData(st, days, off = 0, P = DATA[STORES.indexOf(st)]) {
   const wk = [1.05, 0.95, 0.9, 0.92, 1, 1.25, 1.4], base = st.sales / 30, si = STORES.indexOf(st);
   const daily = Array.from({ length: days }, (_, i) => { const d = new Date(TODAY - (days - 1 - i + off) * DAY), k = st.seed * 1000 + Math.round((TODAY - (days - 1 - i + off) * DAY) / DAY);
     const rev = base * wk[(d.getDay() + 1) % 7] * (0.8 + rnd(k) * 0.4), app = rev * (0.32 + rnd(k + 7) * 0.12);
@@ -1414,13 +1468,31 @@ $("#o-an").addEventListener("click", (e) => { const b = e.target.closest("button
       stock: [["الباركود", "المنتج", "المخزون", "الحد الأدنى", "التكلفة", "القيمة"], ...P.map((p) => [p.bc, p.name, p.stock, p.min, p.cost, f(p.stock * p.cost)])],
       vat: [["البند", "القيمة"], ["المبيعات شاملة", f(A.rev)], ["المبيعات قبل الضريبة", f(A.rev / 1.15)], ["ضريبة المخرجات", f(A.rev / 1.15 * 0.15)]],
       cats: [["الصنف", "المبيعات"], ...Object.entries(A.cats).map(([c, v]) => [c, f(v)])] }[d.rep];
-    const csv = "\ufeff" + R.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n"), name = d.rep + "-" + anDays + "d.csv", blob = new Blob([csv], { type: "text/csv" });
-    if (DL) return DL.save({ filename: name, data: blob }).then(() => toast("نُزّل التقرير"), (er) => toast(er && er.code === "declined" ? "أُلغي التنزيل" : "تعذّر التنزيل"));
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast("نُزّل التقرير"); } });
+    saveCsv(d.rep + "-" + anDays + "d.csv", R); } });
+function saveCsv(name, R) { const csv = "\ufeff" + R.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n"), blob = new Blob([csv], { type: "text/csv" });
+  if (DL) return DL.save({ filename: name, data: blob }).then(() => toast("نُزّل التقرير"), (er) => toast(er && er.code === "declined" ? "أُلغي التنزيل" : "تعذّر التنزيل"));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast("نُزّل التقرير"); }
 let DL = null; if (window.claude && claude.use) claude.use("downloads").then((x) => (DL = x), () => {});
 
 // ===== إدارة المنصة: الطلبات والإعدادات =====
+let paDays = 30;
 const AH = {
+  an: () => { const com = (st) => PLANS.find((p) => p.id === st.plan).com / 100, fee = (st) => PLANS.find((p) => p.id === st.plan).fee * paDays / 30;
+    const S2 = STORES.map((st) => ({ st, A: anData(st, paDays), B: anData(st, paDays, paDays) })), sum = (f) => S2.reduce((a, x) => a + f(x), 0);
+    const gmv = sum((x) => x.A.rev), gmvB = sum((x) => x.B.rev), appR = sum((x) => x.A.app), rev = sum((x) => x.A.app * com(x.st) + fee(x.st)), revB = sum((x) => x.B.app * com(x.st) + fee(x.st));
+    const days = S2[0].A.daily.map((d, k) => ({ d: d.d, v: sum((x) => x.A.daily[k].rev), a: sum((x) => x.A.daily[k].app) })), mx = Math.max(...days.map((d) => d.v)), smx = Math.max(...S2.map((x) => x.A.rev));
+    const cats = {}; S2.forEach((x) => Object.entries(x.A.cats).forEach(([c, v]) => (cats[c] = (cats[c] || 0) + v))); const cmx = Math.max(...Object.values(cats));
+    const step = paDays > 30 ? 7 : paDays > 7 ? 3 : 1, fd = (d) => d.toLocaleDateString("ar-SA", { day: "numeric", month: "short" });
+    return `<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="margin:0">تحليلات المنصة <span class="demo-tag">بيانات تجريبية</span></h2><div class="seg" role="group" aria-label="الفترة">${[[7, "٧ أيام"], [30, "٣٠ يومًا"], [90, "٩٠ يومًا"]].map(([d, t]) => `<button data-pad="${d}" class="${d === paDays ? "on" : ""}" aria-pressed="${d === paDays}">${t}</button>`).join("")}</div></div>
+    <div class="grid g4">${[["إجمالي المبيعات (GMV)", SAR(gmv), pct(gmv, gmvB)], ["مبيعات التطبيق", SAR(appR), `<span class="muted" style="font-size:12px">${N((appR / gmv * 100).toFixed(0))}٪ من الإجمالي</span>`], ["إيراد المنصة", SAR(rev), pct(rev, revB)], ["الطلبات", N(Math.round(sum((x) => x.A.inv) * 0.36)), pct(sum((x) => x.A.inv), sum((x) => x.B.inv))],
+      ["البقالات النشطة", N(STORES.filter((x) => x.active).length) + " / " + N(STORES.length), ""], ["العملاء النشطون", N(sum((x) => x.A.cust)), `<span class="muted" style="font-size:12px">${N(sum((x) => x.A.newc))} جديد</span>`], ["المشتركون في بلس", N(Math.round(sum((x) => x.A.cust) * 0.07)), `<span class="muted" style="font-size:12px">${SAR(Math.round(sum((x) => x.A.cust) * 0.07) * PLUS.fee * paDays / 30)}</span>`], ["متوسط السلة", SAR(gmv / sum((x) => x.A.inv)), ""]]
+      .map(([l, v, c]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div>${c}</div>`).join("")}</div>
+    <div class="card mt"><h2>المبيعات اليومية عبر كل البقالات <small class="muted" style="font-weight:500">■ نقطة البيع &nbsp; <span style="color:var(--accent)">■</span> التطبيق</small></h2><div class="achart">${days.map((x, i) => `<div title="${fd(x.d)}: ${SAR(x.v)}"><span class="s1" style="height:${(x.v - x.a) / mx * 100}%"></span><span class="s2" style="height:${x.a / mx * 100}%"></span><small>${i % step === 0 ? fd(x.d) : "&nbsp;"}</small></div>`).join("")}</div></div>
+    <div class="grid mt" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+      <div class="card"><h2>مقارنة البقالات</h2><div class="tbl"><table><thead><tr><th>البقالة</th><th>المبيعات</th><th>النمو</th><th>متوسط السلة</th><th>إيراد المنصة</th></tr></thead><tbody>${S2.slice().sort((a, b) => b.A.rev - a.A.rev).map((x) => `<tr><td><b>${esc(x.st.name)}</b><div class="hb" style="grid-template-columns:1fr;margin:4px 0 0"><i><b style="width:${x.A.rev / smx * 100}%"></b></i></div></td><td>${SAR(x.A.rev)}</td><td>${pct(x.A.rev, x.B.rev)}</td><td>${SAR(x.A.rev / x.A.inv)}</td><td style="color:var(--ok)">${SAR(x.A.app * com(x.st) + fee(x.st))}</td></tr>`).join("")}</tbody></table></div></div>
+      <div class="card"><h2>المبيعات حسب الصنف</h2>${Object.entries(cats).sort((a, b) => b[1] - a[1]).map(([c, v]) => `<div class="hb"><span>${esc(c)}</span><i><b style="width:${v / cmx * 100}%"></b></i><em>${N((v / gmv * 100).toFixed(1))}٪</em></div>`).join("")}</div>
+    </div>
+    <div class="card mt"><h2>تقارير المنصة</h2><div class="reps">${[["pstores", "تقرير البقالات"], ["pdaily", "المبيعات اليومية"], ["pcom", "العمولات والاشتراكات"]].map(([k, t]) => `<button class="rep" data-prep="${k}">${ic("receipt")}<b>${t}</b><small>CSV · آخر ${N(paDays)} يومًا</small></button>`).join("")}</div></div>`; },
   orders: () => { const os = orders.slice().sort((a, b) => b.at - a.at).slice(0, 40);
     return `<div class="card"><h2>كل الطلبات عبر البقالات</h2><div class="tbl"><table><thead><tr><th>#</th><th>البقالة</th><th>العميل</th><th>المبلغ</th><th>الدفع</th><th>الحالة</th><th>الوقت</th><th></th></tr></thead><tbody>${os.map((o) => `<tr><td>${o.no}</td><td>${esc(STORES[o.si].name)}</td><td>${esc(o.name || "عميل")}</td><td><b>${SAR(o.total)}</b></td><td>${{ cash: "نقدًا", mada: "مدى", apple: "Apple Pay" }[o.pay] || o.pay}</td>
       <td><span class="pill ${o.cancel ? "p-bad" : o.stage === 3 ? "p-ok" : "p-warn"}">${o.cancel ? "ملغي" : o.mode === "pickup" && o.stage === 2 ? "جاهز للاستلام" : STAGES[o.stage]}</span></td><td class="muted" style="font-size:12px">${new Date(o.at).toLocaleDateString("ar-SA", { day: "numeric", month: "short" })}</td>
@@ -1445,6 +1517,12 @@ $("#adminBody").addEventListener("change", (e) => { const t = e.target, k = t.da
   toast(k === "maint" ? (v ? "فُعّل وضع الصيانة" : "عادت المنصة للعمل") : "حُفظ"); renderAdmin(); draw(); });
 $("#adminBody").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
   if (b.dataset.ocx) { const o = orders.find((x) => x.no === +b.dataset.ocx); o.cancel = true; toast("أُلغي الطلب #" + o.no + " واسترجع المبلغ"); renderAdmin(); }
+  if (b.dataset.pad) { paDays = +b.dataset.pad; renderAdmin(); }
+  if (b.dataset.prep) { const f = (n) => n.toFixed(2), S2 = STORES.map((st) => ({ st, A: anData(st, paDays) })), pl = (st) => PLANS.find((p) => p.id === st.plan);
+    const R = { pstores: [["البقالة", "المبيعات", "التطبيق", "الفواتير", "العملاء"], ...S2.map((x) => [x.st.name, f(x.A.rev), f(x.A.app), x.A.inv, x.A.cust])],
+      pdaily: [["التاريخ", "المبيعات"], ...S2[0].A.daily.map((d, k) => [d.d.toISOString().slice(0, 10), f(S2.reduce((a, x) => a + x.A.daily[k].rev, 0))])],
+      pcom: [["البقالة", "الباقة", "العمولة ٪", "عمولة التطبيق", "الاشتراك"], ...S2.map((x) => [x.st.name, pl(x.st).name, pl(x.st).com, f(x.A.app * pl(x.st).com / 100), f(pl(x.st).fee * paDays / 30)])] }[b.dataset.prep];
+    saveCsv(b.dataset.prep + "-" + paDays + "d.csv", R); }
   if (b.dataset.adel) { toast("أُزيل " + ADMINS.splice(+b.dataset.adel, 1)[0].n); renderAdmin(); } });
 $("#adminBody").addEventListener("submit", (e) => { e.preventDefault(); const f = e.target; ADMINS.push({ n: f.e.value, r: f.r.value }); toast("أُضيف مدير"); renderAdmin(); });
 
