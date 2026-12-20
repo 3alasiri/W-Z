@@ -34,19 +34,10 @@ html[data-theme="keeta"] {
   --ok:#18a058; --warn:#c27a00; --bad:#e5484d; --ok-bg:#e5f6ec; --warn-bg:#fff1d6; --bad-bg:#fde7e8;
   --side:#121212; --side-2:#1f1f1f; --side-ink:#dcdcdc; color-scheme:light;
 }
-html[data-theme="glass"] {
-  --bg:#eef0ff; --panel:rgba(255,255,255,.55); --panel-2:rgba(255,255,255,.38); --ink:#161a33; --muted:#4f5679; --line:rgba(255,255,255,.7); --line-2:rgba(120,130,200,.35);
-  --brand:#5b4cff; --brand-2:#7b6dff; --brand-ink:#fff; --brand-soft:rgba(91,76,255,.14); --accent:#ff5fa2; --accent-ink:#fff; --accent-soft:rgba(255,95,162,.16);
-  --ok:#138a5b; --warn:#b56d00; --bad:#d63852; --ok-bg:rgba(19,138,91,.14); --warn-bg:rgba(181,109,0,.14); --bad-bg:rgba(214,56,82,.13);
-  --side:rgba(22,20,60,.72); --side-2:rgba(60,50,150,.62); --side-ink:#e6e6ff;
-  --shadow:0 1px 1px rgba(255,255,255,.6) inset,0 10px 30px -14px rgba(40,30,120,.35); --shadow-lg:0 1px 1px rgba(255,255,255,.6) inset,0 26px 50px -20px rgba(40,30,120,.45); color-scheme:light;
-}
-html[data-theme="glass"] body, html[data-theme="glass"] .phone {
-  background:radial-gradient(600px 420px at 95% 0%,rgba(255,95,162,.55),transparent 60%),radial-gradient(700px 520px at 0% 35%,rgba(91,76,255,.5),transparent 60%),radial-gradient(600px 420px at 60% 105%,rgba(0,200,220,.45),transparent 60%),#eef0ff;
-  background-attachment:fixed;
-}
-html[data-theme="glass"] :is(.ahead,.bar,.bl,.bnav,.box,.card,.cta,.fchip,.opt,.otabs,.pc,.pn,.poscard,.prow,.rec,.seg,.sinfo,.store,.storesel,.sbox,.cbar,.kpi,.top) {
-  backdrop-filter:blur(18px) saturate(170%); -webkit-backdrop-filter:blur(18px) saturate(170%);
+html[data-theme="fuchsia"] {
+  --bg:#f7f2f5; --panel:#fff; --panel-2:#faf5f8; --ink:#2a1624; --muted:#7c6574; --line:#eee2ea; --line-2:#dfcad7;
+  --brand:#a8507f; --brand-2:#bb6a95; --brand-ink:#fff; --brand-soft:#f5e5ee; --brand-text:#8f3f6b; --accent:#d08a5a; --accent-ink:#fff; --accent-soft:#fbeee4;
+  --side:#2c1424; --side-2:#47203a; --side-ink:#efd8e6; color-scheme:light;
 }
 *{box-sizing:border-box} html,body{margin:0} [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:14.5px/1.55 "Tajawal",Tahoma,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
@@ -423,11 +414,9 @@ html[data-theme="ocean"]{--gold:#f5c451;--gold-bg:#3a2f12}
     <button role="tab" id="m-admin" aria-controls="v-admin" aria-selected="false" tabindex="-1" data-m="admin">إدارة المنصة</button>
   </nav>
   <div class="themes" role="group" aria-label="المظهر">
-    <button data-t="royal" aria-pressed="false" title="ملكي" aria-label="مظهر ملكي" style="background:linear-gradient(135deg,#f3f4f8 45%,#1f3a6e 45%)"></button>
     <button data-t="rose" aria-pressed="false" title="عنّابي" aria-label="مظهر عنّابي" style="background:linear-gradient(135deg,#f8f4f5 45%,#7d2443 45%)"></button>
     <button data-t="keeta" class="on" aria-pressed="true" title="كيتا" aria-label="مظهر كيتا" style="background:linear-gradient(135deg,#141414 45%,#ffd200 45%)"></button>
-    <button data-t="glass" aria-pressed="false" title="زجاجي" aria-label="مظهر زجاجي شبه شفاف" style="background:linear-gradient(135deg,#ff5fa2,#5b4cff 55%,#00c8dc)"></button>
-    <button data-t="ocean" aria-pressed="false" title="محيط داكن" aria-label="مظهر محيط داكن" style="background:linear-gradient(135deg,#0a111e 45%,#5aa9ff 45%)"></button>
+    <button data-t="fuchsia" aria-pressed="false" title="فوشي مطفي" aria-label="مظهر فوشي مطفي" style="background:linear-gradient(135deg,#f7f2f5 45%,#a8507f 45%)"></button>
   </div>
 </div></header>
 
