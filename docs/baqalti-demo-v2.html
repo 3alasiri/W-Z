@@ -2054,7 +2054,7 @@ $("#o-inv").addEventListener("click", (e) => { const b = e.target.closest("butto
   if (b.id === "iCsv") saveCsv(`invoices-${S().id}.csv`, [["الرقم", "التاريخ", "العميل", "المصدر", "النوع", "الدفع", "الحالة", "قبل الضريبة", "الضريبة", "الإجمالي"], ...invL.map((o) => [o.no, new Date(o.at).toISOString().slice(0, 16).replace("T", " "), o.name || "", o.src === "pos" ? "نقطة البيع" : "التطبيق", TLBL(otype(o).k), PAYN[o.pay] || o.pay, STN[invSt(o)][0], r2(o.total / 1.15), r2(o.total - o.total / 1.15), r2(o.total)])]); });
 
 // ===== الإعلانات والعروض المنبثقة عند الفتح =====
-Object.assign(PLAT, { adsOn: true, adFreq: "session", ads: [{ on: true, t: "خصم ١٠٪ على أول طلب", s: "استخدم القسيمة YASEER10 في أي بقالة على يسير", bc: "6281007040655", cta: "احصل على القسيمة", code: "YASEER10", v: 0, c: 0 }] });
+Object.assign(PLAT, { adsOn: false, adFreq: "session", ads: [{ on: true, t: "خصم ١٠٪ على أول طلب", s: "استخدم القسيمة YASEER10 في أي بقالة على يسير", bc: "6281007040655", cta: "احصل على القسيمة", code: "YASEER10", v: 0, c: 0 }] });
 STORES.forEach((st) => { st.ads = st.ads || []; });
 STORES[0].ads.push({ on: true, t: "خصم ٢٥٪ على ألبان الصباح", s: "من بقالة الياسمين لفترة محدودة", bc: STORES[0].offers[0] || "6281007110402", cta: "تسوّق الآن", code: "", v: 0, c: 0 });
 if (STORES[4]) STORES[4].ads.push({ on: true, t: "سوبرماركت الحمراء الآن على يسير", s: "تشكيلة أكبر وتوصيل عبر شركاء التوصيل", bc: "2000000000152", cta: "تسوّق الآن", code: "", v: 0, c: 0 });
