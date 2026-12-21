@@ -558,6 +558,11 @@ body>.adpop{position:fixed}
 .sendopts{display:flex;flex-wrap:wrap;gap:10px}.sendopts a.pt{text-decoration:none;color:inherit}
 .sinvgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.sinvgrid>div{display:flex;flex-direction:column;font-size:12px;background:#F8F9FA;border-radius:8px;padding:5px 8px}.sinvgrid small{opacity:.6}
 .sinv .invt th,.sinv .invt td{font-size:11px;padding:4px 3px}
+.netb{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:6px 10px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;background:rgba(255,255,255,.75);color:#1F2328;box-shadow:0 1px 4px rgba(0,0,0,.12);white-space:nowrap}
+.netb i{width:8px;height:8px;border-radius:50%;background:#1a9e55}.netb.off i{background:#f08c00}.netb.off{background:#fff3e0}.netb.inst{background:#1F2328;color:#FFD200}
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.dgrid>div{background:#F8F9FA;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}.dgrid small{opacity:.6;font-size:11.5px}
+label.pt{cursor:pointer}
+@media(max-width:700px){.netb span{display:none}.netb{padding:8px}}
 </style>
 </head>
 <body>
@@ -2402,7 +2407,61 @@ $("#o-pos").addEventListener("click", async (e) => { if (!payStage) return; cons
     const ps = []; if (c) ps.push({ m: "cash", amt: c }); ps.push({ m: pay.m, amt: rem, phone: ksaPh(pay.phone) || undefined }); return issueInv(ps); } });
 if (typeof PAYN === "object") Object.assign(PAYN, { apple: "Apple Pay", transfer: "تحويل بنكي", card: "فيزا / ماستر", stc: "STC Pay", tabby: "تابي", tamara: "تمارا", madfu: "مدفوع", inst: "تقسيط" });
 
-renderOwner(); fitTop(); draw(true); showAds();
+// ===== حفظ البيانات على الجهاز (IndexedDB) + العمل بدون نت + النسخ الاحتياطي =====
+const DBN = "yaseer", DBS = "kv", STATE_V = 1; let dbP = null, dirty = false, lastSave = 0, saveT = null, storeOK = true;
+const idb = () => dbP || (dbP = new Promise((res, rej) => { try { const r = indexedDB.open(DBN, 1); r.onupgradeneeded = () => r.result.createObjectStore(DBS); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); } catch (e) { rej(e); } }));
+const kv = async (mode, k, v) => { const db = await idb(); return new Promise((res, rej) => { const t = db.transaction(DBS, mode), s = t.objectStore(DBS), q = mode === "readonly" ? s.get(k) : v === undefined ? s.delete(k) : s.put(v, k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); };
+const isProd = (v) => v && typeof v === "object" && typeof v.bc === "string" && Array.isArray(v.packs) && "stock" in v;
+function serState() { const seen = new Set(DATA.flat());
+  return JSON.stringify({ v: STATE_V, at: Date.now(), STORES, DATA, orders, orderNo, receiptNo, PLAT, co: { name: co.name, phone: co.phone, addr: co.addr }, favs: [...favs], beh, LISTS, ADMINS, JOINS, banned: [...banned], PLANS, PAYN },
+    function (k, v) { if (v instanceof Set) return [...v]; if (k === "img" && typeof v === "string" && this && IMGS[this.bc] === v) return "@";
+      if (isProd(v) && !Array.isArray(this)) return { $p: v.bc }; return v; }); }
+function applyState(s) { if (!s || s.v !== STATE_V || !Array.isArray(s.STORES) || !Array.isArray(s.DATA)) return false;
+  s.DATA.forEach((ps) => ps.forEach((p) => { if (p.img === "@") p.img = IMGS[p.bc]; }));
+  const relink = (o, si) => { if (!o || typeof o !== "object") return; for (const k in o) { const v = o[k]; if (v && typeof v === "object") { if (v.$p) o[k] = s.DATA[si].find((x) => x.bc === v.$p) || s.DATA.flat().find((x) => x.bc === v.$p) || null; else relink(v, si); } } };
+  s.orders.forEach((o) => relink(o, o.si)); s.STORES.forEach((st, i) => relink(st, i));
+  STORES.splice(0, STORES.length, ...s.STORES); DATA.splice(0, DATA.length, ...s.DATA); BYK.splice(0, BYK.length, ...DATA.map(() => ({}))); DATA.forEach((_, i) => rebuildK(i));
+  orders.splice(0, orders.length, ...s.orders); orderNo = s.orderNo; receiptNo = s.receiptNo; Object.assign(PLAT, s.PLAT); Object.assign(co, s.co);
+  favs.clear(); (s.favs || []).forEach((x) => favs.add(x)); Object.assign(beh, s.beh); LISTS.splice(0, LISTS.length, ...(s.LISTS || []));
+  ADMINS.splice(0, ADMINS.length, ...(s.ADMINS || ADMINS)); JOINS.splice(0, JOINS.length, ...(s.JOINS || [])); banned.clear(); (s.banned || []).forEach((x) => banned.add(x));
+  PLANS.splice(0, PLANS.length, ...(s.PLANS || PLANS)); Object.assign(PAYN, s.PAYN || {});
+  cur = Math.min(cur, STORES.length - 1); P = DATA[cur]; byKey = BYK[cur]; snap = new Map(orders.map((o) => [o.no, (o.cancel ? "x" : "") + o.stage])); lastSave = s.at; return true; }
+async function saveNow() { clearTimeout(saveT); saveT = null; if (!dirty || !storeOK) return; dirty = false;
+  try { await kv("readwrite", "state", serState()); lastSave = Date.now(); netBadge(); } catch (e) { dirty = true; } }
+const markDirty = () => { dirty = true; clearTimeout(saveT); saveT = setTimeout(saveNow, 700); };
+["click", "change", "submit", "input"].forEach((ev) => document.addEventListener(ev, (e) => { if (!e.target.closest || !e.target.closest("#dataSheet")) markDirty(); }));
+setInterval(() => { if (dirty) saveNow(); }, 10000); addEventListener("pagehide", saveNow); document.addEventListener("visibilitychange", () => document.hidden && saveNow());
+const _ntfPush = ntfPush; ntfPush = function (si, n) { markDirty(); return _ntfPush(si, n); };
+
+// شارة الاتصال + زر البيانات في الشريط العلوي
+$("#top .themes").insertAdjacentHTML("beforebegin", `<button class="netb" id="netb" type="button" aria-label="حالة الاتصال والبيانات"><i></i><span></span></button><button class="netb inst" id="instb" type="button" hidden>⬇︎ تثبيت التطبيق</button>`);
+const sAgo = (t) => { const m = Math.round((Date.now() - t) / 60000); return !t ? "لم يُحفظ بعد" : m < 1 ? "حُفظ الآن" : m < 60 ? `حُفظ قبل ${m} د` : "حُفظ " + new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); };
+function netBadge() { const b = $("#netb"), on = navigator.onLine; b.className = "netb " + (on ? "on" : "off"); b.querySelector("span").textContent = (on ? "متصل" : "بدون نت · يعمل محليًا") + " · " + (storeOK ? sAgo(lastSave) : "الحفظ غير متاح"); }
+addEventListener("online", () => { netBadge(); toast("عاد الاتصال بالإنترنت"); }); addEventListener("offline", () => { netBadge(); toast("انقطع الإنترنت — النظام يعمل محليًا وتُحفظ بياناتك على الجهاز"); }); setInterval(netBadge, 30000);
+let instEv = null; addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); instEv = e; $("#instb").hidden = false; });
+$("#instb").onclick = async () => { if (!instEv) return; instEv.prompt(); try { await instEv.userChoice; } catch {} instEv = null; $("#instb").hidden = true; };
+const dl = (name, text, type = "application/json") => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); };
+function dataSheet() { const sz = (serState().length / 1024 / 1024).toFixed(2), standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+  openSheet(`<div id="dataSheet"><h3 id="shT">البيانات والنسخ الاحتياطي</h3>
+    <div class="dgrid"><div><small>الاتصال</small><b>${navigator.onLine ? "🟢 متصل" : "🟠 بدون نت"}</b></div><div><small>الحفظ على الجهاز</small><b>${storeOK ? sAgo(lastSave) : "غير متاح هنا"}</b></div><div><small>حجم البيانات</small><b dir="ltr">${sz} MB</b></div><div><small>التطبيق</small><b>${standalone ? "مثبّت" : "في المتصفح"}</b></div></div>
+    <p class="muted" style="font-size:12.5px">يعمل النظام أونلاين، وإذا انقطع الإنترنت يكمل محليًا: الكاشير والفواتير والمخزون والمحاسبة تُحفظ تلقائيًا على هذا الجهاز.</p>
+    <div class="sendopts"><button class="pt" data-dx="exp" type="button"><i>⬇️</i><span>تنزيل نسخة احتياطية</span></button><label class="pt"><i>⬆️</i><span>استعادة من ملف</span><input type="file" accept=".json,application/json" id="dimp" hidden></label>
+      <button class="pt" data-dx="save" type="button"><i>💾</i><span>حفظ الآن</span></button><button class="pt" data-dx="reset" type="button"><i>♻️</i><span>إعادة البيانات التجريبية</span></button></div>
+    <div id="cloudBox"></div><button class="btn w ghost mt" data-close>إغلاق</button></div>`, (sh) => {
+    sh.querySelector("#dataSheet").addEventListener("click", async (e) => { const b = e.target.closest("[data-dx]"); if (!b) return; const x = b.dataset.dx;
+      if (x === "exp") { await saveNow(); dl(`yaseer-backup-${new Date().toISOString().slice(0, 10)}.json`, serState()); toast("نُزّلت النسخة الاحتياطية"); }
+      if (x === "save") { dirty = true; await saveNow(); toast("حُفظت البيانات على الجهاز"); dataSheet(); }
+      if (x === "reset" && confirm("سيتم حذف بياناتك المحفوظة على هذا الجهاز والعودة للبيانات التجريبية. متأكد؟")) { storeOK = false; try { await kv("readwrite", "state"); } catch {} location.reload(); } });
+    sh.querySelector("#dimp").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { const s = JSON.parse(await f.text()); if (!applyState(s)) throw 0; dirty = true; await saveNow(); closeSheet(); renderOwner(); draw(true); toast("استُعيدت البيانات من النسخة الاحتياطية"); } catch { toast("الملف غير صالح"); } };
+    typeof cloudUI === "function" && cloudUI(sh.querySelector("#cloudBox")); }); }
+$("#netb").onclick = dataSheet;
+
+// تسجيل عامل الخدمة للعمل بدون نت (عند التشغيل من رابط https)
+if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !/claude|anthropic|usercontent/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+async function boot() { try { const s = await kv("readonly", "state"); if (s) applyState(JSON.parse(s)); } catch { storeOK = false; }
+  renderOwner(); fitTop(); draw(true); showAds(); netBadge(); }
+boot();
 </script>
 </body>
 </html>
