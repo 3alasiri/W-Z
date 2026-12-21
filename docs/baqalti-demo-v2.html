@@ -552,6 +552,12 @@ body>.adpop{position:fixed}
 .premb span{font-size:12px;opacity:.7}.premb b{font-size:18px}.premb .rm{background:#FFF1F1}.premb .rm b{color:#d33;font-size:22px}
 .prtb{margin-top:10px;background:#1F2328;color:#FFD200}
 @media print{body *{visibility:hidden!important}#sheet,#sheet .inv,#sheet .inv *{visibility:visible!important}#sheet{position:absolute;inset:0;background:#fff}#sheet .inv{position:absolute;top:0;right:0;left:0;margin:auto;box-shadow:none}#sheet .prtb,#sheet .grab{display:none}}
+.prhd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}.prhd h3{margin:0 0 4px}
+.prparty{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0 12px}.prparty>div{background:#F8F9FA;border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;font-size:12px}.prparty small{opacity:.6}.prparty b{font-size:13.5px}
+.prq{width:56px;text-align:center;border:1px solid rgba(0,0,0,.15);border-radius:8px;padding:4px;font:inherit}
+.sendopts{display:flex;flex-wrap:wrap;gap:10px}.sendopts a.pt{text-decoration:none;color:inherit}
+.sinvgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}.sinvgrid>div{display:flex;flex-direction:column;font-size:12px;background:#F8F9FA;border-radius:8px;padding:5px 8px}.sinvgrid small{opacity:.6}
+.sinv .invt th,.sinv .invt td{font-size:11px;padding:4px 3px}
 </style>
 </head>
 <body>
@@ -1271,7 +1277,7 @@ function renderDash() {
     + fc.map((v, i) => `<div class="f"><em>${N(v)}</em><span style="height:${v / mx * 100}%"></span><small>${days[i].slice(0, 3)}</small></div>`).join("");
   const pick = (bc) => P.find((p) => p.bc === bc);
   $("#recs").innerHTML = [
-    ["bad", pick("6281007032261"), "حليب المراعي 1 لتر سينفد خلال يوم", "المتوقع بيعه هذا الأسبوع 84 حبة. أمر شراء جاهز للمراعي.", "اعتماد"],
+    ["bad", pick("6281007032261"), "حليب المراعي 1 لتر سينفد خلال يوم", "المتوقع بيعه هذا الأسبوع 84 حبة. طلب شراء جاهز للمراعي.", "اعتماد"],
     ["warn", pick("6281007040655"), "خصم 25٪ على زبادي المراعي 170 جم", "120 حبة تنتهي خلال 3 أيام، والمتوقع بيعه 34 فقط.", "مطبّق"],
     ["", pick("2000000000213"), "الطلب على الآيس كريم يرتفع 22٪", "اعرض علبة الكون في الواجهة: تُشترى غالبًا مساء الخميس.", "عرض"],
     ["", pick("2000000000183"), "الخبز والجبنة يُشتريان معًا", "38٪ من فواتير خبز لوزين فيها جبنة مثلثات. جرّب باقة فطور.", "إنشاء باقة"],
@@ -1432,27 +1438,70 @@ function renderSup() {
   <div class="grid mt" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))">${L.map((s, i) => { const d = draftPO(s); return `<div class="card sup">
     <div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:16px">${esc(s.name)}</b><span class="pill ${s.bal ? "p-warn" : "p-ok"}">الرصيد ${SAR(s.bal)}</span></div>
     <div class="muted" style="font-size:13px">${esc(s.contact)} · <span dir="ltr">${s.phone}</span><br>${esc(s.terms)} · التوريد خلال ${N(s.lead)} يوم · ${N(P.filter((p) => p.sup === s.name).length)} صنف</div>
-    ${d.length ? `<div class="pill p-bad" style="align-self:flex-start">${N(d.length)} صنف تحت الحد: أمر شراء مقترح</div>` : '<div class="pill p-ok" style="align-self:flex-start">المخزون كافٍ</div>'}
-    <div class="acts">${d.length ? `<button class="btn sm" data-po="${i}">أمر الشراء</button>` : ""}<a class="btn sm ghost" href="${waLink(s.phone, "السلام عليكم " + s.contact)}" target="_blank" rel="noopener" data-wa="${i}">واتساب</a><a class="btn sm ghost" href="tel:${s.phone}" data-call="${i}">اتصال</a><a class="btn sm ghost" href="mailto:${s.email}">بريد</a></div></div>`; }).join("")}
+    ${d.length ? `<div class="pill p-bad" style="align-self:flex-start">${N(d.length)} صنف تحت الحد: طلب شراء مقترح</div>` : '<div class="pill p-ok" style="align-self:flex-start">المخزون كافٍ</div>'}
+    <div class="acts">${d.length ? `<button class="btn sm" data-po="${i}">طلب الشراء</button>` : ""}<a class="btn sm ghost" href="${waLink(s.phone, "السلام عليكم " + s.contact)}" target="_blank" rel="noopener" data-wa="${i}">واتساب</a><a class="btn sm ghost" href="tel:${s.phone}" data-call="${i}">اتصال</a><a class="btn sm ghost" href="mailto:${s.email}">بريد</a></div></div>`; }).join("")}
     <form class="card sup" id="addsup"><b>مورد جديد</b><input class="inp" name="n" placeholder="اسم المورد"><input class="inp" name="c" placeholder="المسؤول"><input class="inp" name="ph" dir="ltr" placeholder="05xxxxxxxx"><button class="btn sm">إضافة</button></form></div>
   <div class="grid mt" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
-    <div class="card"><h2>أوامر الشراء</h2><div class="list">${st.pos.map((o, j) => `<div class="bl"><div style="flex:1;min-width:0"><div class="t">#${N(o.no)} · ${esc(o.sup)}</div><div class="s">${o.lines.map((l) => `${N(l.q)} × ${esc(l.name)}`).join("، ")}</div></div><b>${SAR(o.total)}</b>
-      <span class="pill ${o.st === "مستلم" ? "p-ok" : "p-warn"}">${o.st}</span>${o.st !== "مستلم" ? `<button class="btn sm" data-rpo="${j}">استلام</button>` : ""}</div>`).join("") || '<p class="muted">لا أوامر بعد. افتح «أمر الشراء» من بطاقة المورد.</p>'}</div></div>
-    <div class="card"><h2>سجل التواصل</h2><div class="list">${st.log.map((l) => `<div class="bl"><div style="flex:1"><div class="t">${esc(l.sup)} · ${l.ch}</div><div class="s">${esc(l.t)}</div></div><small class="muted">${new Date(l.at).toLocaleTimeString("ar-SA", { hour: "numeric", minute: "2-digit" })}</small></div>`).join("") || '<p class="muted">لا تواصل مسجّل.</p>'}</div></div></div>`;
-  kpis("#sk", [["الموردون", N(L.length)], ["أوامر مفتوحة", N(st.pos.filter((o) => o.st !== "مستلم").length)], ["أصناف تحتاج طلب", N(P.filter((p) => p.stock <= p.min * 1.5).length)], ["مستحقات الموردين", SAR(L.reduce((a, s) => a + s.bal, 0))]]);
+    <div class="card"><h2>طلبات الشراء</h2><div class="list">${st.pos.map((o, j) => `<div class="bl"><div style="flex:1;min-width:0"><div class="t">#${N(o.no)} · ${esc(o.sup)}</div><div class="s">${o.lines.map((l) => `${N(l.q)} × ${esc(l.name)}`).join("، ")}</div></div><b>${SAR(o.total)}</b>
+      <span class="pill ${PRST[o.st] || "p-warn"}">${o.st}</span><button class="btn sm ghost" data-opr="${j}">فتح</button>${o.st !== "مستلم" ? `<button class="btn sm" data-rpo="${j}">استلام</button>` : `<button class="btn sm ghost" data-sinv="${o.inv}">الفاتورة</button>`}</div>`).join("") || '<p class="muted">لا طلبات بعد. افتح «طلب الشراء» من بطاقة المورد.</p>'}</div></div>
+    <div class="card"><h2>سجل التواصل</h2><div class="list">${st.log.map((l) => `<div class="bl"><div style="flex:1"><div class="t">${esc(l.sup)} · ${l.ch}</div><div class="s">${esc(l.t)}</div></div><small class="muted">${new Date(l.at).toLocaleTimeString("ar-SA", { hour: "numeric", minute: "2-digit" })}</small></div>`).join("") || '<p class="muted">لا تواصل مسجّل.</p>'}</div></div></div>
+  <div class="card mt"><h2>فواتير الموردين</h2>${(st.supInv || []).length ? `<div class="tbl"><table><thead><tr><th>رقم الفاتورة</th><th>المورد</th><th>طلب الشراء</th><th>التاريخ</th><th>الاستحقاق</th><th>قبل الضريبة</th><th>الضريبة</th><th>الإجمالي</th><th>المتبقي</th><th></th></tr></thead><tbody>${st.supInv.map((i) => { const rem = r2(i.t - i.paid);
+    return `<tr><td dir="ltr"><b>SUP-${i.no}</b></td><td>${esc(i.sup)}</td><td dir="ltr">#${i.pr}</td><td dir="ltr">${new Date(i.at).toLocaleDateString("en-GB")}</td><td dir="ltr">${new Date(i.due).toLocaleDateString("en-GB")}</td><td>${SAR(i.b)}</td><td>${SAR(i.v)}</td><td><b>${SAR(i.t)}</b></td><td><b style="color:${rem > 0 ? "var(--bad)" : "var(--ok)"}">${SAR(rem)}</b></td><td><button class="btn sm ghost" data-sinv="${i.no}">عرض</button></td></tr>`; }).join("")}</tbody></table></div>` : '<p class="muted">تصدر فاتورة المورد تلقائيًا عند استلام طلب الشراء.</p>'}</div>`;
+  kpis("#sk", [["الموردون", N(L.length)], ["طلبات مفتوحة", N(st.pos.filter((o) => o.st !== "مستلم").length)], ["أصناف تحتاج طلب", N(P.filter((p) => p.stock <= p.min * 1.5).length)], ["مستحقات الموردين", SAR(L.reduce((a, s) => a + s.bal, 0))]]);
 }
+const supDays = (s) => /نقد/.test(s.terms) ? 0 : +enDig((s.terms.match(/[\d٠-٩]+/) || ["15"])[0]);
+const supVat = (s) => "3" + String([...s.name].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 1e12, 7)).padStart(12, "0").slice(0, 12) + "3";
+const prTot = (o) => { const b = o.lines.reduce((a, l) => a + l.q * l.cost, 0); return { b, v: b * 0.15, t: b * 1.15 }; };
+const PRST = { "جديد": "p-info", "مُرسل": "p-warn", "مستلم": "p-ok" };
+function prSheet(j) { const st = S(), o = st.pos[j], s = sups().find((x) => x.name === o.sup), T = prTot(o), txt = poText(s, o.lines), ed = o.st === "جديد";
+  openSheet(`<div class="prdoc"><div class="prhd"><div><h3 id="shT">طلب شراء <span dir="ltr">#${o.no}</span></h3><span class="pill ${PRST[o.st]}">${o.st}</span></div><div class="muted" style="font-size:12px;text-align:left">${new Date(o.at || Date.now()).toLocaleDateString("en-GB")}<br>التوريد خلال ${N(s.lead)} يوم</div></div>
+    <div class="prparty"><div><small>من</small><b>${esc(st.name)}</b><span>حي ${esc(st.district)}</span></div><div><small>إلى المورد</small><b>${esc(s.name)}</b><span>${esc(s.contact)} · <span dir="ltr">${s.phone}</span></span></div></div>
+    <table class="regt"><thead><tr><th>م</th><th>الصنف</th><th>الكمية</th><th>تكلفة الوحدة</th><th>الإجمالي</th></tr></thead><tbody>${o.lines.map((l, i) => `<tr><td>${i + 1}</td><td class="nm">${esc(l.name)}<div class="muted mono" style="font-size:10.5px" dir="ltr">${l.bc}</div></td>
+      <td>${ed ? `<input class="prq" data-prq="${i}" value="${l.q}" inputmode="numeric" aria-label="كمية ${esc(l.name)}">` : l.q}</td><td dir="ltr">${l.cost.toFixed(2)}</td><td dir="ltr"><b>${(l.q * l.cost).toFixed(2)}</b></td></tr>`).join("")}</tbody></table>
+    <div class="ptot"><div class="prw"><span>الإجمالي قبل الضريبة</span><b>${SAR(T.b)}</b></div><div class="prw"><span>ضريبة القيمة المضافة 15٪</span><b>${SAR(T.v)}</b></div><div class="prw big"><span>الإجمالي التقديري</span><b>${SAR(T.t)}</b></div></div>
+    <h4 style="margin:14px 0 8px">خيارات الإرسال</h4><div class="sendopts">
+      <a class="pt" href="${waLink(s.phone, txt)}" target="_blank" rel="noopener" data-prs="واتساب"><i>💬</i><span>واتساب</span></a>
+      <a class="pt" href="mailto:${s.email}?subject=${encodeURIComponent("طلب شراء #" + o.no)}&body=${encodeURIComponent(txt)}" data-prs="بريد"><i>✉️</i><span>بريد</span></a>
+      <a class="pt" href="sms:${s.phone}?body=${encodeURIComponent(txt)}" data-prs="رسالة SMS"><i>📩</i><span>رسالة نصية</span></a>
+      <button class="pt" data-prs="نسخ" type="button"><i>📋</i><span>نسخ النص</span></button><button class="pt" data-prs="طباعة" type="button"><i>🖨️</i><span>طباعة / PDF</span></button></div>
+    ${o.st !== "مستلم" ? `<button class="btn w lg mt" data-prrec="${j}">📦 استلام الطلب وإصدار فاتورة المورد</button>` : `<button class="btn w ghost mt" data-sinv="${o.inv}">عرض فاتورة المورد</button>`}
+    <button class="btn w ghost mt" data-close>إغلاق</button></div>`, (sh) => { const el = sh.querySelector(".pn");
+    el.addEventListener("change", (e) => { const t = e.target.closest("[data-prq]"); if (!t) return; o.lines[+t.dataset.prq].q = Math.max(0, parseInt(enDig(t.value)) || 0); o.lines = o.lines.filter((l) => l.q > 0); o.total = prTot(o).b; prSheet(j); renderSup(); });
+    el.addEventListener("click", async (e) => { const b = e.target.closest("[data-prs],[data-prrec],[data-sinv]"); if (!b) return;
+      if (b.dataset.prrec) { closeSheet(); return receivePR(+b.dataset.prrec); } if (b.dataset.sinv) return supInvSheet(+b.dataset.sinv);
+      const ch = b.dataset.prs; if (ch === "نسخ") { try { await navigator.clipboard.writeText(txt); } catch {} toast("نُسخ نص الطلب"); }
+      if (ch === "طباعة") window.print();
+      if (o.st === "جديد") o.st = "مُرسل"; st.log.unshift({ sup: s.name, ch, t: `طلب شراء #${o.no} (${o.lines.length} صنف)`, at: Date.now() }); if (ch !== "نسخ") toast("أُرسل طلب الشراء عبر " + ch);
+      setTimeout(() => { prSheet(j); renderSup(); }, 30); }); }); }
+function receivePR(j) { const st = S(), L = sups(), o = st.pos[j], s = L.find((x) => x.name === o.sup); if (o.st === "مستلم") return;
+  o.lines.forEach((l) => { const p = P.find((x) => x.bc === l.bc); if (!p) return; const w = COLD.includes(p.cat) ? "cold" : "back"; p.loc[w] = (p.loc[w] || 0) + l.q; p.stock += l.q; p.batches.push({ qty: l.q, exp: TODAY + p.shelf * DAY }); mv(cur, p, "استلام طلب شراء", l.q, "#" + o.no); });
+  const T = prTot(o); o.total = T.b; o.st = "مستلم"; s.bal += T.t;
+  st.supInv = st.supInv || []; const no = 9000 + st.supInv.length + 1, at = Date.now();
+  st.supInv.unshift({ no, sup: s.name, pr: o.no, at, due: at + supDays(s) * DAY, lines: o.lines.map((l) => ({ ...l })), b: T.b, v: T.v, t: T.t, paid: supDays(s) === 0 ? 0 : 0, pays: [] }); o.inv = no;
+  post(cur, `فاتورة مورد #${no} · ${o.sup} · طلب شراء #${o.no}`, [["1201", T.b, 0], ["1301", T.v, 0], ["2101", 0, T.t]], at, "مشتريات");
+  st.purch = (st.purch || 0) + T.b; rebuildK(cur); byKey = BYK[cur]; toast("استُلم طلب الشراء وصدرت فاتورة المورد"); renderOwner(); supInvSheet(no); }
+function allocSup(name, v) { const L = (S().supInv || []).filter((i) => i.sup === name && i.paid < i.t - 0.005).sort((a, b) => a.at - b.at);
+  for (const i of L) { if (v <= 0) break; const x = Math.min(v, i.t - i.paid); i.paid = r2(i.paid + x); i.pays.push({ at: Date.now(), v: x }); v = r2(v - x); } }
+function supInvSheet(no) { const st = S(), i = (st.supInv || []).find((x) => x.no === no); if (!i) return; const s = sups().find((x) => x.name === i.sup), rem = r2(i.t - i.paid), d = (t) => new Date(t).toLocaleDateString("en-GB");
+  const stt = rem <= 0.005 ? ["مدفوعة بالكامل", "p-ok"] : i.paid ? ["مدفوعة جزئيًا", "p-warn"] : Date.now() > i.due ? ["متأخرة السداد", "p-bad"] : ["غير مدفوعة", "p-warn"];
+  openSheet(`<div class="receipt inv sinv"><div class="invbc">${eanSvg(ean("3" + String(i.no).padStart(11, "0")))}</div><h3 id="shT" style="text-align:center">فاتورة مورد ضريبية</h3>
+    <div class="sinvgrid"><div><small>رقم الفاتورة</small><b dir="ltr">SUP-${i.no}</b></div><div><small>طلب الشراء</small><b dir="ltr">#${i.pr}</b></div><div><small>تاريخ الفاتورة</small><b dir="ltr">${d(i.at)}</b></div><div><small>تاريخ الاستحقاق</small><b dir="ltr">${d(i.due)}</b></div></div>
+    <div class="prparty"><div><small>المورد (البائع)</small><b>${esc(s.name)}</b><span>الرقم الضريبي <span dir="ltr">${supVat(s)}</span></span><span>${esc(s.contact)} · <span dir="ltr">${s.phone}</span></span><span>شروط الدفع: ${esc(s.terms)}</span></div>
+      <div><small>المشتري</small><b>${esc(st.name)}</b><span>الرقم الضريبي <span dir="ltr">300000000000003</span></span><span>حي ${esc(st.district)}</span></div></div>
+    <table class="invt"><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>قبل الضريبة</th><th>الضريبة</th><th>الإجمالي</th></tr></thead><tbody>${i.lines.map((l) => { const b = l.q * l.cost;
+      return `<tr><td>${esc(l.name)}<div class="muted" dir="ltr" style="font-size:10px;text-align:right">${l.bc}</div></td><td>${l.q}</td><td dir="ltr">${l.cost.toFixed(2)}</td><td dir="ltr">${b.toFixed(2)}</td><td dir="ltr">${(b * 0.15).toFixed(2)}</td><td dir="ltr"><b>${(b * 1.15).toFixed(2)}</b></td></tr>`; }).join("")}</tbody></table>
+    <div class="invsum"><div class="prw"><span>عدد الأصناف / الكميات</span><b>${N(i.lines.length)} / ${N(i.lines.reduce((a, l) => a + l.q, 0))}</b></div><div class="prw"><span>الإجمالي قبل الضريبة</span><b>${SAR(i.b)}</b></div><div class="prw"><span>ضريبة القيمة المضافة 15٪</span><b>${SAR(i.v)}</b></div><div class="prw big"><span>الإجمالي شامل الضريبة</span><b>${SAR(i.t)}</b></div>
+      <div class="prw"><span>المدفوع</span><b style="color:#1a9e55">${SAR(i.paid)}</b></div><div class="prw"><span>المتبقي</span><b style="color:${rem > 0 ? "#d33" : "#1a9e55"}">${SAR(rem)}</b></div><div class="prw"><span>الحالة</span><span class="pill ${stt[1]}">${stt[0]}</span></div></div>
+    ${i.pays.length ? `<div class="muted" style="font-size:12px;margin-top:6px">الدفعات: ${i.pays.map((p) => `${d(p.at)} · ${SAR(p.v)}`).join("، ")}</div>` : ""}
+    <div class="muted" style="font-size:11px;margin-top:6px">القيد: مخزون ${SAR(i.b)} + ضريبة مدخلات ${SAR(i.v)} / دائن مورد ${SAR(i.t)}</div>${QR_SVG}
+    <button class="btn w prtb" data-prt2="1">🖨️ طباعة الفاتورة</button><button class="btn w ghost mt" data-close>إغلاق</button></div>`, (el) => { el.querySelector("[data-prt2]").onclick = () => window.print(); }); }
 $("#o-sup").addEventListener("click", (e) => {
-  const b = e.target.closest("[data-po],[data-rpo],[data-wa],[data-call]"); if (!b) return; const st = S(), L = sups();
+  const b = e.target.closest("[data-po],[data-rpo],[data-opr],[data-wa],[data-call],[data-sinv]"); if (!b) return; const st = S(), L = sups();
   if (b.dataset.wa || b.dataset.call) { const s = L[+(b.dataset.wa || b.dataset.call)]; st.log.unshift({ sup: s.name, ch: b.dataset.wa ? "واتساب" : "اتصال", t: b.dataset.wa ? "فُتحت محادثة واتساب" : "اتصال هاتفي", at: Date.now() }); setTimeout(renderSup, 50); return; }
-  if (b.dataset.po) { const s = L[+b.dataset.po], ls = draftPO(s), txt = poText(s, ls);
-    openSheet(`<h3 id="shT">أمر شراء · ${esc(s.name)}</h3><div class="msg">${esc(txt)}</div>
-      <a class="btn w lg mt" id="sendpo" href="${waLink(s.phone, txt)}" target="_blank" rel="noopener">إرسال عبر واتساب</a><button class="btn w ghost mt" id="savepo">حفظ كمسودة</button>`, () => {
-      const save = (ch) => { const o = { no: 5100 + st.pos.length, sup: s.name, lines: ls, total: ls.reduce((a, l) => a + l.q * l.cost, 0), st: ch ? "مُرسل" : "مسودة" }; st.pos.unshift(o);
-        if (ch) st.log.unshift({ sup: s.name, ch, t: `أمر شراء #${o.no} (${ls.length} صنف)`, at: Date.now() }); closeSheet(); renderSup(); toast(ch ? "أُرسل أمر الشراء" : "حُفظت المسودة"); };
-      $("#sendpo").onclick = () => save("واتساب"); $("#savepo").onclick = () => save(""); }); }
-  if (b.dataset.rpo) { const o = st.pos[+b.dataset.rpo]; o.lines.forEach((l) => { const p = P.find((x) => x.bc === l.bc); const w = COLD.includes(p.cat) ? "cold" : "back";
-      p.loc[w] = (p.loc[w] || 0) + l.q; p.stock += l.q; p.batches.push({ qty: l.q, exp: TODAY + p.shelf * DAY }); });
-    o.st = "مستلم"; L.find((s) => s.name === o.sup).bal += o.total * 1.15; post(cur, `استلام أمر شراء #${o.no} · ${o.sup}`, [["1201", o.total, 0], ["1301", o.total * 0.15, 0], ["2101", 0, o.total * 1.15]], Date.now(), "مشتريات"); o.lines.forEach((l) => { const p = P.find((x) => x.bc === l.bc); if (p) mv(cur, p, "استلام أمر شراء", l.q, "#" + o.no); }); st.purch = (st.purch || 0) + o.total; rebuildK(cur); byKey = BYK[cur]; toast("استُلم أمر الشراء وأُضيف للمستودع"); renderOwner(); }
+  if (b.dataset.po) { const s = L[+b.dataset.po], ls = draftPO(s); const o = { no: 5100 + st.pos.length, sup: s.name, lines: ls, total: ls.reduce((a, l) => a + l.q * l.cost, 0), st: "جديد", at: Date.now() }; st.pos.unshift(o); renderSup(); return prSheet(0); }
+  if (b.dataset.opr) return prSheet(+b.dataset.opr);
+  if (b.dataset.rpo) return receivePR(+b.dataset.rpo);
+  if (b.dataset.sinv) return supInvSheet(+b.dataset.sinv);
 });
 $("#o-sup").addEventListener("submit", (e) => { e.preventDefault(); const f = e.target; if (!f.n.value.trim()) return toast("اكتب اسم المورد");
   sups().push({ name: f.n.value.trim(), contact: f.c.value.trim() || "—", phone: f.ph.value.trim() || "0500000000", email: "info@supplier.example", lead: 2, terms: "آجل ١٥ يومًا", bal: 0 }); toast("أُضيف المورد"); renderSup(); });
@@ -1921,11 +1970,11 @@ $("#o-wh").addEventListener("submit", (e) => { const f = e.target; if (f.id !== 
 // ===== الموردون: كشف حساب وسداد =====
 const _renderSup = renderSup;
 renderSup = function () { _renderSup(); const L = sups();
-  $("#o-sup").insertAdjacentHTML("beforeend", `<div class="card mt"><h2>حسابات الموردين</h2><div class="tbl"><table><thead><tr><th>المورد</th><th>شروط الدفع</th><th>الرصيد المستحق</th><th>آخر أمر</th><th></th></tr></thead><tbody>${L.map((s, i) => { const lo = S().pos.find((o) => o.sup === s.name);
+  $("#o-sup").insertAdjacentHTML("beforeend", `<div class="card mt"><h2>حسابات الموردين</h2><div class="tbl"><table><thead><tr><th>المورد</th><th>شروط الدفع</th><th>الرصيد المستحق</th><th>آخر طلب</th><th></th></tr></thead><tbody>${L.map((s, i) => { const lo = S().pos.find((o) => o.sup === s.name);
     return `<tr><td><b>${esc(s.name)}</b><div class="muted" style="font-size:11.5px">${esc(s.contact)}</div></td><td>${esc(s.terms)}</td><td><b style="color:${s.bal ? "var(--bad)" : "var(--ok)"}">${SAR(s.bal)}</b></td><td class="muted">${lo ? "#" + N(lo.no) + " · " + lo.st : "—"}</td><td>${s.bal ? `<button class="btn sm" data-spay="${i}">سداد</button>` : ""}</td></tr>`; }).join("")}</tbody></table></div></div>`); };
 $("#o-sup").addEventListener("click", (e) => { const b = e.target.closest("[data-spay]"); if (!b) return; const s = sups()[+b.dataset.spay];
   openSheet(`<h3 id="shT">سداد للمورد ${esc(s.name)}</h3><p class="muted">الرصيد المستحق ${SAR(s.bal)}</p><form id="spf"><input class="inp" name="v" type="number" min="1" max="${s.bal}" step="0.01" value="${s.bal.toFixed(2)}" aria-label="المبلغ"><button class="btn w lg mt">سداد من البنك</button></form>`, (el) => {
-    el.querySelector("#spf").onsubmit = (ev) => { ev.preventDefault(); const v = Math.min(+ev.target.v.value, s.bal); if (!(v > 0)) return; s.bal = r2(s.bal - v); post(cur, "سداد للمورد " + s.name, [["2101", v, 0], ["1102", 0, v]], Date.now(), "سداد"); act(`سداد ${SAR(v)} للمورد ${s.name}`, S().owner); closeSheet(); toast("تم السداد وقُيّد"); renderOwner(); }; }); });
+    el.querySelector("#spf").onsubmit = (ev) => { ev.preventDefault(); const v = Math.min(+ev.target.v.value, s.bal); if (!(v > 0)) return; s.bal = r2(s.bal - v); allocSup(s.name, v); post(cur, "سداد للمورد " + s.name, [["2101", v, 0], ["1102", 0, v]], Date.now(), "سداد"); act(`سداد ${SAR(v)} للمورد ${s.name}`, S().owner); closeSheet(); toast("تم السداد وقُيّد"); renderOwner(); }; }); });
 
 // سجل النشاط في حسابات المنصة
 const actCard = () => `<div class="card mt"><h2>سجل النشاط</h2><div class="list">${ACT.slice(0, 25).map((a) => `<div class="bl"><div style="flex:1"><div class="t">${esc(a.t)}</div><div class="s">${esc(a.who)}</div></div><small class="muted">${new Date(a.at).toLocaleTimeString("ar-SA", { hour: "numeric", minute: "2-digit" })}</small></div>`).join("") || '<p class="muted">لا نشاط بعد.</p>'}</div></div>`;
