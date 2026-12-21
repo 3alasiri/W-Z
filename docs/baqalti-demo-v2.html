@@ -453,6 +453,15 @@ tr.tot td{font-weight:800;border-top:2px solid var(--line-2)} tr.net td{font-siz
 .invhd{display:flex;flex-direction:column;gap:3px;margin:8px 0;font-size:12.5px}.invhd>div{display:flex;justify-content:space-between;gap:12px}.invhd span{color:var(--muted)}
 .khd{display:flex;flex-direction:column;gap:2px}.khd .kno{font-size:12px;color:var(--muted)}.khd .pr{margin-top:2px}
 .gp{color:#1f9d55}.gl{color:#d64545}
+
+/* فاتورة مضغوطة */
+.inv{max-width:380px;margin:auto;padding:16px 18px;border:1px solid var(--line);border-radius:16px;background:var(--panel)}
+.inv .invhd{border-top:1px dashed var(--line);border-bottom:1px dashed var(--line);padding:8px 0}
+.inv .invmeta{grid-template-columns:1fr}.inv .invmeta>div{flex-direction:row;justify-content:space-between;align-items:center}
+.inv .tbl table{font-size:12.5px}.inv .tbl th,.inv .tbl td{padding:7px 6px}
+.inv .tbl{border-radius:10px;box-shadow:none;border:1px solid var(--line)}
+.invbc{display:flex;justify-content:center;margin-bottom:6px}.invbc svg{width:200px;height:auto;background:#fff;padding:4px 6px;border-radius:6px}
+.invqr{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:12px}.invqr svg{width:110px;height:110px;background:#fff;padding:6px;border-radius:8px}.invqr small{color:var(--muted);font-size:11px}
 </style>
 </head>
 <body>
@@ -1658,12 +1667,12 @@ let ordF = "all";
 const otype = (o) => o.mode === "pickup" ? { k: "pick", t: "استلام من البقالة", c: "ot-pick" } : o.dlv ? { k: o.dlv.id, t: "توصيل عبر تطبيق ", g: o.dlv.name, c: "ot-" + o.dlv.id } : { k: "own", t: "توصيل بمندوب البقالة", c: "ot-own" };
 const otag = (o) => { const t = otype(o); return `<span class="otag ${t.c}">${ic(t.k === "pick" ? "store" : "bike")}${esc(t.t)}${t.g ? `<b class="gname">${esc(t.g)}</b>` : ""}</span>`; };
 function invSheet(o) { const st = STORES[o.si], t = otype(o), df = o.dlv ? o.dlv.fee : o.mode === "pickup" ? 0 : (o.fee ?? st.fee), rw = (l, v, x = "") => `<div class="row" style="justify-content:space-between;padding:5px 0;${x}"><span>${l}</span><b>${v}</b></div>`;
-  openSheet(`<div class="receipt" style="max-width:520px;margin:auto"><h3 id="shT" style="text-align:center">${esc(st.name)}</h3><div class="invhd"><div><span>فاتورة ضريبية مبسّطة</span></div><div><span>رقم الطلب</span><b dir="ltr">#${o.no}</b></div><div><span>التاريخ</span><b>${new Date(o.at).toLocaleString("ar-SA", { dateStyle: "medium", timeStyle: "short" })}</b></div><div><span>الرقم الضريبي</span><b dir="ltr">${esc(st.vatNo || "")}</b></div></div>
+  openSheet(`<div class="receipt inv"><div class="invbc">${eanSvg(ean("2" + String(o.no).padStart(11, "0")))}</div><h3 id="shT" style="text-align:center">${esc(st.name)}</h3><div class="invhd"><div><span>فاتورة ضريبية مبسّطة</span></div><div><span>رقم الطلب</span><b dir="ltr">#${o.no}</b></div><div><span>التاريخ</span><b>${new Date(o.at).toLocaleString("ar-SA", { dateStyle: "medium", timeStyle: "short" })}</b></div><div><span>الرقم الضريبي</span><b dir="ltr">${esc(st.vatNo || "")}</b></div></div>
   <div class="invmeta"><div><small>مصدر الطلب</small><span class="otag ot-app">${ic("phone")}تطبيق بقالتي</span></div><div><small>نوع الطلب</small>${otag(o)}</div></div>
   <div class="s" style="margin:6px 0">العميل: <b>${esc(o.name || "عميل")}</b>${o.mode !== "pickup" ? " · " + esc(o.addr || "") : ""}${o.drv ? "<br>المندوب: " + esc(o.drv) : ""}</div>
   <div class="tbl"><table><thead><tr><th>الصنف</th><th>الكمية</th><th>المبلغ</th></tr></thead><tbody>${o.items.map((l) => `<tr><td>${esc(l.name)}</td><td>${N(l.q)}</td><td>${SAR(l.sum)}</td></tr>`).join("")}</tbody></table></div>
   ${rw(o.mode === "pickup" ? "رسوم التوصيل (استلام من البقالة)" : "رسوم التوصيل" + (o.dlv ? " — تطبيق " + esc(o.dlv.name) : " — مندوب البقالة"), SAR(df))}${rw("طريقة الدفع", { cash: "نقدًا", mada: "مدى", apple: "Apple Pay" }[o.pay] || esc(o.pay || ""))}${rw("الإجمالي شامل الضريبة", SAR(o.total), "font-size:16px;border-top:1px dashed var(--line);margin-top:4px")}
-  <div class="pill p-warn" style="justify-content:center;margin-top:10px;display:flex">فاتورة تجريبية — ليست فاتورة ضريبية فعلية</div><button class="btn w mt" id="invX">إغلاق</button></div>`, (el) => { el.querySelector("#invX").onclick = closeSheet; }); }
+  <div class="pill p-warn" style="justify-content:center;margin-top:10px;display:flex">فاتورة تجريبية — ليست فاتورة ضريبية فعلية</div><div class="invqr">${QR_SVG}<small>امسح للتحقق من الفاتورة</small></div><button class="btn w mt" id="invX">إغلاق</button></div>`, (el) => { el.querySelector("#invX").onclick = closeSheet; }); }
 function renderOrd() {
   const st = S(), os = orders.filter((o) => o.si === cur), drivers = st.team.filter((m) => m.r === "driver" && !m.off);
   const typs = [["all", "الكل", ""], ["own", "توصيل البقالة", "ot-own"], ...PLAT.partners.map((p) => [p.id, "عبر " + p.name, "ot-" + p.id]), ["pick", "استلام", "ot-pick"]];
