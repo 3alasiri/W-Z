@@ -462,6 +462,11 @@ tr.tot td{font-weight:800;border-top:2px solid var(--line-2)} tr.net td{font-siz
 .inv .tbl{border-radius:10px;box-shadow:none;border:1px solid var(--line)}
 .invbc{display:flex;justify-content:center;margin-bottom:6px}.invbc svg{width:200px;height:auto;background:#fff;padding:4px 6px;border-radius:6px}
 .invqr{display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:12px}.invqr svg{width:110px;height:110px;background:#fff;padding:6px;border-radius:8px}.invqr small{color:var(--muted);font-size:11px}
+
+/* طلبات مكتملة مطوية */
+.kcard{position:relative}.kcard.done{cursor:pointer}.kcard.fold>:not(.khd):not(.kfold){display:none}.kcard.done .khd{padding-inline-end:30px}
+.kfold{position:absolute;top:8px;inset-inline-end:8px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--panel-2);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.kfold svg.i{width:15px;height:15px;transition:transform .2s}.kcard:not(.fold) .kfold svg.i{transform:rotate(180deg)}
 </style>
 </head>
 <body>
@@ -1663,7 +1668,7 @@ const sgn = (t) => (t === "a" || t === "x" ? 1 : -1);
 
 // ===== تبويب الطلبات =====
 const OST = ["جديد", "قيد التجهيز", "مع المندوب / جاهز", "مكتمل"];
-let ordF = "all";
+let ordF = "all"; const openC = new Set();
 const otype = (o) => o.mode === "pickup" ? { k: "pick", t: "استلام من البقالة", c: "ot-pick" } : o.dlv ? { k: o.dlv.id, t: "توصيل عبر تطبيق ", g: o.dlv.name, c: "ot-" + o.dlv.id } : { k: "own", t: "توصيل بمندوب البقالة", c: "ot-own" };
 const otag = (o) => { const t = otype(o); return `<span class="otag ${t.c}">${ic(t.k === "pick" ? "store" : "bike")}${esc(t.t)}${t.g ? `<b class="gname">${esc(t.g)}</b>` : ""}</span>`; };
 function invSheet(o) { const st = STORES[o.si], t = otype(o), df = o.dlv ? o.dlv.fee : o.mode === "pickup" ? 0 : (o.fee ?? st.fee), rw = (l, v, x = "") => `<div class="row" style="justify-content:space-between;padding:5px 0;${x}"><span>${l}</span><b>${v}</b></div>`;
@@ -1682,15 +1687,16 @@ function renderOrd() {
   $("#o-ord").innerHTML = `<div class="head"><div><h1>إدارة الطلبات</h1><div class="sub">طلبات التطبيق من الاستلام حتى التسليم</div></div></div>
   <div class="grid g4">${[["جديدة", col(0).length], ["قيد التجهيز", col(1).length], ["مع المندوب", col(2).length], ["ملغاة", os.filter((o) => o.cancel).length]].map(([l, v]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${N(v)}</div></div>`).join("")}</div>
   <div class="card mt"><h2>حسب نوع الطلب</h2><div class="fchips" style="padding:0">${typs.map(([k, l, c]) => `<button class="fchip ${ordF === k ? "on" : ""}" aria-pressed="${ordF === k}" data-of="${k}">${c ? `<i class="odot ${c}"></i>` : ""}${l} <b>${N(cntT(k))}</b></button>`).join("")}</div></div>
-  <div class="kanban mt">${OST.map((t, k) => `<div class="kcol"><h3>${t} <span class="cnt">${N(col(k).length)}</span></h3>${col(k).slice(0, k === 3 ? 6 : 50).map((o) => `<div class="kcard">
-    <div class="khd"><b dir="ltr" class="kno">#${o.no}</b><b>${esc(o.name || "عميل")}</b><b class="pr">${SAR(o.total)}</b></div>
+  <div class="kanban mt">${OST.map((t, k) => `<div class="kcol"><h3>${t} <span class="cnt">${N(col(k).length)}</span></h3>${col(k).slice(0, k === 3 ? 6 : 50).map((o) => `<div class="kcard${k === 3 ? " done" + (openC.has(o.no) ? "" : " fold") : ""}" ${k === 3 ? `data-kf="${o.no}"` : ""}>
+    ${k === 3 ? `<button class="kfold" data-kf="${o.no}" aria-expanded="${openC.has(o.no)}" aria-label="${openC.has(o.no) ? "إخفاء" : "عرض"} تفاصيل الطلب ${o.no}">${ic("down")}</button>` : ""}<div class="khd"><b dir="ltr" class="kno">#${o.no}</b><b>${esc(o.name || "عميل")}</b><b class="pr">${SAR(o.total)}</b></div>
     <div class="s">${o.items.map((l) => `${N(l.q)}× ${esc(l.name)}`).join("، ")}</div>
     <div class="row" style="gap:6px;flex-wrap:wrap">${otag(o)}<span class="otag ot-app">${ic("phone")}تطبيق بقالتي</span>${o.dlv ? `<small class="muted">رسوم ${SAR(o.dlv.fee)}</small>` : ""}</div><div class="s">${o.mode === "pickup" ? "يستلمه العميل من البقالة" : "العنوان: " + esc(o.addr || "")} · ${{ cash: "نقدًا", mada: "مدى", apple: "Apple Pay" }[o.pay] || o.pay}</div>
     ${k < 3 ? `<div class="acts">${k === 1 && o.mode !== "pickup" && !o.dlv ? `<select class="sel" data-drv="${o.no}" aria-label="المندوب"><option value="">اختر المندوب</option>${drivers.map((m) => `<option ${o.drv === m.n ? "selected" : ""}>${esc(m.n)}</option>`).join("")}</select>` : ""}
       <button class="btn sm" data-oadv2="${o.no}">${["قبول وتجهيز", o.mode === "pickup" ? "جاهز للاستلام" : o.dlv ? (o.drv ? "سلّم لمندوب " + esc(o.dlv.name) : "طلب مندوب من " + esc(o.dlv.name)) : "سلّم للمندوب", "تم التسليم"][k]}</button>${o.dlv && o.drv && k === 1 ? `<span class="s" style="width:100%">${ic("bike")} ${esc(o.drv)} في الطريق للبقالة</span>` : ""}<button class="btn sm ghost" data-oinv="${o.no}">الفاتورة</button><button class="btn sm ghost" data-ocan="${o.no}">إلغاء</button></div>` : `<div class="s">${o.drv ? "المندوب: " + esc(o.drv) : ""}</div><button class="btn sm ghost" data-oinv="${o.no}">الفاتورة</button><button class="btn sm ghost" data-oret="${o.no}">مرتجع</button>`}</div>`).join("") || '<p class="muted" style="font-size:12.5px">لا طلبات</p>'}</div>`).join("")}</div>
   <div class="card mt"><h2>العملاء</h2><div class="tbl"><table><thead><tr><th>العميل</th><th>الطلبات</th><th>إجمالي المشتريات</th><th>آخر طلب</th></tr></thead><tbody>${cust.map((c) => `<tr><td><b>${esc(c.n)}</b></td><td>${N(c.c)}</td><td>${SAR(c.t)}</td><td class="muted">${new Date(c.last).toLocaleDateString("ar-SA", { day: "numeric", month: "short" })}</td></tr>`).join("") || '<tr><td colspan="4" class="muted">لا عملاء بعد</td></tr>'}</tbody></table></div></div>`;
 }
-$("#o-ord").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+$("#o-ord").addEventListener("click", (e) => { const kf = e.target.closest("[data-kf]"); if (kf && (kf.classList.contains("kfold") || !e.target.closest("button,select"))) { const n = +kf.dataset.kf; openC.has(n) ? openC.delete(n) : openC.add(n); return renderOrd(); }
+  const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
   if (d.of) { ordF = d.of; return renderOrd(); }
   const o = orders.find((x) => x.no === +(d.oadv2 || d.ocan || d.oret || d.oinv)); if (!o) return; if (d.oinv) return invSheet(o);
   if (d.oadv2 && o.stage === 1 && o.dlv && !o.drv) { o.drv = `${o.dlv.name} · ${["فيصل", "تركي", "يوسف", "مازن", "حمد"][o.no % 5]}`; act(`طلب #${o.no}: طُلب مندوب من ${o.dlv.name}`, S().owner); toast(`أُرسل الطلب إلى ${o.dlv.name} وقُبل: ${o.drv.split("·")[1].trim()} في الطريق`); renderOwner(); draw(); return; }
