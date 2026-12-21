@@ -532,6 +532,18 @@ body>.adpop{position:fixed}
 .rq{display:inline-flex;align-items:center;border:1px solid rgba(0,0,0,.12);border-radius:8px;overflow:hidden}.rq button{border:0;background:#F8F9FA;width:20px;height:26px;cursor:pointer;font:inherit}.rq input{width:30px;border:0;text-align:center;padding:0;height:26px;font:inherit;background:#fff}
 .rdel{border:0;background:none;color:#d33;cursor:pointer;font-size:13px}
 .regsum{font-size:13px;font-weight:600;margin:8px 0}
+.grid.g3.payon{grid-template-columns:1fr}
+.paygrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(320px,1fr);gap:18px;align-items:start}@media(max-width:900px){.paygrid{grid-template-columns:1fr}}
+.paydet .regt td.nm{min-width:140px}.ptot{margin-top:10px;border-top:1px dashed rgba(0,0,0,.15);padding-top:6px}.prw{display:flex;justify-content:space-between;padding:4px 2px;font-size:13.5px}.prw.g b{color:#1a9e55}.prw.big{font-size:18px;border-top:2px solid #1F2328;margin-top:6px;padding-top:8px}
+.payopt h3{font-size:14px;margin:4px 0 8px}.pcash{display:grid;grid-template-columns:1fr 1fr;gap:8px}.pcash button{border:1.5px solid rgba(0,0,0,.12);background:#fff;border-radius:12px;padding:10px;font:inherit;font-weight:700;cursor:pointer;display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+.pcash button small{font-weight:400;font-size:11.5px;opacity:.7}.pcash button.on{border-color:#1a9e55;background:#e9f8ef}
+.pbox{background:#F8F9FA;border-radius:12px;padding:10px;margin:10px 0;display:flex;flex-direction:column;gap:8px}.pl{font-size:12px;font-weight:600}.pbox p{margin:0;font-size:13px}
+.pchg,.prem{font-size:14px}.prem .rm{color:#d33}.pbtns{display:flex;gap:6px;flex-wrap:wrap}.psent{font-size:12.5px;color:#1a9e55}
+.pms{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.pm{display:flex;flex-direction:column;align-items:center;gap:4px;border:1.5px solid rgba(0,0,0,.1);background:#fff;border-radius:10px;padding:7px 4px;font:inherit;font-size:11.5px;cursor:pointer;position:relative}
+.pm.on{border-color:#1F2328;box-shadow:0 0 0 2px #FFD200}.pm[disabled]{opacity:.4;cursor:not-allowed}.pm[aria-disabled=true]{opacity:.55}.pm em{position:absolute;top:2px;left:4px;font-style:normal;font-size:9px;background:#FFD200;border-radius:6px;padding:0 4px}
+.pmb{display:inline-flex;align-items:center;justify-content:center;height:20px;min-width:52px;padding:0 6px;border-radius:5px;font-style:normal;font-weight:800;font-size:11px;letter-spacing:.01em;font-family:system-ui,sans-serif;direction:ltr}
+.acct{background:#1F2328;color:#fff;border-radius:12px;padding:10px 12px;display:grid;gap:4px;font-size:12.5px}.acct div{display:flex;justify-content:space-between;gap:8px}.acct span{opacity:.65}.acct small{opacity:.55;font-size:10.5px}
+.btn.issue{background:#1a9e55;color:#fff;border-color:#1a9e55}
 </style>
 </head>
 <body>
@@ -2189,7 +2201,7 @@ $("#o-pos .head").innerHTML = `<div><h1>الكاشير</h1><div class="sub">ام
   <button class="btn" id="newInv">＋ فاتورة جديدة</button>`;
 $("#scan").outerHTML = `<form id="scan" class="scanbar"><input id="bc" list="posdl" aria-label="الباركود أو اسم المنتج" placeholder="امسح الباركود أو اكتب اسم المنتج" autocomplete="off"><datalist id="posdl"></datalist>
   <button class="btn">إضافة</button><button type="button" class="btn ghost" id="camBtn" aria-label="مسح بالكاميرا">📷 كاميرا</button></form>`;
-let posCp = null, payM = "cash", cashIn = "", lastInv = null, regMode = false, lastKey = null;
+let posCp = null, payM = "cash", cashIn = "", lastInv = null, regMode = false, lastKey = null, payStage = false, pay = null;
 function posAdd(raw) { let c = enDig(String(raw).trim()), mq = 1; const mm = c.match(/^(\d{1,3})\s*[*×xX]\s*(.+)$/); if (mm) { mq = +mm[1]; c = mm[2].trim(); } if (!c) return;
   const key = posKey(c); if (!key) { toast("الباركود أو المنتج غير معرّف"); beep("bad"); return false; } for (let i = 0; i < mq; i++) addBill(key); lastKey = key; renderBill(); return true; }
 function posKey(c) { const p = P.find((x) => x.bc === c), k = P.flatMap((x) => x.packs.map((pk) => ({ x, pk }))).find((y) => y.pk.bc === c);
@@ -2229,10 +2241,7 @@ function renderBill() { fillDL(); renderReg(); const T = posTot(), rw = (l, v, c
     : `<input name="c" placeholder="رمز القسيمة (اختياري)" dir="ltr" autocomplete="off"><button class="btn ghost">تطبيق</button>`}</form>
   ${T.offD ? rw("المجموع قبل الخصم", SAR(T.orig)) + rw("خصم العروض", "− " + SAR(T.offD), "disc") : ""}${T.cd ? rw("خصم القسيمة", "− " + SAR(T.cd), "disc") : ""}
   ${rw("قبل الضريبة", SAR(T.net / 1.15))}${rw("الضريبة 15٪", SAR(T.net - T.net / 1.15))}${rw("الإجمالي", SAR(T.net), "big")}
-  <div class="paym" role="group" aria-label="طريقة الدفع">${PAYS.map(([k, t]) => `<button class="${payM === k ? "on" : ""}" data-pm="${k}" aria-pressed="${payM === k}">${t}</button>`).join("")}</div>
-  ${payM === "cash" ? `<div class="cashr"><input id="cashIn" inputmode="decimal" placeholder="المبلغ المستلم" value="${esc(cashIn)}" dir="ltr">${[50, 100, 200].map((v) => `<button class="btn sm ghost" data-cq="${v}">${v}</button>`).join("")}
-    <span class="chg">${ch == null ? "" : ch < 0 ? `<span style="color:var(--bad)">ينقص ${SAR(-ch)}</span>` : `الباقي <b>${SAR(ch)}</b>`}</span></div>` : ""}
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px"><button class="btn" data-pay="${PAYS.find((x) => x[0] === payM)[1]}" ${bill.length ? "" : "disabled"} style="grid-column:1/-1">إصدار الفاتورة ودفع ${SAR(T.net)}</button>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><button class="btn issue" data-go="1" ${bill.length ? "" : "disabled"} style="grid-column:1/-1">🧾 إصدار الفاتورة · ${SAR(T.net)}</button>
     <button class="btn ghost" data-pay="نقدًا" ${bill.length ? "" : "disabled"}>نقدًا سريع</button><button class="btn ghost" data-pay="مدى" ${bill.length ? "" : "disabled"}>مدى سريع</button></div>`;
   const ci = $("#cashIn"); if (ci) ci.oninput = () => { cashIn = ci.value; const T2 = posTot(), c2 = +cashIn - T2.net; $("#bill .chg").innerHTML = !+cashIn ? "" : c2 < 0 ? `<span style="color:var(--bad)">ينقص ${SAR(-c2)}</span>` : `الباقي <b>${SAR(c2)}</b>`; };
   $("#cpF").onsubmit = (e) => { e.preventDefault(); const c = enDig(e.target.c.value.trim()).toUpperCase(), cp = S().coupons.find((x) => x.active && x.code.toUpperCase() === c);
@@ -2243,19 +2252,22 @@ $("#bill").onclick = (e) => { const b = e.target.closest("button"); if (!b) retu
     l.q = q; if (l.q <= 0) bill.splice(+d.i, 1); return renderBill(); }
   if (d.pm) { payM = d.pm; return renderBill(); } if (d.cq) { cashIn = d.cq; return renderBill(); } if (d.cpx) { posCp = null; return renderBill(); }
   if (d.reinv) return invSheet(lastInv.o);
-  if (d.pay) { const bad = bill.find((l) => billUnits(byKey[l.key].p.bc) > byKey[l.key].p.stock); if (bad) return toast("المخزون لا يكفي: " + byKey[bad.key].p.name);
-    const T = posTot(), m = d.pay === "نقدًا" ? "cash" : d.pay === "مدى" ? "mada" : payM;
-    if (m === "cash" && +cashIn && +cashIn < T.net) return toast("المبلغ المستلم أقل من الإجمالي");
-    const lines = bill.map((l) => { const { p, o } = byKey[l.key]; take(p, l.q * o.units); return { name: p.name + (o.units > 1 ? " · " + o.label : ""), q: l.q, sum: o.orig * l.q, c: l.q * o.units * p.cost, u: l.q * o.units, p }; });
-    const no = ++receiptNo; S().posSales = (S().posSales || 0) + T.net; if (posCp && T.cd) posCp.uses++;
-    onSale(cur, lines, T.net, m === "cash" ? "cash" : "bank", "pos", "#" + no); const inv = S().posInv[0]; inv.pay = m === "apple" ? "apple" : m === "trans" ? "transfer" : m === "cash" ? "cash" : "mada";
-    if (posCp && T.cd) inv.cp = posCp.code; const change = m === "cash" && +cashIn ? +(+cashIn - T.net).toFixed(2) : 0;
-    lastInv = { no, total: T.net, change, o: inv }; bill.length = 0; posCp = null; cashIn = ""; lastReceipt = null; renderPos(); renderInv && renderInv();
-    lastKey = null; toast(`صدرت الفاتورة #${no}${change ? " · الباقي " + SAR(change) : ""}`); invSheet(inv); } };
+  if (d.go) { if (!bill.length) return; regMode = true; payStage = true; pay = { cash: null, cashAmt: "", cashIn: "", m: null, phone: "", sent: false }; return renderBill(); }
+  if (d.pay) { const T = posTot(); issueInv([{ m: d.pay === "نقدًا" ? "cash" : "mada", amt: T.net }]); } };
+function issueInv(pays, change = 0) { const bad = bill.find((l) => billUnits(byKey[l.key].p.bc) > byKey[l.key].p.stock); if (bad) return toast("المخزون لا يكفي: " + byKey[bad.key].p.name);
+  const T = posTot(), lines = bill.map((l) => { const { p, o } = byKey[l.key]; take(p, l.q * o.units); return { name: p.name + (o.units > 1 ? " · " + o.label : ""), q: l.q, sum: o.orig * l.q, c: l.q * o.units * p.cost, u: l.q * o.units, p }; });
+  const no = ++receiptNo; S().posSales = (S().posSales || 0) + T.net; if (posCp && T.cd) posCp.uses++;
+  const cashA = pays.filter((x) => x.m === "cash").reduce((a, x) => a + x.amt, 0), other = +(T.net - cashA).toFixed(2);
+  onSale(cur, lines, T.net, cashA > 0 ? "cash" : "bank", "pos", "#" + no);
+  if (cashA > 0 && other > 0.004) post(cur, `تحصيل غير نقدي · فاتورة #${no}`, [["1102", other, 0], ["1101", 0, other]], Date.now(), "مبيعات");
+  const inv = S().posInv[0]; if (pays.length === 1) inv.pay = pays[0].m; else { inv.pay = "x" + cur + "-" + no; PAYN[inv.pay] = pays.map((x) => `${PM[x.m].t} ${SAR(x.amt)}`).join(" + "); }
+  inv.pays = pays; if (posCp && T.cd) inv.cp = posCp.code; if (pays.some((x) => x.phone)) inv.phone = pays.find((x) => x.phone).phone;
+  lastInv = { no, total: T.net, change, o: inv }; bill.length = 0; posCp = null; cashIn = ""; lastReceipt = null; lastKey = null; payStage = false; pay = null; renderPos(); renderInv && renderInv();
+  toast(`صدرت الفاتورة #${no}${change ? " · الباقي " + SAR(change) : ""}`); invSheet(inv); }
 // سجل الفاتورة: جدول بالأسطر يُملأ بقارئ الباركود منتجًا بعد منتج
 $("#o-pos .grid.g3").insertAdjacentHTML("afterbegin", `<div class="card reg" id="posReg" hidden></div>`);
 const bcOf = (key) => { const [bc, id] = key.split("|"), p = P.find((x) => x.bc === bc); return id === "s" ? bc : (p.packs.find((pk) => pk.id === id) || {}).bc || bc; };
-function renderReg() { const R = $("#posReg"), g = $("#posgrid").closest(".card"); if (!R) return; R.hidden = !regMode; g.hidden = regMode; $("#o-pos .grid.g3").classList.toggle("regon", regMode); if (!regMode) return;
+function renderReg() { const R = $("#posReg"), g = $("#posgrid").closest(".card"); if (!R) return; R.hidden = !regMode; g.hidden = regMode; $("#o-pos .grid.g3").classList.toggle("regon", regMode); $("#o-pos .grid.g3").classList.toggle("payon", payStage); $("#bill").hidden = payStage; if (!regMode) return; if (payStage) return renderPay(R);
   const T = posTot(), had = document.activeElement && document.activeElement.id === "rbc", rv = had ? $("#rbc").value : "";
   R.innerHTML = `<div class="reghd"><div><h2>سجل الفاتورة <span dir="ltr">#${receiptNo + 1}</span></h2><div class="muted" style="font-size:12px">${esc(S().name)} · ${new Date().toLocaleString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })} · الكاشير: ${esc(S().owner)}</div></div>
     <button class="btn sm ghost" id="regX">إغلاق السجل</button></div>
@@ -2275,10 +2287,63 @@ function renderReg() { const R = $("#posReg"), g = $("#posgrid").closest(".card"
 $("#o-pos").addEventListener("click", (e) => { const R = e.target.closest("#posReg"); if (!R) return; const b = e.target.closest("button"), d = b ? b.dataset : {};
   if (d.ri !== undefined) { const l = bill[+d.ri], q = l.q + +d.rd; if (+d.rd > 0 && !billFits(l.key, q, l)) return toast("المخزون لا يكفي"); l.q = q; lastKey = l.key; if (q <= 0) bill.splice(+d.ri, 1); return renderBill(); }
   if (d.rx !== undefined) { bill.splice(+d.rx, 1); return renderBill(); }
-  if (!e.target.closest("input,button,select")) $("#rbc").focus(); });
+  if (!e.target.closest("input,button,select") && $("#rbc")) $("#rbc").focus(); });
 $("#o-pos").addEventListener("change", (e) => { const t = e.target; if (t.dataset.rq === undefined) return; const l = bill[+t.dataset.rq], q = Math.max(0, parseInt(enDig(t.value)) || 0);
   if (q > l.q && !billFits(l.key, q, l)) { toast("المخزون لا يكفي"); return renderBill(); } l.q = q; lastKey = l.key; if (!q) bill.splice(+t.dataset.rq, 1); renderBill(); });
-if (typeof PAYN === "object") Object.assign(PAYN, { apple: PAYN.apple || "Apple Pay", transfer: PAYN.transfer || "تحويل بنكي" });
+// شاشة الفاتورة والدفع: نقدًا كامل أو جزئي، ثم طرق الدفع الأخرى
+const PM = { cash: { t: "نقدًا" }, mada: { t: "مدى", k: "card" }, card: { t: "فيزا / ماستر", k: "card" }, apple: { t: "Apple Pay", k: "card" }, stc: { t: "STC Pay", k: "card" },
+  tabby: { t: "تابي", k: "bnpl" }, tamara: { t: "تمارا", k: "bnpl" }, madfu: { t: "مدفوع", k: "bnpl" }, transfer: { t: "تحويل بنكي", k: "trans" }, inst: { t: "تقسيط", k: "soon" } };
+const PMB = { mada: `<i class="pmb" style="background:#fff;color:#1B4E9B;border:1px solid #d6dde8">ma<b style="color:#84BD00">da</b></i>`, card: `<i class="pmb" style="background:#1A1F71;color:#fff">VISA</i>`,
+  apple: `<i class="pmb" style="background:#000;color:#fff"> Pay</i>`, stc: `<i class="pmb" style="background:#4F008C;color:#fff">stc pay</i>`, tabby: `<i class="pmb" style="background:#3EEDBF;color:#111">tabby</i>`,
+  tamara: `<i class="pmb" style="background:linear-gradient(90deg,#F9A8D4,#FDBA74,#C4B5FD);color:#111">tamara</i>`, madfu: `<i class="pmb" style="background:#00A19B;color:#fff">مدفوع</i>`,
+  transfer: `<i class="pmb" style="background:#1F2328;color:#FFD200">🏦 IBAN</i>`, inst: `<i class="pmb" style="background:#e9ecef;color:#555">٪ قسط</i>` };
+const bankOf = () => S().bank || { bank: "البنك الأهلي السعودي", iban: "SA44 1000 0001 2345 6789 0123", holder: S().name + " للتجارة" };
+const ksaPh = (v) => { const d = enDig(v).replace(/\D/g, ""); return d.startsWith("05") && d.length === 10 ? "966" + d.slice(1) : d.startsWith("5") && d.length === 9 ? "966" + d : d.startsWith("9665") && d.length === 12 ? d : ""; };
+const payDue = () => { const T = posTot(), c = pay.cash === "part" ? Math.min(+enDig(pay.cashAmt) || 0, T.net) : 0; return { T, c, rem: +(T.net - c).toFixed(2) }; };
+function renderPay(R) { const { T, c, rem } = payDue(), m = pay.m, k = m && PM[m].k, ph = ksaPh(pay.phone), B = bankOf(), rw = (l, v, x = "") => `<div class="prw ${x}"><span>${l}</span><b>${v}</b></div>`;
+  const others = Object.keys(PM).filter((x) => x !== "cash"), chg = pay.cash === "full" && +enDig(pay.cashIn) ? +enDig(pay.cashIn) - T.net : null;
+  const box = !m ? "" : k === "card" ? `<div class="pbox"><p>مرّر البطاقة أو الجوال على جهاز الشبكة بمبلغ <b>${SAR(rem)}</b> ثم أكّد.</p>${okBtn(`تأكيد الدفع عبر ${PM[m].t}`)}</div>`
+    : k === "soon" ? `<div class="pbox muted">التقسيط يُفعَّل حسب الاتفاقيات التي ستُضاف لاحقًا.</div>`
+    : `<div class="pbox"><label class="pl">رقم جوال العميل</label><div class="scanbar" style="margin:0"><input id="pph" inputmode="tel" dir="ltr" placeholder="05XXXXXXXX" value="${esc(pay.phone)}"></div>
+      ${k === "trans" ? `<div class="acct"><div><span>البنك</span><b>${esc(B.bank)}</b></div><div><span>الآيبان</span><b dir="ltr">${esc(B.iban)}</b></div><div><span>المستفيد</span><b>${esc(B.holder)}</b></div><div><span>المبلغ</span><b>${SAR(rem)}</b></div><small>بيانات تجريبية · يُدخل المتجر حسابه الحقيقي من الإعدادات</small></div>
+        <div class="pbtns"><button class="btn sm" data-psend="link" ${ph ? "" : "disabled"}>🔗 إرسال رابط التحويل</button><button class="btn sm ghost" data-psend="img" ${ph ? "" : "disabled"}>🖼️ إرسال صورة الحساب</button></div>`
+      : `<div class="pbtns"><button class="btn sm" data-psend="bnpl" ${ph ? "" : "disabled"}>📲 إرسال رابط الدفع عبر ${PM[m].t}</button></div>`}
+      ${pay.sent ? `<div class="psent">✓ أُرسل إلى <b dir="ltr">+${ph}</b> · بانتظار الدفع</div>` : ""}${okBtn(k === "trans" ? "تأكيد استلام التحويل" : `تأكيد الدفع عبر ${PM[m].t}`, !pay.sent)}</div>`;
+  R.innerHTML = `<div class="reghd"><div><h2>الفاتورة <span dir="ltr">#${receiptNo + 1}</span></h2><div class="muted" style="font-size:12px">${esc(S().name)} · ${N(bill.length)} أصناف · ${N(bill.reduce((a, l) => a + l.q, 0))} قطعة</div></div><button class="btn sm ghost" id="payBack">→ رجوع للسجل</button></div>
+  <div class="paygrid"><div class="paydet"><table class="regt"><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الخصم</th><th>الإجمالي</th></tr></thead><tbody>${bill.map((l) => { const { p, o } = byKey[l.key], ds = (o.orig - o.price) * l.q;
+      return `<tr><td class="nm">${esc(p.name)}${o.units > 1 ? " · " + esc(o.label) : ""}</td><td>${l.q}</td><td dir="ltr">${o.orig.toFixed(2)}</td><td dir="ltr" class="${ds ? "dsc" : ""}">${ds ? "-" + ds.toFixed(2) : "—"}</td><td dir="ltr"><b>${(o.price * l.q).toFixed(2)}</b></td></tr>`; }).join("")}</tbody></table>
+    <div class="ptot">${rw("المجموع قبل الخصم", SAR(T.orig))}${T.offD ? rw("خصم العروض", "− " + SAR(T.offD), "g") : ""}${T.cd ? rw("خصم القسيمة " + esc(posCp.code), "− " + SAR(T.cd), "g") : ""}${rw("الإجمالي قبل الضريبة", SAR(T.net / 1.15))}${rw("ضريبة القيمة المضافة 15٪", SAR(T.net - T.net / 1.15))}${rw("الإجمالي المستحق", SAR(T.net), "big")}</div></div>
+  <div class="payopt"><h3>الدفع نقدًا</h3><div class="pcash"><button data-pc="full" class="${pay.cash === "full" ? "on" : ""}">💵 كامل المبلغ<small>${SAR(T.net)}</small></button><button data-pc="part" class="${pay.cash === "part" ? "on" : ""}">💵 جزء من المبلغ<small>والباقي بطريقة أخرى</small></button></div>
+    ${pay.cash === "full" ? `<div class="pbox"><label class="pl">المبلغ المستلم من العميل (اختياري)</label><div class="cashr"><input id="pcin" inputmode="decimal" dir="ltr" placeholder="${T.net.toFixed(2)}" value="${esc(pay.cashIn)}">${[50, 100, 200, 500].filter((v) => v >= T.net).slice(0, 3).map((v) => `<button class="btn sm ghost" data-pq="${v}">${v}</button>`).join("")}</div>
+      <div class="pchg">${chg == null ? "" : chg < 0 ? `<span style="color:var(--bad)">ينقص ${SAR(-chg)}</span>` : `الباقي للعميل <b>${SAR(chg)}</b>`}</div>${okBtn("تأكيد الدفع نقدًا وإصدار الفاتورة", chg != null && chg < 0)}</div>` : ""}
+    ${pay.cash === "part" ? `<div class="pbox"><label class="pl">المبلغ المدفوع نقدًا</label><div class="cashr"><input id="pcamt" inputmode="decimal" dir="ltr" placeholder="0.00" value="${esc(pay.cashAmt)}"></div>
+      <div class="prem">${c ? `نقدًا <b>${SAR(c)}</b> · المتبقي <b class="rm">${SAR(rem)}</b>` : "أدخل المبلغ النقدي"}</div></div>` : ""}
+    ${pay.cash !== "full" ? `<h3>${pay.cash === "part" ? `ادفع المتبقي ${c ? SAR(rem) : ""} عبر` : "أو ادفع كامل المبلغ عبر"}</h3>
+      <div class="pms">${others.map((x) => `<button class="pm ${m === x ? "on" : ""}" data-pmx="${x}" ${PM[x].k === "soon" ? 'aria-disabled="true"' : ""} ${pay.cash === "part" && !c ? "disabled" : ""}>${PMB[x]}<span>${PM[x].t}</span>${PM[x].k === "soon" ? "<em>قريبًا</em>" : ""}</button>`).join("")}</div>${box}` : ""}
+  </div></div>`;
+  const keep = (id, f) => { const e = R.querySelector(id); if (e) e.oninput = () => { pay[f] = e.value; const ss = e.selectionStart; renderPay(R); const n = R.querySelector(id); n.focus(); try { n.setSelectionRange(ss, ss); } catch {} }; };
+  keep("#pcin", "cashIn"); keep("#pcamt", "cashAmt"); const pp = R.querySelector("#pph"); if (pp) pp.oninput = () => { pay.phone = pp.value; pay.sent = false; const ss = pp.selectionStart; renderPay(R); const n = R.querySelector("#pph"); n.focus(); try { n.setSelectionRange(ss, ss); } catch {} }; }
+const okBtn = (t, dis) => `<button class="btn issue w" data-pok="1" ${dis ? "disabled" : ""}>${t}</button>`;
+function acctImg() { const B = bankOf(), { rem } = payDue(), c = document.createElement("canvas"); c.width = 720; c.height = 420; const x = c.getContext("2d");
+  x.fillStyle = "#1F2328"; x.fillRect(0, 0, 720, 420); x.fillStyle = "#FFD200"; x.fillRect(0, 0, 720, 70); x.fillStyle = "#1F2328"; x.font = "bold 30px Tajawal, sans-serif"; x.textAlign = "right"; x.direction = "rtl"; x.fillText("يسير · " + S().name, 690, 46);
+  x.fillStyle = "#fff"; [["البنك", B.bank], ["المستفيد", B.holder], ["الآيبان", B.iban], ["المبلغ", rem.toFixed(2) + " ر.س"], ["الفاتورة", "#" + (receiptNo + 1)]].forEach(([l, v], i) => { x.font = "20px Tajawal, sans-serif"; x.fillStyle = "#9aa0a6"; x.fillText(l, 690, 125 + i * 62); x.font = "bold 26px Tajawal, sans-serif"; x.fillStyle = i === 2 ? "#FFD200" : "#fff"; x.fillText(v, 560, 125 + i * 62); });
+  return c; }
+$("#o-pos").addEventListener("click", async (e) => { if (!payStage) return; const b = e.target.closest("button"); if (!b) return; const d = b.dataset, R = $("#posReg");
+  if (b.id === "payBack") { payStage = false; pay = null; return renderBill(); }
+  if (d.pc) { pay.cash = pay.cash === d.pc ? null : d.pc; pay.m = null; pay.sent = false; return renderPay(R); }
+  if (d.pq) { pay.cashIn = d.pq; return renderPay(R); }
+  if (d.pmx) { if (PM[d.pmx].k === "soon") return toast("التقسيط حسب الاتفاقيات — يُضاف لاحقًا"); pay.m = d.pmx; pay.sent = false; return renderPay(R); }
+  if (d.psend) { const ph = ksaPh(pay.phone); if (!ph) return toast("أدخل رقم جوال صحيح"); const B = bankOf(), { rem } = payDue();
+    const msg = d.psend === "bnpl" ? `رابط دفع ${SAR(rem)} لفاتورة #${receiptNo + 1} من ${S().name} عبر ${PM[pay.m].t}: https://pay.yaseer.example/${PM[pay.m].t}/${receiptNo + 1}`
+      : `فاتورة #${receiptNo + 1} من ${S().name}\nالمبلغ: ${rem.toFixed(2)} ر.س\nالبنك: ${B.bank}\nالآيبان: ${B.iban.replace(/\s/g, "")}\nالمستفيد: ${B.holder}`;
+    if (d.psend === "img") { const cv = acctImg(); try { const bl = await new Promise((r) => cv.toBlob(r)), f = new File([bl], "account.png", { type: "image/png" });
+        if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], text: msg }); else openSheet(`<h3 id="shT">صورة الحساب</h3><img src="${cv.toDataURL()}" alt="بيانات الحساب" style="width:100%;max-width:420px;display:block;margin:0 auto;border-radius:12px"><p class="muted" style="font-size:12px">تُرسل إلى جوال العميل <b dir="ltr">+${ph}</b></p><a class="btn w" href="https://wa.me/${ph}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">فتح واتساب</a><button class="btn ghost w" data-close style="margin-top:6px">تم</button>`); } catch {} }
+    else { try { window.open(`https://wa.me/${ph}?text=${encodeURIComponent(msg)}`, "_blank", "noopener"); } catch {} }
+    pay.sent = true; toast("أُرسل إلى جوال العميل"); return renderPay(R); }
+  if (d.pok) { const { T, c, rem } = payDue();
+    if (pay.cash === "full") { const ci = +enDig(pay.cashIn) || 0; return issueInv([{ m: "cash", amt: T.net }], ci ? +(ci - T.net).toFixed(2) : 0); }
+    const ps = []; if (c) ps.push({ m: "cash", amt: c }); ps.push({ m: pay.m, amt: rem, phone: ksaPh(pay.phone) || undefined }); return issueInv(ps); } });
+if (typeof PAYN === "object") Object.assign(PAYN, { apple: "Apple Pay", transfer: "تحويل بنكي", card: "فيزا / ماستر", stc: "STC Pay", tabby: "تابي", tamara: "تمارا", madfu: "مدفوع", inst: "تقسيط" });
 
 renderOwner(); fitTop(); draw(true); showAds();
 </script>
