@@ -563,6 +563,8 @@ body>.adpop{position:fixed}
 .dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.dgrid>div{background:#F8F9FA;border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:2px}.dgrid small{opacity:.6;font-size:11.5px}
 label.pt{cursor:pointer}
 @media(max-width:700px){.netb span{display:none}.netb{padding:8px}}
+.cloud{background:#F1F7FF;border-radius:14px;padding:12px;margin-top:12px}.cloud h4{margin:0 0 6px;display:flex;gap:8px;align-items:center}
+.cform{display:flex;flex-direction:column;gap:8px}.cform input{border:1px solid rgba(0,0,0,.12);border-radius:10px;padding:9px 10px;font:inherit;background:#fff}.cmsg{font-size:12.5px;color:#1F2328}
 </style>
 </head>
 <body>
@@ -2436,7 +2438,7 @@ const _ntfPush = ntfPush; ntfPush = function (si, n) { markDirty(); return _ntfP
 // شارة الاتصال + زر البيانات في الشريط العلوي
 $("#top .themes").insertAdjacentHTML("beforebegin", `<button class="netb" id="netb" type="button" aria-label="حالة الاتصال والبيانات"><i></i><span></span></button><button class="netb inst" id="instb" type="button" hidden>⬇︎ تثبيت التطبيق</button>`);
 const sAgo = (t) => { const m = Math.round((Date.now() - t) / 60000); return !t ? "لم يُحفظ بعد" : m < 1 ? "حُفظ الآن" : m < 60 ? `حُفظ قبل ${m} د` : "حُفظ " + new Date(t).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }); };
-function netBadge() { const b = $("#netb"), on = navigator.onLine; b.className = "netb " + (on ? "on" : "off"); b.querySelector("span").textContent = (on ? "متصل" : "بدون نت · يعمل محليًا") + " · " + (storeOK ? sAgo(lastSave) : "الحفظ غير متاح"); }
+function netBadge() { const b = $("#netb"), on = navigator.onLine; b.className = "netb " + (on ? "on" : "off"); b.querySelector("span").textContent = (on ? "متصل" : "بدون نت · يعمل محليًا") + " · " + (storeOK ? sAgo(lastSave) : "الحفظ غير متاح") + (cloud ? " · ☁️" : ""); }
 addEventListener("online", () => { netBadge(); toast("عاد الاتصال بالإنترنت"); }); addEventListener("offline", () => { netBadge(); toast("انقطع الإنترنت — النظام يعمل محليًا وتُحفظ بياناتك على الجهاز"); }); setInterval(netBadge, 30000);
 let instEv = null; addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); instEv = e; $("#instb").hidden = false; });
 $("#instb").onclick = async () => { if (!instEv) return; instEv.prompt(); try { await instEv.userChoice; } catch {} instEv = null; $("#instb").hidden = true; };
@@ -2453,13 +2455,53 @@ function dataSheet() { const sz = (serState().length / 1024 / 1024).toFixed(2), 
       if (x === "save") { dirty = true; await saveNow(); toast("حُفظت البيانات على الجهاز"); dataSheet(); }
       if (x === "reset" && confirm("سيتم حذف بياناتك المحفوظة على هذا الجهاز والعودة للبيانات التجريبية. متأكد؟")) { storeOK = false; try { await kv("readwrite", "state"); } catch {} location.reload(); } });
     sh.querySelector("#dimp").onchange = async (e) => { const f = e.target.files[0]; if (!f) return; try { const s = JSON.parse(await f.text()); if (!applyState(s)) throw 0; dirty = true; await saveNow(); closeSheet(); renderOwner(); draw(true); toast("استُعيدت البيانات من النسخة الاحتياطية"); } catch { toast("الملف غير صالح"); } };
-    typeof cloudUI === "function" && cloudUI(sh.querySelector("#cloudBox")); }); }
+    typeof cloudUI === "function" && cloudUI(sh.querySelector("#cloudBox")); }); const sh = $("#sheet"); if (sh.parentNode !== document.body) document.body.appendChild(sh); }
 $("#netb").onclick = dataSheet;
 
 // تسجيل عامل الخدمة للعمل بدون نت (عند التشغيل من رابط https)
 if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol) && !/claude|anthropic|usercontent/.test(location.hostname)) navigator.serviceWorker.register("sw.js").catch(() => {});
 
-async function boot() { try { const s = await kv("readonly", "state"); if (s) applyState(JSON.parse(s)); } catch { storeOK = false; }
+// ===== النسخ السحابي (Supabase): حساب لكل مالك، ولا يرى نسخه غيره =====
+const SB = "https://tmcxeuqyvlfbvoiijehn.supabase.co", SBK = "sb_publishable__7mgKLhPquUfQQxxwwWUFA_mjBJd1SS";
+let cloud = null, cloudLast = 0, cloudBusy = false, cloudErr = "";
+const sbF = async (path, opt = {}, auth = true) => { const h = { apikey: SBK, "Content-Type": "application/json", ...(opt.headers || {}) }; if (auth && cloud) h.Authorization = "Bearer " + cloud.access_token;
+  const r = await fetch(SB + path, { ...opt, headers: h }); const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch {} if (!r.ok) throw new Error((j && (j.msg || j.error_description || j.message || j.error)) || "HTTP " + r.status); return j; };
+const cloudSave = () => kv("readwrite", "cloud", cloud ? JSON.stringify({ ...cloud, last: cloudLast }) : undefined).catch(() => {});
+async function sbSession() { if (!cloud) return false; if (Date.now() < cloud.exp - 60000) return true;
+  try { const j = await sbF("/auth/v1/token?grant_type=refresh_token", { method: "POST", body: JSON.stringify({ refresh_token: cloud.refresh_token }) }, false); cloud = { ...cloud, access_token: j.access_token, refresh_token: j.refresh_token, exp: Date.now() + j.expires_in * 1000 }; cloudSave(); return true; }
+  catch (e) { if (navigator.onLine) { cloud = null; cloudSave(); } return false; } }
+const setSess = (j, email) => { cloud = { email: (j.user && j.user.email) || email, access_token: j.access_token, refresh_token: j.refresh_token, exp: Date.now() + j.expires_in * 1000 }; cloudSave(); };
+const devName = () => /Android/.test(navigator.userAgent) ? "أندرويد" : /iPhone|iPad/.test(navigator.userAgent) ? "آيفون/آيباد" : /Windows/.test(navigator.userAgent) ? "ويندوز" : /Mac/.test(navigator.userAgent) ? "ماك" : "جهاز";
+async function cloudBackup(label = "تلقائي") { if (cloudBusy || !navigator.onLine || !(await sbSession())) return false; cloudBusy = true; cloudErr = "";
+  try { await saveNow(); const data = serState(); await sbF("/rest/v1/app_backups", { method: "POST", headers: { Prefer: "return=minimal" }, body: JSON.stringify({ device: devName(), label, size_bytes: data.length, data }) });
+    cloudLast = Date.now(); cloudSave();
+    const old = await sbF("/rest/v1/app_backups?select=id&order=created_at.desc&offset=20"); if (old && old.length) await sbF("/rest/v1/app_backups?id=in.(" + old.map((x) => x.id).join(",") + ")", { method: "DELETE" });
+    return true; } catch (e) { cloudErr = e.message; return false; } finally { cloudBusy = false; netBadge(); } }
+setInterval(() => { if (cloud && navigator.onLine && lastSave > cloudLast && Date.now() - cloudLast > 30 * 60000) cloudBackup(); }, 60000);
+addEventListener("online", () => { if (cloud && lastSave > cloudLast) setTimeout(() => cloudBackup(), 3000); });
+function cloudUI(box) { if (!box) return; const fmt = (t) => new Date(t).toLocaleString("en-GB", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  if (!cloud) { box.innerHTML = `<div class="cloud"><h4>☁️ النسخ السحابي</h4><p class="muted" style="font-size:12.5px">سجّل دخولك لحفظ نسخة من بياناتك في السحابة تلقائيًا كل 30 دقيقة عند توفر النت، واستعادتها على أي جهاز. لا يرى نسخك أحد غيرك.</p>
+    <form id="cloudF" class="cform"><input name="e" type="email" dir="ltr" placeholder="البريد الإلكتروني" autocomplete="email" required><input name="p" type="password" dir="ltr" placeholder="كلمة المرور (8 أحرف على الأقل)" minlength="8" autocomplete="current-password" required>
+    <div class="pbtns"><button class="btn sm" name="in">دخول</button><button class="btn sm ghost" type="button" data-cx="up">إنشاء حساب</button></div><div class="cmsg" role="status"></div></form></div>`;
+    const f = box.querySelector("#cloudF"), m = (t) => (f.querySelector(".cmsg").textContent = t);
+    const go = async (up) => { if (!navigator.onLine) return m("يلزم اتصال بالإنترنت لتسجيل الدخول."); if (!f.reportValidity()) return; const email = f.e.value.trim(), password = f.p.value; m("جارٍ الاتصال…");
+      try { if (up) { const j = await sbF("/auth/v1/signup", { method: "POST", body: JSON.stringify({ email, password }) }, false); if (!j.access_token) return m("أُنشئ الحساب. افتح الرابط المرسل إلى بريدك لتأكيده، ثم اضغط «دخول»."); setSess(j, email); }
+        else setSess(await sbF("/auth/v1/token?grant_type=password", { method: "POST", body: JSON.stringify({ email, password }) }, false), email);
+        toast("تم تسجيل الدخول للنسخ السحابي"); cloudUI(box); cloudBackup("أول نسخة"); } catch (e) { m(/Invalid login/i.test(e.message) ? "البريد أو كلمة المرور غير صحيحة، أو الحساب غير مؤكد بعد." : "تعذّر: " + e.message); } };
+    f.onsubmit = (e) => { e.preventDefault(); go(false); }; box.querySelector("[data-cx=up]").onclick = () => go(true); return; }
+  box.innerHTML = `<div class="cloud"><h4>☁️ النسخ السحابي <span class="pill p-ok">مفعّل</span></h4><div class="muted" style="font-size:12.5px">الحساب: <b dir="ltr">${esc(cloud.email)}</b> · آخر نسخة سحابية: ${cloudLast ? fmt(cloudLast) : "لا يوجد"}${cloudErr ? ` · <span style="color:var(--bad)">${esc(cloudErr)}</span>` : ""}</div>
+    <div class="pbtns" style="margin:8px 0"><button class="btn sm" data-cx="now">☁️ نسخ الآن</button><button class="btn sm ghost" data-cx="list">عرض النسخ واستعادة</button><button class="btn sm ghost" data-cx="out">خروج</button></div><div id="cloudList"></div></div>`;
+  box.querySelector(".cloud").addEventListener("click", async (e) => { const b = e.target.closest("[data-cx],[data-cr]"); if (!b) return;
+    if (b.dataset.cx === "now") { if (!navigator.onLine) return toast("لا يوجد نت — ستُرفع النسخة تلقائيًا عند عودة الاتصال"); b.disabled = true; toast((await cloudBackup("يدوي")) ? "حُفظت نسخة في السحابة" : "تعذّر النسخ: " + cloudErr); cloudUI(box); }
+    if (b.dataset.cx === "out") { cloud = null; cloudSave(); cloudUI(box); toast("تم الخروج من النسخ السحابي"); }
+    if (b.dataset.cx === "list") { const L = box.querySelector("#cloudList"); L.textContent = "جارٍ التحميل…";
+      try { if (!(await sbSession())) throw new Error("انتهت الجلسة"); const r = await sbF("/rest/v1/app_backups?select=id,device,label,size_bytes,created_at&order=created_at.desc&limit=20");
+        L.innerHTML = r.length ? `<div class="list">${r.map((x) => `<div class="bl"><div style="flex:1"><div class="t">${fmt(x.created_at)} · ${esc(x.label || "")}</div><div class="s">${esc(x.device || "")} · ${(x.size_bytes / 1024).toFixed(0)} KB</div></div><button class="btn sm ghost" data-cr="${x.id}">استعادة</button></div>`).join("")}</div>` : '<p class="muted">لا توجد نسخ بعد.</p>'; }
+      catch (er) { L.textContent = "تعذّر: " + er.message; } }
+    if (b.dataset.cr) { if (!confirm("ستُستبدل بيانات هذا الجهاز بالنسخة السحابية المختارة. متابعة؟")) return;
+      try { await sbSession(); const r = await sbF(`/rest/v1/app_backups?select=data&id=eq.${+b.dataset.cr}`); if (!r[0] || !applyState(JSON.parse(r[0].data))) throw new Error("نسخة غير صالحة");
+        dirty = true; await saveNow(); closeSheet(); renderOwner(); draw(true); toast("استُعيدت البيانات من السحابة"); } catch (er) { toast("تعذّرت الاستعادة: " + er.message); } } }); }
+async function boot() { try { const s = await kv("readonly", "state"); if (s) applyState(JSON.parse(s)); const c = await kv("readonly", "cloud"); if (c) { cloud = JSON.parse(c); cloudLast = cloud.last || 0; } } catch { storeOK = false; }
   renderOwner(); fitTop(); draw(true); showAds(); netBadge(); }
 boot();
 </script>
