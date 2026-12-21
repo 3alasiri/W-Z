@@ -523,7 +523,7 @@ body>.adpop{position:fixed}
 .camline{position:absolute;inset:50% 10% auto;height:2px;background:#FFD200;box-shadow:0 0 12px #FFD200}
 .grid.g3.regon{grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr)}@media(max-width:1000px){.grid.g3.regon{grid-template-columns:1fr}}
 .reg{margin-bottom:14px}.reghd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
-.regscan{background:#1F2328;border-radius:14px;padding:8px}.regscan input{background:#fff;font-family:ui-monospace,monospace;font-size:16px;letter-spacing:.04em}.regscan input::placeholder{font-family:inherit;letter-spacing:0;font-size:13px}.regscan .scico{color:#FFD200;font-size:14px;letter-spacing:-2px;padding:0 4px}
+.regscan{background:#1F2328;border-radius:14px;padding:8px}.regscan input{background:#fff;font-family:ui-monospace,monospace;font-size:16px;letter-spacing:.04em}.regscan input::placeholder{font-family:Tajawal,system-ui,sans-serif;letter-spacing:0;font-size:13px}.regscan .scico{color:#FFD200;font-size:14px;letter-spacing:-2px;padding:0 4px}
 .regwrap{overflow:auto;max-height:52vh;border:1px solid rgba(0,0,0,.08);border-radius:12px}
 .regt{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}.regt th{position:sticky;top:0;background:#F8F9FA;font-weight:700;white-space:nowrap;z-index:1}
 .regt th,.regt td{padding:6px 4px;border-bottom:1px solid rgba(0,0,0,.06);text-align:center;white-space:nowrap}.regt td.nm{text-align:start;white-space:normal;min-width:110px}.regt th{font-size:11.5px}
@@ -2197,11 +2197,11 @@ $("#storeSel").addEventListener("change", () => setTimeout(ntfDraw, 30));
 
 // ===== ٣) الكاشير: فاتورة جديدة، باركود بالكاميرا أو يدوي، عروض وقسائم، دفع وإصدار فاتورة =====
 $('#ownerTabs [data-o="pos"]').textContent = "الكاشير";
-$("#o-pos .head").innerHTML = `<div><h1>الكاشير</h1><div class="sub">امسح باركود المنتج بالكاميرا أو القارئ، أو ابحث بالاسم. العروض والقسائم تُطبَّق تلقائيًا، والأسعار شاملة الضريبة 15٪</div></div>
+$("#o-pos .head").innerHTML = `<div><h1>الكاشير</h1><div class="sub">امسح باركود المنتج بالقارئ أو الكاميرا، أو ابحث باسمه. العروض والقسائم تُطبَّق تلقائيًا، والأسعار شاملة الضريبة 15٪</div></div>
   <button class="btn" id="newInv">＋ فاتورة جديدة</button>`;
 $("#scan").outerHTML = `<form id="scan" class="scanbar"><input id="bc" list="posdl" aria-label="الباركود أو اسم المنتج" placeholder="امسح الباركود أو اكتب اسم المنتج" autocomplete="off"><datalist id="posdl"></datalist>
   <button class="btn">إضافة</button><button type="button" class="btn ghost" id="camBtn" aria-label="مسح بالكاميرا">📷 كاميرا</button></form>`;
-let posCp = null, payM = "cash", cashIn = "", lastInv = null, regMode = false, lastKey = null, payStage = false, pay = null;
+let posCp = null, payM = "cash", cashIn = "", lastInv = null, regMode = true, lastKey = null, payStage = false, pay = null;
 function posAdd(raw) { let c = enDig(String(raw).trim()), mq = 1; const mm = c.match(/^(\d{1,3})\s*[*×xX]\s*(.+)$/); if (mm) { mq = +mm[1]; c = mm[2].trim(); } if (!c) return;
   const key = posKey(c); if (!key) { toast("الباركود أو المنتج غير معرّف"); beep("bad"); return false; } for (let i = 0; i < mq; i++) addBill(key); lastKey = key; renderBill(); return true; }
 function posKey(c) { const p = P.find((x) => x.bc === c), k = P.flatMap((x) => x.packs.map((pk) => ({ x, pk }))).find((y) => y.pk.bc === c);
@@ -2267,11 +2267,11 @@ function issueInv(pays, change = 0) { const bad = bill.find((l) => billUnits(byK
 // سجل الفاتورة: جدول بالأسطر يُملأ بقارئ الباركود منتجًا بعد منتج
 $("#o-pos .grid.g3").insertAdjacentHTML("afterbegin", `<div class="card reg" id="posReg" hidden></div>`);
 const bcOf = (key) => { const [bc, id] = key.split("|"), p = P.find((x) => x.bc === bc); return id === "s" ? bc : (p.packs.find((pk) => pk.id === id) || {}).bc || bc; };
-function renderReg() { const R = $("#posReg"), g = $("#posgrid").closest(".card"); if (!R) return; R.hidden = !regMode; g.hidden = regMode; $("#o-pos .grid.g3").classList.toggle("regon", regMode); $("#o-pos .grid.g3").classList.toggle("payon", payStage); $("#bill").hidden = payStage; if (!regMode) return; if (payStage) return renderPay(R);
+function renderReg() { const R = $("#posReg"), g = $("#posgrid").closest(".card"); if (!R) return; regMode = true; R.hidden = false; g.hidden = true; $("#o-pos .grid.g3").classList.toggle("regon", regMode); $("#o-pos .grid.g3").classList.toggle("payon", payStage); $("#bill").hidden = payStage; if (!regMode) return; if (payStage) return renderPay(R);
   const T = posTot(), had = document.activeElement && document.activeElement.id === "rbc", rv = had ? $("#rbc").value : "";
   R.innerHTML = `<div class="reghd"><div><h2>سجل الفاتورة <span dir="ltr">#${receiptNo + 1}</span></h2><div class="muted" style="font-size:12px">${esc(S().name)} · ${new Date().toLocaleString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })} · الكاشير: ${esc(S().owner)}</div></div>
-    <button class="btn sm ghost" id="regX">إغلاق السجل</button></div>
-  <form id="regF" class="scanbar regscan"><span class="scico" aria-hidden="true">▮▯▮▮▯▮</span><input id="rbc" list="posdl" dir="ltr" autocomplete="off" aria-label="قارئ الباركود" placeholder="امسح بجهاز الباركود… (أو 3*باركود للكمية)"><button class="btn">إدخال</button><button type="button" class="btn ghost" id="regCam">📷</button></form>
+    </div>
+  <form id="regF" class="scanbar regscan"><span class="scico" aria-hidden="true">▮▯▮▮▯▮</span><input id="rbc" list="posdl" dir="ltr" autocomplete="off" aria-label="قارئ الباركود" placeholder="امسح الباركود أو ابحث باسم المنتج… (3*باركود للكمية)"><button class="btn">إدخال</button><button type="button" class="btn ghost" id="regCam">📷</button></form>
   <div class="regwrap"><table class="regt"><thead><tr><th>م</th><th>الباركود</th><th>الصنف</th><th>الوحدة</th><th>الكمية</th><th>سعر الوحدة</th><th>الخصم</th><th>قبل الضريبة</th><th>الضريبة</th><th>الإجمالي</th><th></th></tr></thead><tbody>
   ${bill.length ? bill.map((l, i) => { const { p, o } = byKey[l.key], net = o.price * l.q, ds = (o.orig - o.price) * l.q, nb = net / 1.15;
     return `<tr class="${l.key === lastKey ? "last" : ""}"><td>${i + 1}</td><td dir="ltr" class="mono">${bcOf(l.key)}</td><td class="nm">${esc(p.name)}${ds ? `<span class="tag-offer" style="position:static;margin-inline-start:4px">-${p.offer}%</span>` : ""}</td><td>${o.units > 1 ? esc(o.label) : "حبة"}</td>
@@ -2282,7 +2282,7 @@ function renderReg() { const R = $("#posReg"), g = $("#posgrid").closest(".card"
   ${T.cd ? `<tr class="cpr"><td colspan="9">خصم القسيمة ${esc(posCp.code)}</td><td dir="ltr" class="dsc">-${T.cd.toFixed(2)}</td><td></td></tr>` : ""}</tfoot></table></div>`;
   const i = $("#rbc"); if (had) { i.value = rv; i.focus(); }
   $("#regF").onsubmit = (e) => { e.preventDefault(); const v = i.value; i.value = ""; posAdd(v); setTimeout(() => $("#rbc").focus(), 0); };
-  $("#regX").onclick = () => { regMode = false; renderBill(); }; $("#regCam").onclick = () => $("#camBtn").click();
+  $("#regCam").onclick = () => $("#camBtn").click();
   const tr = R.querySelector("tr.last"); tr && tr.scrollIntoView({ block: "nearest" }); }
 $("#o-pos").addEventListener("click", (e) => { const R = e.target.closest("#posReg"); if (!R) return; const b = e.target.closest("button"), d = b ? b.dataset : {};
   if (d.ri !== undefined) { const l = bill[+d.ri], q = l.q + +d.rd; if (+d.rd > 0 && !billFits(l.key, q, l)) return toast("المخزون لا يكفي"); l.q = q; lastKey = l.key; if (q <= 0) bill.splice(+d.ri, 1); return renderBill(); }
