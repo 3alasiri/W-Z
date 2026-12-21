@@ -521,6 +521,17 @@ body>.adpop{position:fixed}
 .cashr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}.cashr input{width:120px}.cashr .chg{font-size:13px;margin-inline-start:auto}
 .camv{position:relative;border-radius:14px;overflow:hidden;background:#111;aspect-ratio:4/3;margin:8px 0}.camv video{width:100%;height:100%;object-fit:cover}
 .camline{position:absolute;inset:50% 10% auto;height:2px;background:#FFD200;box-shadow:0 0 12px #FFD200}
+.grid.g3.regon{grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr)}@media(max-width:1000px){.grid.g3.regon{grid-template-columns:1fr}}
+.reg{margin-bottom:14px}.reghd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.regscan{background:#1F2328;border-radius:14px;padding:8px}.regscan input{background:#fff;font-family:ui-monospace,monospace;font-size:16px;letter-spacing:.04em}.regscan input::placeholder{font-family:inherit;letter-spacing:0;font-size:13px}.regscan .scico{color:#FFD200;font-size:14px;letter-spacing:-2px;padding:0 4px}
+.regwrap{overflow:auto;max-height:52vh;border:1px solid rgba(0,0,0,.08);border-radius:12px}
+.regt{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}.regt th{position:sticky;top:0;background:#F8F9FA;font-weight:700;white-space:nowrap;z-index:1}
+.regt th,.regt td{padding:6px 4px;border-bottom:1px solid rgba(0,0,0,.06);text-align:center;white-space:nowrap}.regt td.nm{text-align:start;white-space:normal;min-width:110px}.regt th{font-size:11.5px}
+.regt td.mono{font-family:ui-monospace,monospace;font-size:10.5px}.regt .dsc{color:#1a9e55;font-weight:600}.regt tr.last td{background:#fff8d6}
+.regt tfoot td{background:#F8F9FA;font-weight:700;border-top:2px solid #1F2328}.regt tr.cpr td{font-weight:600}.regt td.empty{padding:28px;opacity:.6}
+.rq{display:inline-flex;align-items:center;border:1px solid rgba(0,0,0,.12);border-radius:8px;overflow:hidden}.rq button{border:0;background:#F8F9FA;width:20px;height:26px;cursor:pointer;font:inherit}.rq input{width:30px;border:0;text-align:center;padding:0;height:26px;font:inherit;background:#fff}
+.rdel{border:0;background:none;color:#d33;cursor:pointer;font-size:13px}
+.regsum{font-size:13px;font-weight:600;margin:8px 0}
 </style>
 </head>
 <body>
@@ -2178,14 +2189,16 @@ $("#o-pos .head").innerHTML = `<div><h1>الكاشير</h1><div class="sub">ام
   <button class="btn" id="newInv">＋ فاتورة جديدة</button>`;
 $("#scan").outerHTML = `<form id="scan" class="scanbar"><input id="bc" list="posdl" aria-label="الباركود أو اسم المنتج" placeholder="امسح الباركود أو اكتب اسم المنتج" autocomplete="off"><datalist id="posdl"></datalist>
   <button class="btn">إضافة</button><button type="button" class="btn ghost" id="camBtn" aria-label="مسح بالكاميرا">📷 كاميرا</button></form>`;
-let posCp = null, payM = "cash", cashIn = "", lastInv = null;
-function posAdd(raw) { const c = enDig(String(raw).trim()); if (!c) return; const p = P.find((x) => x.bc === c), k = P.flatMap((x) => x.packs.map((pk) => ({ x, pk }))).find((y) => y.pk.bc === c);
-  if (p) return addBill(p.bc + "|s"), true; if (k) return addBill(k.x.bc + "|" + k.pk.id), true;
+let posCp = null, payM = "cash", cashIn = "", lastInv = null, regMode = false, lastKey = null;
+function posAdd(raw) { let c = enDig(String(raw).trim()), mq = 1; const mm = c.match(/^(\d{1,3})\s*[*×xX]\s*(.+)$/); if (mm) { mq = +mm[1]; c = mm[2].trim(); } if (!c) return;
+  const key = posKey(c); if (!key) { toast("الباركود أو المنتج غير معرّف"); beep("bad"); return false; } for (let i = 0; i < mq; i++) addBill(key); lastKey = key; renderBill(); return true; }
+function posKey(c) { const p = P.find((x) => x.bc === c), k = P.flatMap((x) => x.packs.map((pk) => ({ x, pk }))).find((y) => y.pk.bc === c);
+  if (p) return p.bc + "|s"; if (k) return k.x.bc + "|" + k.pk.id;
   const s = sellables().find((s) => (s.p.name + (s.o.units > 1 ? " · " + s.o.label : "")) === c) || sellables().find((s) => s.o.units === 1 && s.p.name.includes(c));
-  if (s) return addBill(s.o.key), true; toast("الباركود أو المنتج غير معرّف"); return false; }
+  return s ? s.o.key : null; }
 $("#scan").onsubmit = (e) => { e.preventDefault(); const v = $("#bc").value; $("#bc").value = ""; posAdd(v); $("#bc").focus(); };
 const fillDL = () => { $("#posdl").innerHTML = sellables().map((s) => `<option value="${esc(s.p.name + (s.o.units > 1 ? " · " + s.o.label : ""))}">${s.o.key.split("|")[0]}</option>`).join(""); };
-$("#newInv").onclick = () => { bill.length = 0; posCp = null; cashIn = ""; lastInv = null; lastReceipt = null; renderBill(); $("#bc").focus(); toast("فاتورة جديدة #" + (receiptNo + 1)); };
+$("#newInv").onclick = () => { bill.length = 0; posCp = null; cashIn = ""; lastInv = null; lastReceipt = null; lastKey = null; regMode = true; renderBill(); setTimeout(() => $("#rbc") && $("#rbc").focus(), 30); toast("فاتورة جديدة #" + (receiptNo + 1)); };
 let camStream = null, camT = null; const camStop = () => { clearInterval(camT); camStream && camStream.getTracks().forEach((t) => t.stop()); camStream = null; };
 $("#camBtn").onclick = async () => {
   openSheet(`<h3 id="shT">مسح الباركود بالكاميرا</h3><div class="camv"><video id="camV" playsinline muted></video><div class="camline"></div></div>
@@ -2204,11 +2217,11 @@ const posTot = () => { const orig = bill.reduce((a, l) => a + byKey[l.key].o.ori
   const cd = posCp && t >= (posCp.min || 0) ? +(posCp.kind === "pct" ? Math.min(posCp.max || 1e9, t * posCp.value / 100) : Math.min(posCp.value, t)).toFixed(2) : 0;
   return { orig, offD: +(orig - t).toFixed(2), t, cd, net: +(t - cd).toFixed(2) }; };
 const PAYS = [["cash", "نقدًا"], ["mada", "مدى / بطاقة"], ["apple", "Apple Pay"], ["trans", "تحويل"]];
-function renderBill() { fillDL(); const T = posTot(), rw = (l, v, c = "") => `<div class="total ${c}"><span>${l}</span><span>${v}</span></div>`;
+function renderBill() { fillDL(); renderReg(); const T = posTot(), rw = (l, v, c = "") => `<div class="total ${c}"><span>${l}</span><span>${v}</span></div>`;
   const ch = payM === "cash" && +cashIn ? +cashIn - T.net : null;
   $("#bill").innerHTML = `<div class="bhead"><h2>فاتورة <span dir="ltr">#${receiptNo + 1}</span></h2><span class="muted" style="font-size:12px">${esc(S().name)}</span></div>
   ${lastInv ? `<div class="lastinv">آخر فاتورة <b dir="ltr">#${lastInv.no}</b> · ${SAR(lastInv.total)}${lastInv.change ? ` · الباقي للعميل <b>${SAR(lastInv.change)}</b>` : ""} <button class="btn sm ghost" data-reinv="1">عرض وطباعة</button></div>` : ""}
-  ${bill.length ? `<div class="list">${bill.map((l, i) => { const { p, o } = byKey[l.key], off = o.orig > o.price; return `<div class="bl">${img(p)}<div style="flex:1;min-width:0"><div class="t">${esc(p.name)}</div>
+  ${regMode ? (bill.length ? `<div class="regsum">${N(bill.length)} أصناف · ${N(bill.reduce((x, l) => x + l.q, 0))} قطعة</div>` : `<p class="muted">السجل فارغ — امسح أول منتج.</p>`) : bill.length ? `<div class="list">${bill.map((l, i) => { const { p, o } = byKey[l.key], off = o.orig > o.price; return `<div class="bl">${img(p)}<div style="flex:1;min-width:0"><div class="t">${esc(p.name)}</div>
     <div class="s">${o.units > 1 ? esc(o.label) + " · " : ""}${off ? `<s>${SAR(o.orig)}</s> ` : ""}${SAR(o.price)}${off ? ` <span class="tag-offer" style="position:static">عرض -${N(p.offer)}٪</span>` : ""}</div><div class="s"><b>${SAR(o.price * l.q)}</b></div></div>
     <div class="qty" style="width:100px" role="group" aria-label="كمية ${esc(p.name)}"><button data-i="${i}" data-d="-1" aria-label="إنقاص ${esc(p.name)}">−</button><b aria-live="polite">${N(l.q)}</b><button data-i="${i}" data-d="1" aria-label="زيادة ${esc(p.name)}">+</button></div></div>`; }).join("")}</div>`
     : `<p class="muted">امسح باركود منتج أو اضغطه أو اكتب اسمه لبدء الفاتورة. جرّب باركود العائلي: ${P.find((x) => x.bc === "2000000000039").packs[0].bc}</p>`}
@@ -2238,7 +2251,33 @@ $("#bill").onclick = (e) => { const b = e.target.closest("button"); if (!b) retu
     onSale(cur, lines, T.net, m === "cash" ? "cash" : "bank", "pos", "#" + no); const inv = S().posInv[0]; inv.pay = m === "apple" ? "apple" : m === "trans" ? "transfer" : m === "cash" ? "cash" : "mada";
     if (posCp && T.cd) inv.cp = posCp.code; const change = m === "cash" && +cashIn ? +(+cashIn - T.net).toFixed(2) : 0;
     lastInv = { no, total: T.net, change, o: inv }; bill.length = 0; posCp = null; cashIn = ""; lastReceipt = null; renderPos(); renderInv && renderInv();
-    toast(`صدرت الفاتورة #${no}${change ? " · الباقي " + SAR(change) : ""}`); invSheet(inv); } };
+    lastKey = null; toast(`صدرت الفاتورة #${no}${change ? " · الباقي " + SAR(change) : ""}`); invSheet(inv); } };
+// سجل الفاتورة: جدول بالأسطر يُملأ بقارئ الباركود منتجًا بعد منتج
+$("#o-pos .grid.g3").insertAdjacentHTML("afterbegin", `<div class="card reg" id="posReg" hidden></div>`);
+const bcOf = (key) => { const [bc, id] = key.split("|"), p = P.find((x) => x.bc === bc); return id === "s" ? bc : (p.packs.find((pk) => pk.id === id) || {}).bc || bc; };
+function renderReg() { const R = $("#posReg"), g = $("#posgrid").closest(".card"); if (!R) return; R.hidden = !regMode; g.hidden = regMode; $("#o-pos .grid.g3").classList.toggle("regon", regMode); if (!regMode) return;
+  const T = posTot(), had = document.activeElement && document.activeElement.id === "rbc", rv = had ? $("#rbc").value : "";
+  R.innerHTML = `<div class="reghd"><div><h2>سجل الفاتورة <span dir="ltr">#${receiptNo + 1}</span></h2><div class="muted" style="font-size:12px">${esc(S().name)} · ${new Date().toLocaleString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" })} · الكاشير: ${esc(S().owner)}</div></div>
+    <button class="btn sm ghost" id="regX">إغلاق السجل</button></div>
+  <form id="regF" class="scanbar regscan"><span class="scico" aria-hidden="true">▮▯▮▮▯▮</span><input id="rbc" list="posdl" dir="ltr" autocomplete="off" aria-label="قارئ الباركود" placeholder="امسح بجهاز الباركود… (أو 3*باركود للكمية)"><button class="btn">إدخال</button><button type="button" class="btn ghost" id="regCam">📷</button></form>
+  <div class="regwrap"><table class="regt"><thead><tr><th>م</th><th>الباركود</th><th>الصنف</th><th>الوحدة</th><th>الكمية</th><th>سعر الوحدة</th><th>الخصم</th><th>قبل الضريبة</th><th>الضريبة</th><th>الإجمالي</th><th></th></tr></thead><tbody>
+  ${bill.length ? bill.map((l, i) => { const { p, o } = byKey[l.key], net = o.price * l.q, ds = (o.orig - o.price) * l.q, nb = net / 1.15;
+    return `<tr class="${l.key === lastKey ? "last" : ""}"><td>${i + 1}</td><td dir="ltr" class="mono">${bcOf(l.key)}</td><td class="nm">${esc(p.name)}${ds ? `<span class="tag-offer" style="position:static;margin-inline-start:4px">-${p.offer}%</span>` : ""}</td><td>${o.units > 1 ? esc(o.label) : "حبة"}</td>
+      <td><div class="rq"><button data-ri="${i}" data-rd="-1" aria-label="إنقاص">−</button><input data-rq="${i}" value="${l.q}" inputmode="numeric" aria-label="كمية ${esc(p.name)}"><button data-ri="${i}" data-rd="1" aria-label="زيادة">+</button></div></td>
+      <td dir="ltr">${o.orig.toFixed(2)}</td><td dir="ltr" class="${ds ? "dsc" : ""}">${ds ? "-" + ds.toFixed(2) : "0.00"}</td><td dir="ltr">${nb.toFixed(2)}</td><td dir="ltr">${(net - nb).toFixed(2)}</td><td dir="ltr"><b>${net.toFixed(2)}</b></td><td><button class="rdel" data-rx="${i}" aria-label="حذف ${esc(p.name)}">✕</button></td></tr>`; }).join("")
+    : `<tr><td colspan="11" class="empty">امسح أول منتج بجهاز الباركود ليظهر هنا</td></tr>`}</tbody>
+  <tfoot><tr><td colspan="4">الإجمالي (${N(bill.length)} أصناف)</td><td>${bill.reduce((a, l) => a + l.q, 0)}</td><td></td><td dir="ltr" class="dsc">${T.offD ? "-" + T.offD.toFixed(2) : "0.00"}</td><td dir="ltr">${(T.t / 1.15).toFixed(2)}</td><td dir="ltr">${(T.t - T.t / 1.15).toFixed(2)}</td><td dir="ltr"><b>${T.t.toFixed(2)}</b></td><td></td></tr>
+  ${T.cd ? `<tr class="cpr"><td colspan="9">خصم القسيمة ${esc(posCp.code)}</td><td dir="ltr" class="dsc">-${T.cd.toFixed(2)}</td><td></td></tr>` : ""}</tfoot></table></div>`;
+  const i = $("#rbc"); if (had) { i.value = rv; i.focus(); }
+  $("#regF").onsubmit = (e) => { e.preventDefault(); const v = i.value; i.value = ""; posAdd(v); setTimeout(() => $("#rbc").focus(), 0); };
+  $("#regX").onclick = () => { regMode = false; renderBill(); }; $("#regCam").onclick = () => $("#camBtn").click();
+  const tr = R.querySelector("tr.last"); tr && tr.scrollIntoView({ block: "nearest" }); }
+$("#o-pos").addEventListener("click", (e) => { const R = e.target.closest("#posReg"); if (!R) return; const b = e.target.closest("button"), d = b ? b.dataset : {};
+  if (d.ri !== undefined) { const l = bill[+d.ri], q = l.q + +d.rd; if (+d.rd > 0 && !billFits(l.key, q, l)) return toast("المخزون لا يكفي"); l.q = q; lastKey = l.key; if (q <= 0) bill.splice(+d.ri, 1); return renderBill(); }
+  if (d.rx !== undefined) { bill.splice(+d.rx, 1); return renderBill(); }
+  if (!e.target.closest("input,button,select")) $("#rbc").focus(); });
+$("#o-pos").addEventListener("change", (e) => { const t = e.target; if (t.dataset.rq === undefined) return; const l = bill[+t.dataset.rq], q = Math.max(0, parseInt(enDig(t.value)) || 0);
+  if (q > l.q && !billFits(l.key, q, l)) { toast("المخزون لا يكفي"); return renderBill(); } l.q = q; lastKey = l.key; if (!q) bill.splice(+t.dataset.rq, 1); renderBill(); });
 if (typeof PAYN === "object") Object.assign(PAYN, { apple: PAYN.apple || "Apple Pay", transfer: PAYN.transfer || "تحويل بنكي" });
 
 renderOwner(); fitTop(); draw(true); showAds();
