@@ -447,6 +447,12 @@ tr.tot td{font-weight:800;border-top:2px solid var(--line-2)} tr.net td{font-siz
 /* الاسم بدل الألوان */
 .otag,.ot-own,.ot-pick,.ot-sar,.ot-wsl,.ot-msh,.ot-app{color:var(--ink);background:var(--panel-2);border-color:var(--line);font-size:12px;font-weight:800}
 .otag svg.i{color:var(--muted)} .odot{display:none}
+
+/* دفعة الفاتورة والتحليل */
+.gname{color:#1f9d55;margin-inline-start:2px}
+.invhd{display:flex;flex-direction:column;gap:3px;margin:8px 0;font-size:12.5px}.invhd>div{display:flex;justify-content:space-between;gap:12px}.invhd span{color:var(--muted)}
+.khd{display:flex;flex-direction:column;gap:2px}.khd .kno{font-size:12px;color:var(--muted)}.khd .pr{margin-top:2px}
+.gp{color:#1f9d55}.gl{color:#d64545}
 </style>
 </head>
 <body>
@@ -1649,10 +1655,10 @@ const sgn = (t) => (t === "a" || t === "x" ? 1 : -1);
 // ===== تبويب الطلبات =====
 const OST = ["جديد", "قيد التجهيز", "مع المندوب / جاهز", "مكتمل"];
 let ordF = "all";
-const otype = (o) => o.mode === "pickup" ? { k: "pick", t: "استلام من البقالة", c: "ot-pick" } : o.dlv ? { k: o.dlv.id, t: "توصيل عبر تطبيق " + o.dlv.name, c: "ot-" + o.dlv.id } : { k: "own", t: "توصيل بمندوب البقالة", c: "ot-own" };
-const otag = (o) => { const t = otype(o); return `<span class="otag ${t.c}">${ic(t.k === "pick" ? "store" : "bike")}${esc(t.t)}</span>`; };
+const otype = (o) => o.mode === "pickup" ? { k: "pick", t: "استلام من البقالة", c: "ot-pick" } : o.dlv ? { k: o.dlv.id, t: "توصيل عبر تطبيق ", g: o.dlv.name, c: "ot-" + o.dlv.id } : { k: "own", t: "توصيل بمندوب البقالة", c: "ot-own" };
+const otag = (o) => { const t = otype(o); return `<span class="otag ${t.c}">${ic(t.k === "pick" ? "store" : "bike")}${esc(t.t)}${t.g ? `<b class="gname">${esc(t.g)}</b>` : ""}</span>`; };
 function invSheet(o) { const st = STORES[o.si], t = otype(o), df = o.dlv ? o.dlv.fee : o.mode === "pickup" ? 0 : (o.fee ?? st.fee), rw = (l, v, x = "") => `<div class="row" style="justify-content:space-between;padding:5px 0;${x}"><span>${l}</span><b>${v}</b></div>`;
-  openSheet(`<div class="receipt" style="max-width:520px;margin:auto"><h3 id="shT" style="text-align:center">${esc(st.name)}</h3><div class="muted" style="text-align:center;font-size:12px">فاتورة طلب #${N(o.no)} · ${new Date(o.at).toLocaleString("ar-SA", { dateStyle: "medium", timeStyle: "short" })}</div>
+  openSheet(`<div class="receipt" style="max-width:520px;margin:auto"><h3 id="shT" style="text-align:center">${esc(st.name)}</h3><div class="invhd"><div><span>فاتورة ضريبية مبسّطة</span></div><div><span>رقم الطلب</span><b dir="ltr">#${o.no}</b></div><div><span>التاريخ</span><b>${new Date(o.at).toLocaleString("ar-SA", { dateStyle: "medium", timeStyle: "short" })}</b></div><div><span>الرقم الضريبي</span><b dir="ltr">${esc(st.vatNo || "")}</b></div></div>
   <div class="invmeta"><div><small>مصدر الطلب</small><span class="otag ot-app">${ic("phone")}تطبيق بقالتي</span></div><div><small>نوع الطلب</small>${otag(o)}</div></div>
   <div class="s" style="margin:6px 0">العميل: <b>${esc(o.name || "عميل")}</b>${o.mode !== "pickup" ? " · " + esc(o.addr || "") : ""}${o.drv ? "<br>المندوب: " + esc(o.drv) : ""}</div>
   <div class="tbl"><table><thead><tr><th>الصنف</th><th>الكمية</th><th>المبلغ</th></tr></thead><tbody>${o.items.map((l) => `<tr><td>${esc(l.name)}</td><td>${N(l.q)}</td><td>${SAR(l.sum)}</td></tr>`).join("")}</tbody></table></div>
@@ -1668,7 +1674,7 @@ function renderOrd() {
   <div class="grid g4">${[["جديدة", col(0).length], ["قيد التجهيز", col(1).length], ["مع المندوب", col(2).length], ["ملغاة", os.filter((o) => o.cancel).length]].map(([l, v]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${N(v)}</div></div>`).join("")}</div>
   <div class="card mt"><h2>حسب نوع الطلب</h2><div class="fchips" style="padding:0">${typs.map(([k, l, c]) => `<button class="fchip ${ordF === k ? "on" : ""}" aria-pressed="${ordF === k}" data-of="${k}">${c ? `<i class="odot ${c}"></i>` : ""}${l} <b>${N(cntT(k))}</b></button>`).join("")}</div></div>
   <div class="kanban mt">${OST.map((t, k) => `<div class="kcol"><h3>${t} <span class="cnt">${N(col(k).length)}</span></h3>${col(k).slice(0, k === 3 ? 6 : 50).map((o) => `<div class="kcard">
-    <div class="row" style="justify-content:space-between"><b>#${N(o.no)} · ${esc(o.name || "عميل")}</b><b class="pr">${SAR(o.total)}</b></div>
+    <div class="khd"><b dir="ltr" class="kno">#${o.no}</b><b>${esc(o.name || "عميل")}</b><b class="pr">${SAR(o.total)}</b></div>
     <div class="s">${o.items.map((l) => `${N(l.q)}× ${esc(l.name)}`).join("، ")}</div>
     <div class="row" style="gap:6px;flex-wrap:wrap">${otag(o)}<span class="otag ot-app">${ic("phone")}تطبيق بقالتي</span>${o.dlv ? `<small class="muted">رسوم ${SAR(o.dlv.fee)}</small>` : ""}</div><div class="s">${o.mode === "pickup" ? "يستلمه العميل من البقالة" : "العنوان: " + esc(o.addr || "")} · ${{ cash: "نقدًا", mada: "مدى", apple: "Apple Pay" }[o.pay] || o.pay}</div>
     ${k < 3 ? `<div class="acts">${k === 1 && o.mode !== "pickup" && !o.dlv ? `<select class="sel" data-drv="${o.no}" aria-label="المندوب"><option value="">اختر المندوب</option>${drivers.map((m) => `<option ${o.drv === m.n ? "selected" : ""}>${esc(m.n)}</option>`).join("")}</select>` : ""}
@@ -1725,6 +1731,29 @@ $("#o-ret").addEventListener("submit", (e) => { e.preventDefault(); const f = e.
   renderOwner(); draw(); });
 
 // ===== المحاسبة =====
+// تحليل تكلفة وربحية كل طلب — يظهر في المحاسبة فقط (لا يظهر في فاتورة العميل ولا المطبوعة)
+function oCost(o) {
+  const st = STORES[o.si], k0 = st.sales / 38450, pl = PLANS.find((x) => x.id === st.plan) || { fee: 0, com: PLAT.commission, name: "" }, own = o.mode !== "pickup" && !o.dlv;
+  const fee = o.fee ?? (o.mode === "pickup" ? 0 : st.fee), gross = o.items.reduce((a, l) => a + l.sum, 0), disc = Math.max(0, r2(gross + fee - o.total));
+  const netS = (gross - disc) / 1.15, dlvRev = fee / 1.15, share = netS / (st.sales / 1.15);
+  const cogs = o.items.reduce((a, l) => a + (l.c ?? (l.sum / 1.15) * 0.68), 0), com = netS * pl.com / 100, pf = ({ mada: 0.008, apple: 0.012, stc: 0.01 }[o.pay] || 0) * o.total;
+  const dlvC = o.dlv ? o.dlv.fee / 1.15 : own ? 2 + st.km * 0.6 : 0, pack = 0.6 + o.items.length * 0.15, fine = o.cancel ? Math.max(PLAT.cancelMin || 0, 0) : o.fine || 0, refund = o.refund || 0;
+  const ov = [["الإيجار", 3500], ["رواتب الموظفين", 4500 * 0.7], ["راتب/عمولة المندوب", own ? 4500 * 0.3 : 0], ["الكهرباء", 900 * 0.7], ["الماء", 900 * 0.3]].map(([n, v]) => [n, v * k0 * share]);
+  const subs = [["اشتراك باقة المنصة" + (pl.name ? " (" + pl.name + ")" : ""), pl.fee * share], ["اشتراكات أنظمة وإنترنت", 250 * k0 * share]];
+  const rev = [["مبيعات الأصناف (قبل الضريبة)", (gross) / 1.15], ["خصومات وقسائم", -disc / 1.15], ["رسوم التوصيل المحصّلة", dlvRev]];
+  const dir = [["تكلفة البضاعة المباعة", cogs], ["عمولة المنصة " + pl.com + "٪", com], ["رسوم بوابة الدفع", pf], [o.dlv ? "رسوم شركة التوصيل (" + o.dlv.name + ")" : "تكلفة مشوار المندوب (وقود واستهلاك)", dlvC], ["أكياس وتغليف", pack], ["غرامات وجزاءات", fine], ["مرتجعات", refund / 1.15]];
+  const R0 = rev.reduce((a, x) => a + x[1], 0), D = dir.reduce((a, x) => a + x[1], 0), O = [...ov, ...subs].reduce((a, x) => a + x[1], 0), cm = R0 - D, np = cm - O;
+  const vOut = (gross - disc + fee) - (netS + dlvRev), vIn = cogs * 0.15 + (o.dlv ? o.dlv.fee - dlvC : 0);
+  const now = Date.now(), paid = o.stage === 3 && !o.cancel, cash = o.pay === "cash";
+  const due = [[cash ? (paid ? "محصّل نقدًا في الصندوق" : o.mode === "pickup" ? "يُحصّل عند الاستلام" : "نقد لدى المندوب (ذمة على المندوب)") : (now - o.at < DAY ? "مستحق من البنك — تسوية خلال يوم عمل (آجل)" : "محصّل في البنك"), o.total],
+    ["مستحق للمنصة — عمولة (آجل حتى نهاية الشهر)", com], ...(o.dlv ? [["دين لشركة " + o.dlv.name + " (آجل حتى التسوية الأسبوعية)", o.dlv.fee]] : []), ["دين للمورّد — تكلفة البضاعة إن كانت بالآجل", cogs * 1.15], ["ضريبة مستحقة للزكاة والضريبة", vOut - vIn]];
+  return { rev, dir, ov, subs, R0, D, O, cm, np, vOut, vIn, due, m: R0 ? np / R0 * 100 : 0 };
+}
+function anSheet(o) { const a = oCost(o), L = (n, v, x = "") => `<tr class="${x}"><td>${n}</td><td dir="ltr" style="text-align:left"><b>${v < 0 ? "−" : ""}${SAR(Math.abs(v))}</b></td></tr>`, sec = (t, rs) => `<tr class="tot"><td colspan="2">${t}</td></tr>${rs.map(([n, v]) => L(n, v)).join("")}`;
+  openSheet(`<div style="max-width:560px;margin:auto"><h3 id="shT">تحليل الطلب <span dir="ltr">#${o.no}</span></h3><p class="muted" style="font-size:12px;margin-top:-4px">داخلي للمحاسبة فقط — لا يظهر في فاتورة العميل أو المطبوعة</p>
+  <div style="margin:8px 0">${otag(o)}</div><div class="tbl"><table><tbody>${sec("الإيرادات", a.rev)}${L("صافي الإيراد", a.R0, "tot")}${sec("التكاليف المباشرة", a.dir)}${L("هامش المساهمة", a.cm, "tot")}${sec("نصيب الطلب من التشغيل", a.ov)}${sec("الرسوم والاشتراكات", a.subs)}
+  ${L(a.np >= 0 ? "صافي الربح" : "عجز (خسارة)", a.np, "tot " + (a.np >= 0 ? "gp" : "gl"))}${sec("الضريبة", [["ضريبة المخرجات", a.vOut], ["ضريبة المدخلات القابلة للخصم", -a.vIn]])}${sec("التحصيل والآجل والديون", a.due)}</tbody></table></div>
+  <p class="muted" style="font-size:11.5px">هامش الربح: <b dir="ltr">${a.m.toFixed(1)}%</b> · تُوزَّع المصاريف الشهرية على الطلب بنسبة مبيعاته من مبيعات الشهر.</p><button class="btn w mt" id="anX">إغلاق</button></div>`, (el) => { el.querySelector("#anX").onclick = closeSheet; }); }
 let accTab = "is", ledA = "1101";
 function renderAcc() {
   const st = S(), J = jr(cur), B = Object.fromEntries(ACC.map(([c]) => [c, bal(cur, c)])), by = (t) => ACC.filter((a) => a[2] === t);
@@ -1732,6 +1761,9 @@ function renderAcc() {
   const tA = by("a").reduce((a, [c]) => a + B[c], 0), tL = by("l").reduce((a, [c]) => a - B[c], 0), tE = by("e").reduce((a, [c]) => a - B[c], 0) + ni;
   const row = (n, v, cls = "") => `<tr class="${cls}"><td>${n}</td><td><b>${SAR(v)}</b></td></tr>`;
   const T = {
+    ord: () => { const os = orders.filter((x) => x.si === cur), A = os.map((x) => [x, oCost(x)]), tp = A.reduce((s, [, a]) => s + a.np, 0), tr = A.reduce((s, [, a]) => s + a.R0, 0);
+      return `<div class="grid g4">${[["عدد الطلبات", N(os.length)], ["صافي ربح الطلبات", SAR(tp)], ["متوسط الهامش", (tr ? tp / tr * 100 : 0).toFixed(1) + "%"], ["طلبات بعجز", N(A.filter(([, a]) => a.np < 0).length)]].map(([l, v]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("")}</div>
+      <div class="card mt"><h2>ربحية كل طلب <small class="muted" style="font-weight:500">تفاصيل داخلية</small></h2><div class="tbl"><table><thead><tr><th>الطلب</th><th>العميل</th><th>النوع</th><th>الإيراد</th><th>التكاليف</th><th>الربح / العجز</th><th></th></tr></thead><tbody>${A.map(([x, a]) => `<tr><td dir="ltr">#${x.no}</td><td>${esc(x.name || "عميل")}</td><td>${otag(x)}</td><td>${SAR(a.R0)}</td><td>${SAR(a.D + a.O)}</td><td><b class="${a.np >= 0 ? "gp" : "gl"}">${SAR(a.np)}</b></td><td><button class="btn sm ghost" data-oan="${x.no}">التفاصيل</button></td></tr>`).join("") || '<tr><td colspan="7" class="muted">لا طلبات</td></tr>'}</tbody></table></div></div>`; },
     is: () => `<div class="card"><h2>قائمة الدخل</h2><div class="tbl"><table><tbody>${by("r").map(([c, n]) => row(n, -B[c])).join("")}${row("إجمالي الإيرادات", rev, "tot")}${by("x").map(([c, n]) => row(n, B[c])).join("")}${row("إجمالي المصروفات", exp, "tot")}${row(ni >= 0 ? "صافي الربح" : "صافي الخسارة", ni, "net " + (ni >= 0 ? "pos" : "neg"))}</tbody></table></div></div>`,
     bs: () => `<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))"><div class="card"><h2>الأصول</h2><div class="tbl"><table><tbody>${by("a").map(([c, n]) => row(n, B[c])).join("")}${row("إجمالي الأصول", tA, "tot")}</tbody></table></div></div>
       <div class="card"><h2>الخصوم وحقوق الملكية</h2><div class="tbl"><table><tbody>${by("l").map(([c, n]) => row(n, -B[c])).join("")}${row("إجمالي الخصوم", tL, "tot")}${by("e").map(([c, n]) => row(n, -B[c])).join("")}${row("صافي ربح الفترة", ni)}${row("إجمالي الخصوم وحقوق الملكية", tL + tE, "tot")}</tbody></table></div>
@@ -1751,13 +1783,13 @@ function renderAcc() {
       <label>المبلغ<input class="inp" name="v" type="number" min="1" step="0.01" required></label><div><button class="btn">سداد من البنك</button></div></form>
       <div class="tbl mt"><table><tbody>${row("رصيد الموردين", -B["2101"])}${row("مستحقات المنصة", -B["2102"])}${row("صافي الضريبة المستحقة", -B["2201"] - B["1301"])}</tbody></table></div></div></div>`,
   };
-  const tabs = [["is", "قائمة الدخل"], ["bs", "الميزانية العمومية"], ["tb", "ميزان المراجعة"], ["jr", "دفتر اليومية"], ["led", "دفتر الأستاذ"], ["exp", "المصروفات والسداد"]];
+  const tabs = [["is", "قائمة الدخل"], ["ord", "ربحية الطلبات"], ["bs", "الميزانية العمومية"], ["tb", "ميزان المراجعة"], ["jr", "دفتر اليومية"], ["led", "دفتر الأستاذ"], ["exp", "المصروفات والسداد"]];
   $("#o-acc").innerHTML = `<div class="head"><div><h1>المحاسبة <span class="demo-tag">قيد مزدوج تلقائي</span></h1><div class="sub">كل بيع وشراء ومرتجع ومصروف يُقيد تلقائيًا في دفتر اليومية</div></div></div>
     <div class="grid g4">${[["الإيرادات", SAR(rev)], ["المصروفات", SAR(exp)], [ni >= 0 ? "صافي الربح" : "صافي الخسارة", SAR(ni)], ["النقد والبنك", SAR(B["1101"] + B["1102"])]].map(([l, v]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("")}</div>
     <div class="seg scrollseg mt" id="accTabs" role="group" aria-label="أقسام المحاسبة" style="margin-bottom:14px">${tabs.map(([k, t]) => `<button data-at="${k}" class="${k === accTab ? "on" : ""}" aria-pressed="${k === accTab}">${t}</button>`).join("")}</div>${T[accTab]()}
     <div class="card mt"><h2>دليل الحسابات</h2><div class="coa">${Object.entries(TYPES).map(([t, n]) => `<div><b>${n}</b>${by(t).map(([c, nm]) => `<a href="#" data-led="${c}"><span dir="ltr">${c}</span> ${nm}</a>`).join("")}</div>`).join("")}</div></div>`;
 }
-$("#o-acc").addEventListener("click", (e) => { const t = e.target.closest("[data-at],[data-led]"); if (!t) return; e.preventDefault(); if (t.dataset.at) accTab = t.dataset.at; else { ledA = t.dataset.led; accTab = "led"; } renderAcc(); });
+$("#o-acc").addEventListener("click", (e) => { const an = e.target.closest("[data-oan]"); if (an) return anSheet(orders.find((x) => x.no === +an.dataset.oan)); const t = e.target.closest("[data-at],[data-led]"); if (!t) return; e.preventDefault(); if (t.dataset.at) accTab = t.dataset.at; else { ledA = t.dataset.led; accTab = "led"; } renderAcc(); });
 $("#o-acc").addEventListener("change", (e) => { if (e.target.id === "ledSel") { ledA = e.target.value; renderAcc(); } });
 $("#o-acc").addEventListener("submit", (e) => { e.preventDefault(); const f = e.target, v = +f.v.value; if (!(v > 0)) return toast("اكتب المبلغ");
   if (f.id === "expf") { const vat = f.vat.checked ? v * 0.15 : 0; post(cur, f.d.value.trim() || ACCN[f.a.value], [[f.a.value, v, 0], ["1301", vat, 0], [f.m.value, 0, v + vat]], Date.now(), "مصروف"); act(`مصروف ${ACCN[f.a.value]} ${SAR(v)}`, S().owner); toast("سُجّل المصروف وقُيّد"); }
