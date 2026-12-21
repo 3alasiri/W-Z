@@ -468,6 +468,18 @@ tr.tot td{font-weight:800;border-top:2px solid var(--line-2)} tr.net td{font-siz
 .kfold{position:absolute;top:8px;inset-inline-end:8px;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--panel-2);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
 .kfold svg.i{width:15px;height:15px;transition:transform .2s}.kcard:not(.fold) .kfold svg.i{transform:rotate(180deg)}
 .kcard .otag,.kcard .otag b{font-weight:500;font-size:11px}
+
+/* الطلبات كقائمة */
+.kanban{grid-template-columns:1fr;overflow:visible}.kcol{min-height:0}
+@media (min-width:700px){.kanban .kcard{display:grid;grid-template-columns:150px 1fr;column-gap:16px;row-gap:5px;align-items:start}.kanban .kcard>*{grid-column:2}.kanban .kcard>.khd{grid-column:1;grid-row:1/span 9}
+.kanban .kcard.fold{display:flex}.kanban .kcard.fold .khd{flex-direction:row;gap:18px;align-items:baseline}}
+/* الفاتورة: احتواء الجدول */
+.inv .invt{overflow:visible}.inv .invt table{table-layout:fixed;width:100%;min-width:0}.inv .invt th,.inv .invt td{white-space:normal;overflow-wrap:anywhere;vertical-align:top}.inv .invt td:nth-child(n+2),.inv .invt th:nth-child(n+2){text-align:center}.inv .invt td:last-child,.inv .invt th:last-child{text-align:left;white-space:nowrap}
+.inv .invmeta>div .pill{font-size:11px}.invsum{margin-top:6px}
+/* العملاء والفواتير */
+.ffl{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.ffl .inp{flex:1 1 220px;min-width:180px}.ffl label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--muted);font-weight:700}
+tr.grp td{background:var(--panel-2);font-size:12.5px}
+.inv .invt th{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -517,7 +529,7 @@ tr.tot td{font-weight:800;border-top:2px solid var(--line-2)} tr.net td{font-siz
 
   <section id="v-store" role="tabpanel" aria-labelledby="m-store" class="view" hidden>
     <div class="sub-nav">
-      <div class="seg scrollseg" id="ownerTabs" role="group" aria-label="شاشات البقالة"><button data-o="pos" class="on" aria-pressed="true">نقطة البيع</button><button data-o="dash" aria-pressed="false">لوحة القيادة</button><button data-o="an" aria-pressed="false">التحليلات والتقارير</button><button data-o="ord" aria-pressed="false">الطلبات</button><button data-o="ret" aria-pressed="false">المرتجعات</button><button data-o="products" aria-pressed="false">المنتجات والباركود</button><button data-o="wh" aria-pressed="false">المستودعات</button><button data-o="sup" aria-pressed="false">الموردون</button><button data-o="promo" aria-pressed="false">العروض والقسائم</button><button data-o="tax" aria-pressed="false">الضريبة</button><button data-o="acc" aria-pressed="false">المحاسبة</button><button data-o="set" aria-pressed="false">الإعدادات</button></div>
+      <div class="seg scrollseg" id="ownerTabs" role="group" aria-label="شاشات البقالة"><button data-o="pos" class="on" aria-pressed="true">نقطة البيع</button><button data-o="dash" aria-pressed="false">لوحة القيادة</button><button data-o="an" aria-pressed="false">التحليلات والتقارير</button><button data-o="ord" aria-pressed="false">الطلبات</button><button data-o="inv" aria-pressed="false">الفواتير</button><button data-o="cust" aria-pressed="false">العملاء</button><button data-o="ret" aria-pressed="false">المرتجعات</button><button data-o="products" aria-pressed="false">المنتجات والباركود</button><button data-o="wh" aria-pressed="false">المستودعات</button><button data-o="sup" aria-pressed="false">الموردون</button><button data-o="promo" aria-pressed="false">العروض والقسائم</button><button data-o="tax" aria-pressed="false">الضريبة</button><button data-o="acc" aria-pressed="false">المحاسبة</button><button data-o="set" aria-pressed="false">الإعدادات</button></div>
       <label class="storesel"><span class="lg" id="selLogo">ي</span><select id="storeSel" aria-label="البقالة الحالية"></select></label>
     </div>
     <div id="o-pos">
@@ -550,6 +562,8 @@ tr.tot td{font-weight:800;border-top:2px solid var(--line-2)} tr.net td{font-siz
     <div id="o-set" hidden></div>
     <div id="o-ord" hidden></div>
     <div id="o-ret" hidden></div>
+    <div id="o-cust" hidden></div>
+    <div id="o-inv" hidden></div>
     <div id="o-acc" hidden></div>
   </section>
 
@@ -1129,7 +1143,7 @@ const dlvBox = (st) => { const os = dlvOpts(st), c = curDlv(st); if (co.mode ===
 // ===== تطبيق البقالة: نقطة البيع ولوحة القيادة والمنتجات =====
 let cur = 0, P = DATA[0], byKey = BYK[0]; const S = () => STORES[cur];
 let posView = "all"; const bill = [];
-const OTABS = ["pos", "dash", "products", "wh", "sup", "promo", "tax", "an", "set", "ord", "ret", "acc"];
+const OTABS = ["pos", "dash", "products", "wh", "sup", "promo", "tax", "an", "set", "ord", "ret", "acc", "cust", "inv"];
 $("#ownerTabs").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; press($("#ownerTabs"), b); OTABS.forEach((k) => ($("#o-" + k).hidden = k !== b.dataset.o)); };
 const sellables = () => P.flatMap((p) => opts(p).map((o) => ({ p, o, stock: Math.floor(p.stock / o.units) })));
 $("#posView").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; posView = b.dataset.k; press($("#posView"), b); renderPos(); };
@@ -1476,7 +1490,7 @@ $("#adminBody").addEventListener("click", (e) => {
   if (d.ur) toast("أُرسل رابط إعادة تعيين كلمة المرور إلى " + d.ur);
 });
 
-function renderOwner() { fillSel(); renderPos(); renderDash(); renderProducts(); renderWh(); renderSup(); renderPromo(); renderTax(); renderSettings(); renderAn(); if (typeof renderAcc === "function") { renderOrd(); renderRet(); renderAcc(); } renderAdmin(); }
+function renderOwner() { fillSel(); renderPos(); renderDash(); renderProducts(); renderWh(); renderSup(); renderPromo(); renderTax(); renderSettings(); renderAn(); if (typeof renderAcc === "function") { renderOrd(); renderRet(); renderAcc(); if (typeof renderCust === "function") { renderCust(); renderInv(); } } renderAdmin(); }
 
 
 // ===== إعدادات البقالة (مدير البقالة) =====
@@ -1663,6 +1677,7 @@ function onSale(si, items, total, method, ch, ref) {
   post(si, `تكلفة ${ref}`, [["5101", cost, 0], ["1201", 0, cost]], Date.now(), "مبيعات");
   if (ch === "app") { const pl = PLANS.find((x) => x.id === STORES[si].plan), com = net * pl.com / 100; post(si, `عمولة المنصة ${pl.com}٪ · ${ref}`, [["5204", com, 0], ["2102", 0, com]], Date.now(), "عمولة"); }
   items.forEach((x) => x.p && mv(si, x.p, "بيع", -x.u, ref));
+  if (ch === "pos") (STORES[si].posInv = STORES[si].posInv || []).unshift({ si, no: +String(ref).replace("#", ""), at: Date.now(), name: "عميل نقدي", items: items.map((x) => ({ name: x.name, q: x.q, sum: x.sum, c: x.c })), total, fee: 0, mode: "pos", src: "pos", pay: method === "cash" ? "cash" : "mada", status: "paid" });
 }
 const bal = (si, a) => jr(si).reduce((s, e) => s + e.lines.filter((l) => l[0] === a).reduce((x, l) => x + l[1] - l[2], 0), 0);
 const sgn = (t) => (t === "a" || t === "x" ? 1 : -1);
@@ -1670,21 +1685,25 @@ const sgn = (t) => (t === "a" || t === "x" ? 1 : -1);
 // ===== تبويب الطلبات =====
 const OST = ["جديد", "قيد التجهيز", "مع المندوب / جاهز", "مكتمل"];
 let ordF = "all"; const openC = new Set();
-const otype = (o) => o.mode === "pickup" ? { k: "pick", t: "استلام من البقالة", c: "ot-pick" } : o.dlv ? { k: o.dlv.id, t: "توصيل عبر تطبيق ", g: o.dlv.name, c: "ot-" + o.dlv.id } : { k: "own", t: "توصيل بمندوب البقالة", c: "ot-own" };
-const otag = (o) => { const t = otype(o); return `<span class="otag ${t.c}">${ic(t.k === "pick" ? "store" : "bike")}${esc(t.t)}${t.g ? `<b class="gname">${esc(t.g)}</b>` : ""}</span>`; };
-function invSheet(o) { const st = STORES[o.si], t = otype(o), df = o.dlv ? o.dlv.fee : o.mode === "pickup" ? 0 : (o.fee ?? st.fee), rw = (l, v, x = "") => `<div class="row" style="justify-content:space-between;padding:5px 0;${x}"><span>${l}</span><b>${v}</b></div>`;
-  openSheet(`<div class="receipt inv"><div class="invbc">${eanSvg(ean("2" + String(o.no).padStart(11, "0")))}</div><h3 id="shT" style="text-align:center">${esc(st.name)}</h3><div class="invhd"><div><span>فاتورة ضريبية مبسّطة</span></div><div><span>رقم الطلب</span><b dir="ltr">#${o.no}</b></div><div><span>التاريخ</span><b>${new Date(o.at).toLocaleString("ar-SA", { dateStyle: "medium", timeStyle: "short" })}</b></div><div><span>الرقم الضريبي</span><b dir="ltr">${esc(st.vatNo || "")}</b></div></div>
-  <div class="invmeta"><div><small>مصدر الطلب</small><span class="otag ot-app">${ic("phone")}تطبيق بقالتي</span></div><div><small>نوع الطلب</small>${otag(o)}</div></div>
-  <div class="s" style="margin:6px 0">العميل: <b>${esc(o.name || "عميل")}</b>${o.mode !== "pickup" ? " · " + esc(o.addr || "") : ""}${o.drv ? "<br>المندوب: " + esc(o.drv) : ""}</div>
-  <div class="tbl"><table><thead><tr><th>الصنف</th><th>الكمية</th><th>المبلغ</th></tr></thead><tbody>${o.items.map((l) => `<tr><td>${esc(l.name)}</td><td>${N(l.q)}</td><td>${SAR(l.sum)}</td></tr>`).join("")}</tbody></table></div>
-  ${rw(o.mode === "pickup" ? "رسوم التوصيل (استلام من البقالة)" : "رسوم التوصيل" + (o.dlv ? " — تطبيق " + esc(o.dlv.name) : " — مندوب البقالة"), SAR(df))}${rw("طريقة الدفع", { cash: "نقدًا", mada: "مدى", apple: "Apple Pay" }[o.pay] || esc(o.pay || ""))}${rw("الإجمالي شامل الضريبة", SAR(o.total), "font-size:16px;border-top:1px dashed var(--line);margin-top:4px")}
+const otype = (o) => o.src === "pos" ? { k: "pos", t: "بيع مباشر — نقطة البيع", c: "ot-pos" } : o.mode === "pickup" ? { k: "pick", t: "استلام من البقالة", c: "ot-pick" } : o.dlv ? { k: o.dlv.id, t: "توصيل عبر تطبيق ", g: o.dlv.name, c: "ot-" + o.dlv.id } : { k: "own", t: "توصيل بمندوب البقالة", c: "ot-own" };
+const otag = (o) => { const t = otype(o); return `<span class="otag ${t.c}">${ic(t.k === "pick" || t.k === "pos" ? "store" : "bike")}${esc(t.t)}${t.g ? `<b class="gname">${esc(t.g)}</b>` : ""}</span>`; };
+function invSheet(o) { const st = STORES[o.si], pos = o.src === "pos", df = pos ? 0 : o.dlv ? o.dlv.fee : o.mode === "pickup" ? 0 : (o.fee ?? st.fee), rw = (l, v, x = "") => `<div class="row" style="justify-content:space-between;gap:10px;padding:4px 0;${x}"><span>${l}</span><b style="white-space:nowrap">${v}</b></div>`;
+  const it = o.items.reduce((a, l) => a + l.sum, 0), disc = Math.max(0, r2(it + df - o.total)), after = o.total, before = after / 1.15, vat = after - before, S0 = STN[invSt(o)];
+  openSheet(`<div class="receipt inv"><div class="invbc">${eanSvg(ean("2" + String(o.no).padStart(11, "0")))}</div><h3 id="shT" style="text-align:center">${esc(st.name)}</h3><div class="invhd"><div><span>فاتورة ضريبية مبسّطة</span></div><div><span>رقم ${pos ? "الفاتورة" : "الطلب"}</span><b dir="ltr">#${o.no}</b></div><div><span>التاريخ</span><b>${new Date(o.at).toLocaleString("ar-SA", { dateStyle: "medium", timeStyle: "short" })}</b></div><div><span>الرقم الضريبي</span><b dir="ltr">${esc(st.vatNo || "")}</b></div></div>
+  <div class="invmeta"><div><small>مصدر الطلب</small><span class="otag ot-app">${ic(pos ? "store" : "phone")}${pos ? "نقطة البيع" : "تطبيق بقالتي"}</span></div><div><small>نوع الطلب</small>${otag(o)}</div><div><small>الحالة</small><span class="pill ${S0[1]}">${S0[0]}</span></div></div>
+  <div class="s" style="margin:6px 0">العميل: <b>${esc(o.name || "عميل")}</b>${!pos && o.mode !== "pickup" && o.addr ? " · " + esc(o.addr) : ""}${o.drv ? "<br>المندوب: " + esc(o.drv) : ""}</div>
+  <div class="tbl invt"><table><colgroup><col><col style="width:56px"><col style="width:86px"></colgroup><thead><tr><th>الصنف</th><th>الكمية</th><th>المبلغ</th></tr></thead><tbody>${o.items.map((l) => `<tr><td>${esc(l.name)}</td><td>${N(l.q)}</td><td>${SAR(l.sum)}</td></tr>`).join("")}</tbody></table></div>
+  <div class="invsum">${rw("إجمالي الأصناف", SAR(it))}${pos ? "" : rw(o.mode === "pickup" ? "رسوم التوصيل (استلام)" : "رسوم التوصيل" + (o.dlv ? " — تطبيق " + esc(o.dlv.name) : " — مندوب البقالة"), SAR(df))}${disc ? rw("الخصم", "− " + SAR(disc)) : ""}
+  ${rw("الإجمالي قبل الضريبة", SAR(before), "border-top:1px dashed var(--line);margin-top:4px;padding-top:7px")}${rw("ضريبة القيمة المضافة ١٥٪", SAR(vat))}${rw("الإجمالي بعد الضريبة", SAR(after), "font-size:16px;border-top:1px dashed var(--line);margin-top:4px;padding-top:7px")}${rw("طريقة الدفع", PAYN[o.pay] || esc(o.pay || ""))}</div>
   <div class="pill p-warn" style="justify-content:center;margin-top:10px;display:flex">فاتورة تجريبية — ليست فاتورة ضريبية فعلية</div><div class="invqr">${QR_SVG}<small>امسح للتحقق من الفاتورة</small></div><button class="btn w mt" id="invX">إغلاق</button></div>`, (el) => { el.querySelector("#invX").onclick = closeSheet; }); }
+const PAYN = { cash: "نقدًا", mada: "مدى", apple: "Apple Pay", stc: "STC Pay", bank: "بطاقة", credit: "آجل" };
+const STN = { paid: ["مدفوعة", "p-ok"], due: ["آجل — غير محصّلة", "p-warn"], open: ["قيد التنفيذ", "p-info"], ret: ["مسترجعة", "p-bad"], cancel: ["ملغاة", "p-bad"] };
+const invSt = (o) => o.status || (o.cancel ? "cancel" : o.refund ? "ret" : o.stage < 3 ? "open" : "paid");
 function renderOrd() {
   const st = S(), os = orders.filter((o) => o.si === cur), drivers = st.team.filter((m) => m.r === "driver" && !m.off);
   const typs = [["all", "الكل", ""], ["own", "توصيل البقالة", "ot-own"], ...PLAT.partners.map((p) => [p.id, "عبر " + p.name, "ot-" + p.id]), ["pick", "استلام", "ot-pick"]];
   const cntT = (k) => os.filter((o) => !o.cancel && (k === "all" || otype(o).k === k)).length;
   const col = (k) => os.filter((o) => !o.cancel && o.stage === k && (ordF === "all" || otype(o).k === ordF));
-  const cust = Object.values(os.reduce((m, o) => { const k = o.name || "عميل"; (m[k] = m[k] || { n: k, c: 0, t: 0, last: 0 }); m[k].c++; m[k].t += o.total; m[k].last = Math.max(m[k].last, o.at); return m; }, {})).sort((a, b) => b.t - a.t);
   $("#o-ord").innerHTML = `<div class="head"><div><h1>إدارة الطلبات</h1><div class="sub">طلبات التطبيق من الاستلام حتى التسليم</div></div></div>
   <div class="grid g4">${[["جديدة", col(0).length], ["قيد التجهيز", col(1).length], ["مع المندوب", col(2).length], ["ملغاة", os.filter((o) => o.cancel).length]].map(([l, v]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${N(v)}</div></div>`).join("")}</div>
   <div class="card mt"><h2>حسب نوع الطلب</h2><div class="fchips" style="padding:0">${typs.map(([k, l, c]) => `<button class="fchip ${ordF === k ? "on" : ""}" aria-pressed="${ordF === k}" data-of="${k}">${c ? `<i class="odot ${c}"></i>` : ""}${l} <b>${N(cntT(k))}</b></button>`).join("")}</div></div>
@@ -1693,8 +1712,7 @@ function renderOrd() {
     <div class="s">${o.items.map((l) => `${N(l.q)}× ${esc(l.name)}`).join("، ")}</div>
     <div class="row" style="gap:6px;flex-wrap:wrap">${otag(o)}<span class="otag ot-app">${ic("phone")}تطبيق بقالتي</span>${o.dlv ? `<small class="muted">رسوم ${SAR(o.dlv.fee)}</small>` : ""}</div><div class="s">${o.mode === "pickup" ? "يستلمه العميل من البقالة" : "العنوان: " + esc(o.addr || "")} · ${{ cash: "نقدًا", mada: "مدى", apple: "Apple Pay" }[o.pay] || o.pay}</div>
     ${k < 3 ? `<div class="acts">${k === 1 && o.mode !== "pickup" && !o.dlv ? `<select class="sel" data-drv="${o.no}" aria-label="المندوب"><option value="">اختر المندوب</option>${drivers.map((m) => `<option ${o.drv === m.n ? "selected" : ""}>${esc(m.n)}</option>`).join("")}</select>` : ""}
-      <button class="btn sm" data-oadv2="${o.no}">${["قبول وتجهيز", o.mode === "pickup" ? "جاهز للاستلام" : o.dlv ? (o.drv ? "سلّم لمندوب " + esc(o.dlv.name) : "طلب مندوب من " + esc(o.dlv.name)) : "سلّم للمندوب", "تم التسليم"][k]}</button>${o.dlv && o.drv && k === 1 ? `<span class="s" style="width:100%">${ic("bike")} ${esc(o.drv)} في الطريق للبقالة</span>` : ""}<button class="btn sm ghost" data-oinv="${o.no}">الفاتورة</button><button class="btn sm ghost" data-ocan="${o.no}">إلغاء</button></div>` : `<div class="s">${o.drv ? "المندوب: " + esc(o.drv) : ""}</div><button class="btn sm ghost" data-oinv="${o.no}">الفاتورة</button><button class="btn sm ghost" data-oret="${o.no}">مرتجع</button>`}</div>`).join("") || '<p class="muted" style="font-size:12.5px">لا طلبات</p>'}</div>`).join("")}</div>
-  <div class="card mt"><h2>العملاء</h2><div class="tbl"><table><thead><tr><th>العميل</th><th>الطلبات</th><th>إجمالي المشتريات</th><th>آخر طلب</th></tr></thead><tbody>${cust.map((c) => `<tr><td><b>${esc(c.n)}</b></td><td>${N(c.c)}</td><td>${SAR(c.t)}</td><td class="muted">${new Date(c.last).toLocaleDateString("ar-SA", { day: "numeric", month: "short" })}</td></tr>`).join("") || '<tr><td colspan="4" class="muted">لا عملاء بعد</td></tr>'}</tbody></table></div></div>`;
+      <button class="btn sm" data-oadv2="${o.no}">${["قبول وتجهيز", o.mode === "pickup" ? "جاهز للاستلام" : o.dlv ? (o.drv ? "سلّم لمندوب " + esc(o.dlv.name) : "طلب مندوب من " + esc(o.dlv.name)) : "سلّم للمندوب", "تم التسليم"][k]}</button>${o.dlv && o.drv && k === 1 ? `<span class="s" style="width:100%">${ic("bike")} ${esc(o.drv)} في الطريق للبقالة</span>` : ""}<button class="btn sm ghost" data-oinv="${o.no}">الفاتورة</button><button class="btn sm ghost" data-ocan="${o.no}">إلغاء</button></div>` : `<div class="s">${o.drv ? "المندوب: " + esc(o.drv) : ""}</div><button class="btn sm ghost" data-oinv="${o.no}">الفاتورة</button><button class="btn sm ghost" data-oret="${o.no}">مرتجع</button>`}</div>`).join("") || '<p class="muted" style="font-size:12.5px">لا طلبات</p>'}</div>`).join("")}</div>`;
 }
 $("#o-ord").addEventListener("click", (e) => { const kf = e.target.closest("[data-kf]"); if (kf && (kf.classList.contains("kfold") || !e.target.closest("button,select"))) { const n = +kf.dataset.kf; openC.has(n) ? openC.delete(n) : openC.add(n); return renderOrd(); }
   const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
@@ -1841,6 +1859,109 @@ $("#o-sup").addEventListener("click", (e) => { const b = e.target.closest("[data
 const actCard = () => `<div class="card mt"><h2>سجل النشاط</h2><div class="list">${ACT.slice(0, 25).map((a) => `<div class="bl"><div style="flex:1"><div class="t">${esc(a.t)}</div><div class="s">${esc(a.who)}</div></div><small class="muted">${new Date(a.at).toLocaleTimeString("ar-SA", { hour: "numeric", minute: "2-digit" })}</small></div>`).join("") || '<p class="muted">لا نشاط بعد.</p>'}</div></div>`;
 STORES.forEach((st, i) => { const c = cur; cur = i; P = DATA[i]; sups(); jr(i); cur = c; P = DATA[cur]; });
 
+// ===== الدفعة ٤: صفحة العملاء وصفحة الفواتير =====
+const CNAMES = [["سارة العتيبي", "0551234567"], ["محمد القحطاني", "0503345120"], ["نورة الشهري", "0544812093"], ["عبدالله الدوسري", "0567120984"], ["ريم الحربي", "0532209871"], ["فهد المطيري", "0598812234"], ["هند الزهراني", "0551908762"], ["خالد الغامدي", "0509981123"], ["لمى السبيعي", "0541276650"], ["تركي العنزي", "0566123098"], ["أمل الشمري", "0533490012"], ["سلطان البقمي", "0592213455"], ["منيرة العسيري", "0558821190"], ["يوسف الرشيدي", "0506672214"]];
+const PHN = Object.fromEntries(CNAMES);
+const rng = (s) => () => ((s = (s * 9301 + 49297) % 233280) / 233280);
+// أرشيف فواتير سابقة تجريبي لكل بقالة (لا يدخل في الطلبات ولا القيود)
+function invHist(si) {
+  const st = STORES[si]; if (st.invH) return st.invH; const Rn = rng(1234 + si * 77), ps = DATA[si], H = [];
+  for (let i = 0; i < 40; i++) {
+    const pos = Rn() < 0.38, at = TODAY - Math.floor(Rn() * 75) * DAY + Math.floor(8 + Rn() * 14) * 36e5;
+    const c = pos && Rn() < 0.5 ? ["عميل نقدي", ""] : CNAMES[Math.floor(Math.pow(Rn(), 1.6) * CNAMES.length)];
+    const items = Array.from({ length: 1 + Math.floor(Rn() * 4) }, () => { const p = ps[Math.floor(Rn() * ps.length)], q = 1 + Math.floor(Rn() * 3); return { name: p.name, q, sum: r2(p.price * q), c: p.cost * q }; });
+    let mode = "pos", dlv = null, fee = 0, r = Rn();
+    if (!pos) { if (r < 0.2) mode = "pickup"; else { mode = "delivery"; if (r < 0.45 || st.ownDelivery === false) { const pt = PLAT.partners[Math.floor(Rn() * 3)]; fee = Math.round((pt.base + pt.perKm * st.km) * 2) / 2; dlv = { id: pt.id, name: pt.name, fee }; } else fee = st.fee; } }
+    const pr = Rn(), pay = pr < 0.35 ? "cash" : pr < 0.68 ? "mada" : pr < (c[0] === "عميل نقدي" ? 1 : 0.8) ? "apple" : "credit", sr = Rn();
+    H.push({ si, no: pos ? 2300 + i : 700 + i, at, name: c[0], phone: c[1], items, fee, mode, dlv, drv: dlv ? dlv.name + " · سعد" : "", addr: "حي " + st.district, src: pos ? "pos" : "app", pay, total: r2(items.reduce((a, l) => a + l.sum, 0) + fee), status: pay === "credit" ? (sr < 0.6 ? "due" : "paid") : sr < 0.05 ? "ret" : sr < 0.09 ? "cancel" : "paid" });
+  }
+  return (st.invH = H.sort((a, b) => b.at - a.at));
+}
+const allInv = (si) => [...orders.filter((o) => o.si === si).map((o) => ({ ...o, src: "app", phone: o.phone || PHN[o.name] || "" })), ...(STORES[si].posInv || []), ...invHist(si)].sort((a, b) => b.at - a.at);
+const TLBL = (k) => ({ own: "توصيل البقالة", pick: "استلام", pos: "نقطة البيع" }[k] || "عبر " + (PLAT.partners.find((p) => p.id === k) || { name: k }).name);
+const dshort = (t) => new Date(t).toLocaleDateString("ar-SA", { day: "numeric", month: "short" });
+const ago = (t) => { const d = Math.floor((Date.now() - t) / DAY); return d <= 0 ? "اليوم" : d === 1 ? "أمس" : "منذ " + N(d) + " يوم"; };
+
+// ---------- العملاء ----------
+const cF = { q: "", seg: "all", type: "all", sort: "t" };
+const SEGS = { vip: ["VIP", "p-ok"], loyal: ["دائم", "p-info"], new: ["جديد", "p-info"], idle: ["خامل", "p-warn"], reg: ["عادي", ""] };
+function custs(si) {
+  const m = {}; allInv(si).filter((o) => invSt(o) !== "cancel" && o.name && !["عميل", "عميل نقدي"].includes(o.name)).forEach((o) => {
+    const c = (m[o.name] = m[o.name] || { n: o.name, ph: o.phone || "", c: 0, t: 0, last: 0, first: Infinity, due: 0, ty: {} });
+    c.c++; c.t += o.total; c.last = Math.max(c.last, o.at); c.first = Math.min(c.first, o.at); if (invSt(o) === "due") c.due += o.total; const k = otype(o).k; c.ty[k] = (c.ty[k] || 0) + 1; });
+  const L = Object.values(m), ts = L.map((c) => c.t).sort((a, b) => b - a), vipT = ts[Math.max(0, Math.ceil(ts.length * 0.2) - 1)] || Infinity;
+  L.forEach((c) => { c.avg = c.t / c.c; c.pref = Object.entries(c.ty).sort((a, b) => b[1] - a[1])[0][0]; const idle = (Date.now() - c.last) / DAY > 30;
+    c.seg = c.t >= vipT && c.c >= 3 && !idle ? "vip" : idle ? "idle" : c.c >= 4 ? "loyal" : (Date.now() - c.first) / DAY <= 21 ? "new" : "reg"; });
+  return L;
+}
+function custList() {
+  const q = cF.q.trim(), L = custs(cur).filter((c) => (cF.seg === "all" || (cF.seg === "due" ? c.due > 0 : c.seg === cF.seg)) && (!q || c.n.includes(q) || c.ph.includes(q))
+    && (cF.type === "all" || (cF.type === "dlv" ? Object.keys(c.ty).some((k) => k !== "pick" && k !== "pos") : c.ty[cF.type])));
+  const S2 = { t: (a, b) => b.t - a.t, c: (a, b) => b.c - a.c || b.t - a.t, last: (a, b) => b.last - a.last, idle: (a, b) => a.last - b.last, avg: (a, b) => b.avg - a.avg, n: (a, b) => a.n.localeCompare(b.n, "ar") };
+  return L.sort(S2[cF.sort]);
+}
+function custRes() {
+  const L = custList(); $("#custRes").innerHTML = `<div class="tbl"><table><thead><tr><th>العميل</th><th>التصنيف</th><th>الطلبات</th><th>إجمالي المشتريات</th><th>متوسط الطلب</th><th>آخر طلب</th><th>الطريقة المفضّلة</th><th>مستحقات آجلة</th><th></th></tr></thead><tbody>${L.map((c) => `<tr><td><b>${esc(c.n)}</b>${c.ph ? `<small class="muted" dir="ltr" style="display:block">${c.ph}</small>` : ""}</td><td><span class="pill ${SEGS[c.seg][1]}">${SEGS[c.seg][0]}</span></td><td>${N(c.c)}</td><td><b>${SAR(c.t)}</b></td><td>${SAR(c.avg)}</td><td>${dshort(c.last)}<small class="muted" style="display:block">${ago(c.last)}</small></td><td>${TLBL(c.pref)}</td><td>${c.due ? `<b class="gl">${SAR(c.due)}</b>` : '<span class="muted">—</span>'}</td><td><button class="btn sm ghost" data-cinv="${esc(c.n)}">الفواتير</button></td></tr>`).join("") || '<tr><td colspan="9" class="muted">لا نتائج</td></tr>'}</tbody></table></div><p class="muted" style="font-size:12px;margin:8px 2px 0">${N(L.length)} عميل</p>`;
+}
+function renderCust() {
+  const A = custs(cur), cnt = (k) => k === "all" ? A.length : k === "due" ? A.filter((c) => c.due > 0).length : A.filter((c) => c.seg === k).length, tot = A.reduce((a, c) => a + c.t, 0), n = A.reduce((a, c) => a + c.c, 0);
+  $("#o-cust").innerHTML = `<div class="head"><div><h1>العملاء</h1><div class="sub">تصنيف العملاء وفرزهم حسب الإنفاق والنشاط وطريقة الطلب</div></div></div>
+  <div class="grid g4">${[["عدد العملاء", N(A.length)], ["عملاء VIP", N(cnt("vip"))], ["متوسط قيمة الطلب", SAR(n ? tot / n : 0)], ["مستحقات آجلة", SAR(A.reduce((a, c) => a + c.due, 0))]].map(([l, v]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("")}</div>
+  <div class="card mt"><h2>التصنيف والتصفية</h2><div class="fchips" style="padding:0">${[["all", "الكل"], ["vip", "VIP"], ["loyal", "دائم"], ["new", "جديد"], ["idle", "خامل"], ["reg", "عادي"], ["due", "عليه مستحقات"]].map(([k, l]) => `<button class="fchip ${cF.seg === k ? "on" : ""}" aria-pressed="${cF.seg === k}" data-cs="${k}">${l} <b>${N(cnt(k))}</b></button>`).join("")}</div>
+    <div class="ffl mt"><input class="inp" id="cq" placeholder="بحث بالاسم أو الجوال" value="${esc(cF.q)}" aria-label="بحث العملاء">
+    <label>طريقة الطلب<select class="sel" id="ctype">${[["all", "الكل"], ["dlv", "توصيل"], ["own", "توصيل البقالة"], ...PLAT.partners.map((p) => [p.id, "عبر " + p.name]), ["pick", "استلام"], ["pos", "نقطة البيع"]].map(([k, l]) => `<option value="${k}" ${cF.type === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+    <label>الفرز<select class="sel" id="csort">${[["t", "الأعلى إنفاقًا"], ["c", "الأكثر طلبات"], ["avg", "أعلى متوسط طلب"], ["last", "الأحدث نشاطًا"], ["idle", "الأقدم نشاطًا"], ["n", "الاسم"]].map(([k, l]) => `<option value="${k}" ${cF.sort === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+    <button class="btn sm ghost" id="cCsv">تصدير CSV</button></div>
+    <p class="muted" style="font-size:11.5px;margin:8px 2px 0">VIP: أعلى ٢٠٪ إنفاقًا مع ٣ طلبات فأكثر · دائم: ٤ طلبات فأكثر · جديد: أول طلب خلال ٢١ يومًا · خامل: لا طلبات منذ ٣٠ يومًا</p></div>
+  <div class="card mt" id="custRes"></div>`; custRes();
+}
+$("#o-cust").addEventListener("input", (e) => { if (e.target.id === "cq") { cF.q = e.target.value; custRes(); } });
+$("#o-cust").addEventListener("change", (e) => { if (e.target.id === "ctype") cF.type = e.target.value; else if (e.target.id === "csort") cF.sort = e.target.value; else return; custRes(); });
+$("#o-cust").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.cs) { cF.seg = b.dataset.cs; return renderCust(); }
+  if (b.dataset.cinv) { Object.assign(iF, { cust: b.dataset.cinv, q: "" }); $('#ownerTabs [data-o="inv"]').click(); return renderInv(); }
+  if (b.id === "cCsv") saveCsv(`customers-${S().id}.csv`, [["العميل", "الجوال", "التصنيف", "الطلبات", "الإجمالي", "المتوسط", "آخر طلب", "المفضّلة", "مستحقات"], ...custList().map((c) => [c.n, c.ph, SEGS[c.seg][0], c.c, r2(c.t), r2(c.avg), new Date(c.last).toISOString().slice(0, 10), TLBL(c.pref), r2(c.due)])]); });
+
+// ---------- الفواتير ----------
+const iF = { q: "", src: "all", type: "all", st: "all", pay: "all", per: "all", sort: "new", grp: "none", cust: "" }; let invL = [];
+function invList() {
+  const q = iF.q.trim(), from = iF.per === "all" ? 0 : Date.now() - +iF.per * DAY;
+  const L = allInv(cur).filter((o) => (iF.src === "all" || o.src === iF.src) && (iF.type === "all" || otype(o).k === iF.type) && (iF.st === "all" || invSt(o) === iF.st) && (iF.pay === "all" || o.pay === iF.pay) && o.at >= from && (!iF.cust || o.name === iF.cust) && (!q || String(o.no).includes(q.replace("#", "")) || (o.name || "").includes(q)));
+  const S2 = { new: (a, b) => b.at - a.at, old: (a, b) => a.at - b.at, hi: (a, b) => b.total - a.total, lo: (a, b) => a.total - b.total };
+  return L.sort(S2[iF.sort]);
+}
+const GK = { type: (o) => TLBL(otype(o).k), st: (o) => STN[invSt(o)][0], pay: (o) => PAYN[o.pay] || o.pay, src: (o) => (o.src === "pos" ? "نقطة البيع" : "تطبيق بقالتي"), cust: (o) => o.name || "—", day: (o) => new Date(o.at).toLocaleDateString("ar-SA", { weekday: "long", day: "numeric", month: "long" }) };
+function invRes() {
+  invL = invList(); const live = invL.filter((o) => invSt(o) !== "cancel"), tot = live.reduce((a, o) => a + o.total, 0), un = invL.filter((o) => ["due", "open"].includes(invSt(o))).reduce((a, o) => a + o.total, 0);
+  const row = (o) => `<tr><td dir="ltr"><b>#${o.no}</b></td><td>${dshort(o.at)}<small class="muted" style="display:block">${new Date(o.at).toLocaleTimeString("ar-SA", { hour: "numeric", minute: "2-digit" })}</small></td><td>${esc(o.name || "—")}</td><td>${o.src === "pos" ? "نقطة البيع" : "التطبيق"}</td><td>${otag(o)}</td><td>${PAYN[o.pay] || esc(o.pay || "")}</td><td><span class="pill ${STN[invSt(o)][1]}">${STN[invSt(o)][0]}</span></td><td>${SAR(o.total / 1.15)}</td><td>${SAR(o.total - o.total / 1.15)}</td><td><b>${SAR(o.total)}</b></td><td><button class="btn sm ghost" data-iv="${invL.indexOf(o)}">عرض</button></td></tr>`;
+  let body;
+  if (iF.grp === "none") body = invL.map(row).join("");
+  else { const G = {}; invL.forEach((o) => (G[GK[iF.grp](o)] = G[GK[iF.grp](o)] || []).push(o)); body = Object.entries(G).map(([g, L]) => `<tr class="grp"><td colspan="11"><b>${esc(g)}</b> <span class="muted">· ${N(L.length)} فاتورة · ${SAR(L.filter((o) => invSt(o) !== "cancel").reduce((a, o) => a + o.total, 0))}</span></td></tr>${L.map(row).join("")}`).join(""); }
+  $("#invRes").innerHTML = `<div class="grid g4">${[["عدد الفواتير", N(invL.length)], ["الإجمالي بعد الضريبة", SAR(tot)], ["ضريبة القيمة المضافة", SAR(tot - tot / 1.15)], ["غير محصّلة", SAR(un)]].map(([l, v]) => `<div class="card kpi"><div class="l">${l}</div><div class="v">${v}</div></div>`).join("")}</div>
+  <div class="card mt"><div class="tbl"><table><thead><tr><th>الرقم</th><th>التاريخ</th><th>العميل</th><th>المصدر</th><th>النوع</th><th>الدفع</th><th>الحالة</th><th>قبل الضريبة</th><th>الضريبة</th><th>الإجمالي</th><th></th></tr></thead><tbody>${body || '<tr><td colspan="11" class="muted">لا فواتير مطابقة</td></tr>'}</tbody></table></div></div>`;
+}
+function renderInv() {
+  const A = allInv(cur), sel = (id, k, opts) => `<select class="sel" id="${id}">${opts.map(([v, l]) => `<option value="${v}" ${iF[k] === v ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+  $("#o-inv").innerHTML = `<div class="head"><div><h1>الفواتير</h1><div class="sub">كل فواتير التطبيق ونقطة البيع في مكان واحد</div></div></div>
+  <div class="card"><h2>الفرز والتصفية والتصنيف</h2><div class="fchips" style="padding:0">${[["all", "الكل"], ["app", "التطبيق"], ["pos", "نقطة البيع"]].map(([k, l]) => `<button class="fchip ${iF.src === k ? "on" : ""}" aria-pressed="${iF.src === k}" data-is="${k}">${l} <b>${N(k === "all" ? A.length : A.filter((o) => o.src === k).length)}</b></button>`).join("")}${iF.cust ? `<button class="fchip on" data-icx="1">العميل: ${esc(iF.cust)} ✕</button>` : ""}</div>
+  <div class="ffl mt"><input class="inp" id="iq" placeholder="بحث برقم الفاتورة أو اسم العميل" value="${esc(iF.q)}" aria-label="بحث الفواتير">
+  <label>النوع${sel("itype", "type", [["all", "الكل"], ["own", "توصيل البقالة"], ...PLAT.partners.map((p) => [p.id, "عبر " + p.name]), ["pick", "استلام"], ["pos", "نقطة البيع"]])}</label>
+  <label>الحالة${sel("ist", "st", [["all", "الكل"], ...Object.entries(STN).map(([k, v]) => [k, v[0]])])}</label>
+  <label>الدفع${sel("ipay", "pay", [["all", "الكل"], ["cash", "نقدًا"], ["mada", "مدى"], ["apple", "Apple Pay"], ["credit", "آجل"]])}</label>
+  <label>الفترة${sel("iper", "per", [["all", "الكل"], ["1", "اليوم"], ["7", "٧ أيام"], ["30", "٣٠ يومًا"], ["90", "٩٠ يومًا"]])}</label>
+  <label>الفرز${sel("isort", "sort", [["new", "الأحدث"], ["old", "الأقدم"], ["hi", "الأعلى قيمة"], ["lo", "الأقل قيمة"]])}</label>
+  <label>التصنيف حسب${sel("igrp", "grp", [["none", "بدون"], ["type", "نوع الطلب"], ["st", "الحالة"], ["pay", "طريقة الدفع"], ["src", "المصدر"], ["cust", "العميل"], ["day", "اليوم"]])}</label>
+  <button class="btn sm ghost" id="iCsv">تصدير CSV</button></div></div>
+  <div class="mt" id="invRes"></div>`; invRes();
+}
+const IMAP = { itype: "type", ist: "st", ipay: "pay", iper: "per", isort: "sort", igrp: "grp" };
+$("#o-inv").addEventListener("input", (e) => { if (e.target.id === "iq") { iF.q = e.target.value; invRes(); } });
+$("#o-inv").addEventListener("change", (e) => { const k = IMAP[e.target.id]; if (!k) return; iF[k] = e.target.value; invRes(); });
+$("#o-inv").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.is) { iF.src = b.dataset.is; return renderInv(); }
+  if (b.dataset.icx) { iF.cust = ""; return renderInv(); }
+  if (b.dataset.iv) return invSheet(invL[+b.dataset.iv]);
+  if (b.id === "iCsv") saveCsv(`invoices-${S().id}.csv`, [["الرقم", "التاريخ", "العميل", "المصدر", "النوع", "الدفع", "الحالة", "قبل الضريبة", "الضريبة", "الإجمالي"], ...invL.map((o) => [o.no, new Date(o.at).toISOString().slice(0, 16).replace("T", " "), o.name || "", o.src === "pos" ? "نقطة البيع" : "التطبيق", TLBL(otype(o).k), PAYN[o.pay] || o.pay, STN[invSt(o)][0], r2(o.total / 1.15), r2(o.total - o.total / 1.15), r2(o.total)])]); });
 const fitPhone = () => document.documentElement.style.setProperty("--pz", innerWidth > 900 ? Math.min(1, Math.max(0.6, (innerHeight - 110) / 866)).toFixed(3) : 1);
 addEventListener("resize", fitPhone); fitPhone();
 renderOwner(); fitTop(); draw(true);
