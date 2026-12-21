@@ -544,6 +544,14 @@ body>.adpop{position:fixed}
 .pmb{display:inline-flex;align-items:center;justify-content:center;height:20px;min-width:52px;padding:0 6px;border-radius:5px;font-style:normal;font-weight:800;font-size:11px;letter-spacing:.01em;font-family:system-ui,sans-serif;direction:ltr}
 .acct{background:#1F2328;color:#fff;border-radius:12px;padding:10px 12px;display:grid;gap:4px;font-size:12.5px}.acct div{display:flex;justify-content:space-between;gap:8px}.acct span{opacity:.65}.acct small{opacity:.55;font-size:10.5px}
 .btn.issue{background:#1a9e55;color:#fff;border-color:#1a9e55}
+.pcash{grid-template-columns:repeat(auto-fill,88px);gap:10px}.pms{grid-template-columns:repeat(auto-fill,88px);gap:10px}
+.pt{width:88px;height:78px;border:0!important;background:#fff;border-radius:14px;box-shadow:0 2px 10px rgba(31,35,40,.12);padding:6px 4px!important;display:flex!important;flex-direction:column;align-items:center!important;justify-content:center;gap:6px;font:inherit;font-size:11px!important;font-weight:600;cursor:pointer;text-align:center;line-height:1.2}
+.pt i{font-style:normal;font-size:20px}.pt.on{box-shadow:0 0 0 2.5px #1F2328,0 4px 14px rgba(31,35,40,.2)!important;background:#FFFBE6}.pt:hover{box-shadow:0 4px 14px rgba(31,35,40,.18)}
+.pm.pt .pmb{min-width:44px;height:18px;font-size:10px;padding:0 4px}.pm.pt em{top:3px;left:3px}
+.premb{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.premb>div{border-radius:14px;padding:10px 12px;box-shadow:0 2px 10px rgba(31,35,40,.1);background:#fff;display:flex;flex-direction:column;gap:2px}
+.premb span{font-size:12px;opacity:.7}.premb b{font-size:18px}.premb .rm{background:#FFF1F1}.premb .rm b{color:#d33;font-size:22px}
+.prtb{margin-top:10px;background:#1F2328;color:#FFD200}
+@media print{body *{visibility:hidden!important}#sheet,#sheet .inv,#sheet .inv *{visibility:visible!important}#sheet{position:absolute;inset:0;background:#fff}#sheet .inv{position:absolute;top:0;right:0;left:0;margin:auto;box-shadow:none}#sheet .prtb,#sheet .grab{display:none}}
 </style>
 </head>
 <body>
@@ -2232,7 +2240,7 @@ const PAYS = [["cash", "نقدًا"], ["mada", "مدى / بطاقة"], ["apple",
 function renderBill() { fillDL(); renderReg(); const T = posTot(), rw = (l, v, c = "") => `<div class="total ${c}"><span>${l}</span><span>${v}</span></div>`;
   const ch = payM === "cash" && +cashIn ? +cashIn - T.net : null;
   $("#bill").innerHTML = `<div class="bhead"><h2>فاتورة <span dir="ltr">#${receiptNo + 1}</span></h2><span class="muted" style="font-size:12px">${esc(S().name)}</span></div>
-  ${lastInv ? `<div class="lastinv">آخر فاتورة <b dir="ltr">#${lastInv.no}</b> · ${SAR(lastInv.total)}${lastInv.change ? ` · الباقي للعميل <b>${SAR(lastInv.change)}</b>` : ""} <button class="btn sm ghost" data-reinv="1">عرض وطباعة</button></div>` : ""}
+  ${lastInv ? `<div class="lastinv">آخر فاتورة <b dir="ltr">#${lastInv.no}</b> · ${SAR(lastInv.total)}${lastInv.change ? ` · الباقي للعميل <b>${SAR(lastInv.change)}</b>` : ""} <button class="btn sm ghost" data-reinv="1">🖨️ عرض وطباعة</button></div>` : ""}
   ${regMode ? (bill.length ? `<div class="regsum">${N(bill.length)} أصناف · ${N(bill.reduce((x, l) => x + l.q, 0))} قطعة</div>` : `<p class="muted">السجل فارغ — امسح أول منتج.</p>`) : bill.length ? `<div class="list">${bill.map((l, i) => { const { p, o } = byKey[l.key], off = o.orig > o.price; return `<div class="bl">${img(p)}<div style="flex:1;min-width:0"><div class="t">${esc(p.name)}</div>
     <div class="s">${o.units > 1 ? esc(o.label) + " · " : ""}${off ? `<s>${SAR(o.orig)}</s> ` : ""}${SAR(o.price)}${off ? ` <span class="tag-offer" style="position:static">عرض -${N(p.offer)}٪</span>` : ""}</div><div class="s"><b>${SAR(o.price * l.q)}</b></div></div>
     <div class="qty" style="width:100px" role="group" aria-label="كمية ${esc(p.name)}"><button data-i="${i}" data-d="-1" aria-label="إنقاص ${esc(p.name)}">−</button><b aria-live="polite">${N(l.q)}</b><button data-i="${i}" data-d="1" aria-label="زيادة ${esc(p.name)}">+</button></div></div>`; }).join("")}</div>`
@@ -2241,8 +2249,7 @@ function renderBill() { fillDL(); renderReg(); const T = posTot(), rw = (l, v, c
     : `<input name="c" placeholder="رمز القسيمة (اختياري)" dir="ltr" autocomplete="off"><button class="btn ghost">تطبيق</button>`}</form>
   ${T.offD ? rw("المجموع قبل الخصم", SAR(T.orig)) + rw("خصم العروض", "− " + SAR(T.offD), "disc") : ""}${T.cd ? rw("خصم القسيمة", "− " + SAR(T.cd), "disc") : ""}
   ${rw("قبل الضريبة", SAR(T.net / 1.15))}${rw("الضريبة 15٪", SAR(T.net - T.net / 1.15))}${rw("الإجمالي", SAR(T.net), "big")}
-  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><button class="btn issue" data-go="1" ${bill.length ? "" : "disabled"} style="grid-column:1/-1">🧾 إصدار الفاتورة · ${SAR(T.net)}</button>
-    <button class="btn ghost" data-pay="نقدًا" ${bill.length ? "" : "disabled"}>نقدًا سريع</button><button class="btn ghost" data-pay="مدى" ${bill.length ? "" : "disabled"}>مدى سريع</button></div>`;
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px"><button class="btn issue" data-go="1" ${bill.length ? "" : "disabled"} style="grid-column:1/-1">💳 دفع الفاتورة · ${SAR(T.net)}</button></div>`;
   const ci = $("#cashIn"); if (ci) ci.oninput = () => { cashIn = ci.value; const T2 = posTot(), c2 = +cashIn - T2.net; $("#bill .chg").innerHTML = !+cashIn ? "" : c2 < 0 ? `<span style="color:var(--bad)">ينقص ${SAR(-c2)}</span>` : `الباقي <b>${SAR(c2)}</b>`; };
   $("#cpF").onsubmit = (e) => { e.preventDefault(); const c = enDig(e.target.c.value.trim()).toUpperCase(), cp = S().coupons.find((x) => x.active && x.code.toUpperCase() === c);
     if (!cp) return toast("القسيمة غير صحيحة أو غير فعّالة"); if (cp.kind === "free") return toast("قسيمة التوصيل المجاني لا تنطبق على الكاشير"); posCp = cp; renderBill(); toast("طُبّقت القسيمة " + cp.code); };
@@ -2251,7 +2258,7 @@ $("#bill").onclick = (e) => { const b = e.target.closest("button"); if (!b) retu
   if (d.i) { const l = bill[+d.i], q = l.q + +d.d, p = byKey[l.key].p; if (+d.d > 0 && !billFits(l.key, q, l)) return toast(`المتوفر من ${p.name} لا يكفي (${N(p.stock)} حبة)`);
     l.q = q; if (l.q <= 0) bill.splice(+d.i, 1); return renderBill(); }
   if (d.pm) { payM = d.pm; return renderBill(); } if (d.cq) { cashIn = d.cq; return renderBill(); } if (d.cpx) { posCp = null; return renderBill(); }
-  if (d.reinv) return invSheet(lastInv.o);
+  if (d.reinv) { invSheet(lastInv.o); return addPrint(); }
   if (d.go) { if (!bill.length) return; regMode = true; payStage = true; pay = { cash: null, cashAmt: "", cashIn: "", m: null, phone: "", sent: false }; return renderBill(); }
   if (d.pay) { const T = posTot(); issueInv([{ m: d.pay === "نقدًا" ? "cash" : "mada", amt: T.net }]); } };
 function issueInv(pays, change = 0) { const bad = bill.find((l) => billUnits(byKey[l.key].p.bc) > byKey[l.key].p.stock); if (bad) return toast("المخزون لا يكفي: " + byKey[bad.key].p.name);
@@ -2263,7 +2270,8 @@ function issueInv(pays, change = 0) { const bad = bill.find((l) => billUnits(byK
   const inv = S().posInv[0]; if (pays.length === 1) inv.pay = pays[0].m; else { inv.pay = "x" + cur + "-" + no; PAYN[inv.pay] = pays.map((x) => `${PM[x.m].t} ${SAR(x.amt)}`).join(" + "); }
   inv.pays = pays; if (posCp && T.cd) inv.cp = posCp.code; if (pays.some((x) => x.phone)) inv.phone = pays.find((x) => x.phone).phone;
   lastInv = { no, total: T.net, change, o: inv }; bill.length = 0; posCp = null; cashIn = ""; lastReceipt = null; lastKey = null; payStage = false; pay = null; renderPos(); renderInv && renderInv();
-  toast(`صدرت الفاتورة #${no}${change ? " · الباقي " + SAR(change) : ""}`); invSheet(inv); }
+  toast(`تم الدفع · فاتورة #${no}${change ? " · الباقي " + SAR(change) : ""}`); invSheet(inv); addPrint(); }
+function addPrint() { const s = $("#sheet .pn"); if (!s || s.querySelector("[data-prt]")) return; s.insertAdjacentHTML("beforeend", `<button class="btn w prtb" data-prt="1">🖨️ طباعة الفاتورة</button>`); s.querySelector("[data-prt]").onclick = () => window.print(); }
 // سجل الفاتورة: جدول بالأسطر يُملأ بقارئ الباركود منتجًا بعد منتج
 $("#o-pos .grid.g3").insertAdjacentHTML("afterbegin", `<div class="card reg" id="posReg" hidden></div>`);
 const bcOf = (key) => { const [bc, id] = key.split("|"), p = P.find((x) => x.bc === bc); return id === "s" ? bc : (p.packs.find((pk) => pk.id === id) || {}).bc || bc; };
@@ -2313,13 +2321,13 @@ function renderPay(R) { const { T, c, rem } = payDue(), m = pay.m, k = m && PM[m
   <div class="paygrid"><div class="paydet"><table class="regt"><thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الخصم</th><th>الإجمالي</th></tr></thead><tbody>${bill.map((l) => { const { p, o } = byKey[l.key], ds = (o.orig - o.price) * l.q;
       return `<tr><td class="nm">${esc(p.name)}${o.units > 1 ? " · " + esc(o.label) : ""}</td><td>${l.q}</td><td dir="ltr">${o.orig.toFixed(2)}</td><td dir="ltr" class="${ds ? "dsc" : ""}">${ds ? "-" + ds.toFixed(2) : "—"}</td><td dir="ltr"><b>${(o.price * l.q).toFixed(2)}</b></td></tr>`; }).join("")}</tbody></table>
     <div class="ptot">${rw("المجموع قبل الخصم", SAR(T.orig))}${T.offD ? rw("خصم العروض", "− " + SAR(T.offD), "g") : ""}${T.cd ? rw("خصم القسيمة " + esc(posCp.code), "− " + SAR(T.cd), "g") : ""}${rw("الإجمالي قبل الضريبة", SAR(T.net / 1.15))}${rw("ضريبة القيمة المضافة 15٪", SAR(T.net - T.net / 1.15))}${rw("الإجمالي المستحق", SAR(T.net), "big")}</div></div>
-  <div class="payopt"><h3>الدفع نقدًا</h3><div class="pcash"><button data-pc="full" class="${pay.cash === "full" ? "on" : ""}">💵 كامل المبلغ<small>${SAR(T.net)}</small></button><button data-pc="part" class="${pay.cash === "part" ? "on" : ""}">💵 جزء من المبلغ<small>والباقي بطريقة أخرى</small></button></div>
+  <div class="payopt"><h3>الدفع نقدًا</h3><div class="pcash"><button data-pc="full" class="pt ${pay.cash === "full" ? "on" : ""}"><i>💵</i><span>كامل المبلغ</span></button><button data-pc="part" class="pt ${pay.cash === "part" ? "on" : ""}"><i>🪙</i><span>جزء من المبلغ</span></button></div>
     ${pay.cash === "full" ? `<div class="pbox"><label class="pl">المبلغ المستلم من العميل (اختياري)</label><div class="cashr"><input id="pcin" inputmode="decimal" dir="ltr" placeholder="${T.net.toFixed(2)}" value="${esc(pay.cashIn)}">${[50, 100, 200, 500].filter((v) => v >= T.net).slice(0, 3).map((v) => `<button class="btn sm ghost" data-pq="${v}">${v}</button>`).join("")}</div>
-      <div class="pchg">${chg == null ? "" : chg < 0 ? `<span style="color:var(--bad)">ينقص ${SAR(-chg)}</span>` : `الباقي للعميل <b>${SAR(chg)}</b>`}</div>${okBtn("تأكيد الدفع نقدًا وإصدار الفاتورة", chg != null && chg < 0)}</div>` : ""}
+      <div class="pchg">${chg == null ? "" : chg < 0 ? `<span style="color:var(--bad)">ينقص ${SAR(-chg)}</span>` : `الباقي للعميل <b>${SAR(chg)}</b>`}</div>${okBtn("تأكيد الدفع نقدًا", chg != null && chg < 0)}</div>` : ""}
     ${pay.cash === "part" ? `<div class="pbox"><label class="pl">المبلغ المدفوع نقدًا</label><div class="cashr"><input id="pcamt" inputmode="decimal" dir="ltr" placeholder="0.00" value="${esc(pay.cashAmt)}"></div>
-      <div class="prem">${c ? `نقدًا <b>${SAR(c)}</b> · المتبقي <b class="rm">${SAR(rem)}</b>` : "أدخل المبلغ النقدي"}</div></div>` : ""}
+      </div>${c ? `<div class="premb"><div><span>المدفوع نقدًا</span><b>${SAR(c)}</b></div><div class="rm"><span>المتبقي</span><b>${SAR(rem)}</b></div></div>` : `<div class="prem">أدخل المبلغ النقدي ليظهر المتبقي</div>`}` : ""}
     ${pay.cash !== "full" ? `<h3>${pay.cash === "part" ? `ادفع المتبقي ${c ? SAR(rem) : ""} عبر` : "أو ادفع كامل المبلغ عبر"}</h3>
-      <div class="pms">${others.map((x) => `<button class="pm ${m === x ? "on" : ""}" data-pmx="${x}" ${PM[x].k === "soon" ? 'aria-disabled="true"' : ""} ${pay.cash === "part" && !c ? "disabled" : ""}>${PMB[x]}<span>${PM[x].t}</span>${PM[x].k === "soon" ? "<em>قريبًا</em>" : ""}</button>`).join("")}</div>${box}` : ""}
+      <div class="pms">${others.map((x) => `<button class="pm pt ${m === x ? "on" : ""}" data-pmx="${x}" ${PM[x].k === "soon" ? 'aria-disabled="true"' : ""} ${pay.cash === "part" && !c ? "disabled" : ""}>${PMB[x]}<span>${PM[x].t}</span>${PM[x].k === "soon" ? "<em>قريبًا</em>" : ""}</button>`).join("")}</div>${box}` : ""}
   </div></div>`;
   const keep = (id, f) => { const e = R.querySelector(id); if (e) e.oninput = () => { pay[f] = e.value; const ss = e.selectionStart; renderPay(R); const n = R.querySelector(id); n.focus(); try { n.setSelectionRange(ss, ss); } catch {} }; };
   keep("#pcin", "cashIn"); keep("#pcamt", "cashAmt"); const pp = R.querySelector("#pph"); if (pp) pp.oninput = () => { pay.phone = pp.value; pay.sent = false; const ss = pp.selectionStart; renderPay(R); const n = R.querySelector("#pph"); n.focus(); try { n.setSelectionRange(ss, ss); } catch {} }; }
