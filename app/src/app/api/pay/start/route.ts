@@ -2,11 +2,13 @@ import { supabaseServer } from "@/lib/supabase-server";
 import { supabaseAdmin, paymentsEnabled } from "@/lib/supabase-admin";
 import { createInvoice } from "@/lib/moyasar";
 
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
   if (!paymentsEnabled()) return Response.json({ error: "الدفع الإلكتروني غير مفعّل" }, { status: 503 });
   const { orderId, slug } = await req.json().catch(() => ({}));
+  if (typeof orderId !== "string" || !UUID.test(orderId) || typeof slug !== "string" || !/^[a-z0-9-]{1,64}$/i.test(slug)) return Response.json({ error: "طلب غير صالح" }, { status: 400 });
   const sb = await supabaseServer();
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return Response.json({ error: "سجّل الدخول أولًا" }, { status: 401 });

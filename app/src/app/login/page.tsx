@@ -10,7 +10,9 @@ export default function Login() {
 
 function LoginForm() {
   const r = useRouter();
-  const next = useSearchParams().get("next") || "/";
+  const raw = useSearchParams().get("next") || "/";
+  // منع إعادة التوجيه لمواقع خارجية (//evil.com أو /\evil.com)
+  const next = /^\/(?![\/\\])/.test(raw) ? raw : "/";
   const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
   const [pw, setPw] = useState("");
@@ -19,6 +21,7 @@ function LoginForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setBusy(true); setMsg(null);
+    if (mode === "up" && (pw.length < 10 || !/[A-Za-z]/.test(pw) || !/\d/.test(pw))) { setBusy(false); return setMsg({ t: "err", m: "كلمة المرور ١٠ أحرف على الأقل وتحوي حروفًا وأرقامًا" }); }
     const sb = supabaseBrowser();
     const { data, error } = mode === "in"
       ? await sb.auth.signInWithPassword({ email, password: pw })
@@ -26,7 +29,7 @@ function LoginForm() {
     setBusy(false);
     if (error) return setMsg({ t: "err", m: error.message === "Invalid login credentials" ? "البريد أو كلمة المرور غير صحيحة" : error.message });
     if (!data.session) return setMsg({ t: "ok", m: "أرسلنا رابط التفعيل إلى بريدك. فعّل الحساب ثم سجّل الدخول." });
-    r.replace(next.startsWith("/") ? next : "/"); r.refresh();
+    r.replace(next); r.refresh();
   }
 
   return (

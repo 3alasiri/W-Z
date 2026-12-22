@@ -57,6 +57,8 @@ export default function ProductsClient({ storeId, rows, cats, sups, packs }: { s
   }
   async function upload(file?: File) {
     if (!file) return;
+    if (!["image/jpeg", "image/png", "image/webp", "image/heic", "image/heif"].includes(file.type) || file.size > 10 * 1024 * 1024)
+      return setMsg({ t: "err", m: "الصورة يجب أن تكون JPG أو PNG أو WebP وبحجم أقل من ١٠ ميجابايت" });
     setBusy("upload"); setMsg(null);
     try {
       const blob = await compress(file);
