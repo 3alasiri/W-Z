@@ -617,6 +617,38 @@ html[data-theme="teal"] .sticky-top{background:linear-gradient(160deg,#0B2E4F,#0
 .rep.myr{display:flex;align-items:stretch;gap:4px;padding:0}.rep.myr .rbopen{all:unset;cursor:pointer;flex:1;display:flex;flex-direction:column;gap:3px;padding:12px}.rep.myr .ibtn{align-self:start;margin:6px}.ibtn.danger{background:var(--bad);color:#fff;width:auto;padding:0 8px;font-size:11px}
 @media print{body.dd-print .rbf{display:none}body.dd-print .rbg{display:block}}
 .rbb i{display:flex;direction:rtl}.rbrow .ibtn{min-width:0;width:34px;height:34px}
+
+/* المرحلة ٣: تصنيف العميل */
+.segb{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;margin-inline-start:6px;vertical-align:middle;white-space:nowrap}
+.seg-vip{background:linear-gradient(135deg,#f6d365,#e0a82e);color:#3a2600}.seg-loyal{background:var(--brand-soft);color:var(--brand-text)}.seg-new{background:#e4f1ff;color:#1d5fa8}.seg-idle{background:var(--warn-bg);color:var(--warn)}.seg-reg{background:var(--panel-2);color:var(--muted)}
+/* بطاقة الطلب المنبثقة */
+.ntf{background:rgba(10,16,30,.28);backdrop-filter:blur(2px)}
+.ncard{background:var(--panel);color:var(--ink);border-inline-start-color:var(--brand)}.ncard .nic{background:var(--brand-soft);color:var(--brand-text)}
+.ncard.rich{flex-direction:column;gap:8px;padding:0;overflow:hidden;border:0;border-radius:20px;animation:nslide .35s cubic-bezier(.2,.8,.2,1.2)}
+@keyframes nslide{from{opacity:0;transform:translateY(-24px) scale(.96)}to{opacity:1;transform:none}}
+.ncard.rich .nhead{display:flex;align-items:center;gap:8px;padding:10px 14px;background:linear-gradient(100deg,var(--side),var(--side-2));color:var(--side-ink);font-size:12.5px}
+.ncard.rich .nhead b{flex:1;font-weight:700}.ncard.rich .nhead small{opacity:.75}.ncard.rich .nhead .nclose{position:static;color:inherit;opacity:.8}
+.ncard.rich .napp{width:26px;height:26px;border-radius:8px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center}.ncard.rich .napp svg{width:15px;height:15px}
+.ncard.rich.isvip .nhead{background:linear-gradient(100deg,#3a2600,#8a5a00)}
+.ncard.rich .nmain{padding:2px 14px;display:flex;flex-direction:column;gap:7px}.ncard.rich .nt{display:flex;align-items:center;justify-content:space-between}.ncard.rich .nt b{font-size:17px}
+.ncard.rich .ncust{font-size:13px;color:var(--muted)}
+.nthumbs{display:flex;gap:6px}.nthumbs span{position:relative;width:52px;height:52px;border-radius:12px;background:var(--panel-2);display:grid;place-items:center;overflow:hidden}.nthumbs img{width:100%;height:100%;object-fit:contain}
+.nthumbs em{position:absolute;bottom:2px;inset-inline-end:2px;font-style:normal;font-size:10px;font-weight:800;background:var(--ink);color:var(--bg);border-radius:6px;padding:0 4px}.nthumbs .nmore{font-weight:800;color:var(--muted)}
+.ncard.rich .nrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}.ncard.rich .nrow b{margin-inline-start:auto;font-size:17px}
+.ncard.rich .nact{padding:0 14px 14px;flex-wrap:wrap}.ncard.rich .nact .btn:first-child{flex:1}
+/* فاتورة ٨٠ مم */
+.inv80{max-width:340px;padding:14px 14px 12px;font-size:12.5px;line-height:1.45}
+.inv80 .ihd{text-align:center;border-bottom:1px dashed var(--line-2);padding-bottom:8px}.inv80 .ihd h3{margin:0;font-size:17px}.inv80 .isub{font-size:11px;color:var(--muted)}
+.inv80 .ititle{display:inline-block;margin-top:6px;font-weight:800;font-size:12px;padding:2px 10px;border:1px solid var(--line-2);border-radius:999px}
+.inv80 .igrid{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;padding:8px 0;border-bottom:1px dashed var(--line-2)}.inv80 .igrid div{display:flex;flex-direction:column}.inv80 small{font-size:10.5px;color:var(--muted)}.inv80 .igrid .pill{font-size:10.5px;padding:1px 7px}
+.inv80 .icust{padding:8px 0;border-bottom:1px dashed var(--line-2)}.inv80 .icust>div:first-child{display:flex;align-items:center;flex-wrap:wrap;gap:4px}.inv80 .icust>div:first-child small{width:100%}
+.inv80 .ichips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.inv80 .ichips span{font-size:10.5px;background:var(--panel-2);border-radius:6px;padding:1px 6px}.inv80 .iaddr{font-size:11px;color:var(--muted);margin-top:3px}
+.inv80 .iitems{width:100%;border-collapse:collapse;margin:6px 0;table-layout:fixed}.inv80 .iitems th{font-size:10.5px;color:var(--muted);font-weight:700;border-bottom:1px solid var(--line-2);padding:4px 2px;text-align:start}
+.inv80 .iitems td{padding:5px 2px;border-bottom:1px dotted var(--line);vertical-align:top;overflow-wrap:anywhere}.inv80 .iitems th:nth-child(2),.inv80 .iitems td:nth-child(2){width:38px;text-align:center}.inv80 .iitems th:nth-child(3),.inv80 .iitems td:nth-child(3){width:62px;text-align:end;white-space:nowrap}
+.inv80 .ir{display:flex;justify-content:space-between;gap:8px;padding:2px 0}.inv80 .ir b{white-space:nowrap}.inv80 .ir.sep{border-top:1px dashed var(--line-2);margin-top:4px;padding-top:6px}.inv80 .ir.tot{font-size:15px;border-top:2px solid var(--ink);border-bottom:2px solid var(--ink);margin:4px 0;padding:5px 0}
+.inv80 .ifoot{display:flex;gap:10px;align-items:center;margin-top:8px}.inv80 .iqr svg{width:84px;height:84px;display:block}.inv80 .ifoot>div:last-child{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.inv80 .invbc svg{width:100%;height:34px}
+.inv80 .idemo{color:var(--warn)!important}.inv80 .iacts{display:flex;gap:8px;margin-top:10px}.inv80 .iacts .btn{flex:1}
+@media print{@page{size:80mm auto;margin:3mm}#sheet .inv80{width:74mm;max-width:74mm;padding:0;border:0;font-size:11px;color:#000;background:#fff}#sheet .inv80 .iacts,#sheet .prtb{display:none!important}#sheet .inv80 *{color:#000!important;background:transparent!important;border-color:#000!important}}
 </style>
 </head>
 <body>
@@ -2966,6 +2998,63 @@ document.addEventListener("click", (e) => { const b = e.target.closest && e.targ
   if (d.rbtpl != null) { const [n, sp] = TPL[+d.rbtpl]; return rbOpen({ name: n, ...sp }, false); }
   if (d.rvo) return repView(d.rvo, d.rvp === "1");
   if (d.rvx) { const L = myReps(d.rvp === "1"), i = L.findIndex((x) => x.id === d.rvx); if (i < 0) return; if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "تأكيد الحذف"; b.classList.add("danger"); setTimeout(() => { if (document.contains(b)) { delete b.dataset.sure; b.textContent = "✕"; b.classList.remove("danger"); } }, 4000); return; } L.splice(i, 1); rerenderReps(); toast("حُذف التقرير"); } });
+
+// ===== المرحلة ٣: بطاقة الطلب المنبثقة، تصنيف العميل، الفاتورة المبسّطة =====
+const SEGC = { vip: "seg-vip", loyal: "seg-loyal", new: "seg-new", idle: "seg-idle", reg: "seg-reg" };
+function segOf(si, name) { if (!name || ["عميل", "عميل نقدي"].includes(name)) return null; const c = custs(si).find((x) => x.n === name); return c ? c.seg : "new"; }
+const segBadge = (k) => k ? `<span class="segb ${SEGC[k]}">${k === "vip" ? "★ " : ""}${esc(SEGS[k][0])}</span>` : "";
+
+// بطاقة منبثقة غنية للطلب الجديد (بأسلوب إشعارات التطبيقات)
+let ntfBound = false;
+ntfDraw = function () {
+  let w = $("#ntf"); const L = ntfQ[cur] || [];
+  if (!w) { w = document.createElement("div"); w.id = "ntf"; w.className = "ntf"; document.body.appendChild(w); }
+  if (!ntfBound) { ntfBound = true;
+    w.addEventListener("click", (e) => { const b = e.target.closest("button");
+      if (!b && !e.target.closest(".ncard")) { ntfQ[cur] = []; return ntfDraw(); }
+      if (!b) return; const d = b.dataset, drop = (id) => (ntfQ[cur] = (ntfQ[cur] || []).filter((n) => n.id !== id));
+      if (d.nx) { drop(d.nx); return ntfDraw(); }
+      if (d.nall) { ntfQ[cur] = []; return ntfDraw(); }
+      if (d.nmute) { ntfMute = !ntfMute; return ntfDraw(); }
+      if (d.nacc) { const o = orders.find((x) => x.no === +d.nacc); drop(d.nid);
+        if (o && !o.cancel && o.stage === 0) { o.stage = 1; snap.set(o.no, "1"); act(`طلب #${o.no}: قُبل وبدأ التجهيز`, S().owner); toast("قُبل الطلب #" + o.no + " — بدأ التجهيز"); renderOwner(); draw(); }
+        return ntfDraw(); }
+      if (d.nopen) { drop(d.nid); ntfDraw(); $('#ownerTabs [data-o="ord"]').click(); } }); }
+  w.hidden = !L.length || $("#v-store").hidden; if (w.hidden) return;
+  const tm = (t) => new Date(t).toLocaleTimeString("ar-SA", { hour: "numeric", minute: "2-digit" });
+  w.innerHTML = `<div class="nstack" role="alertdialog" aria-label="إشعارات البقالة">${L.map((n) => { const o = orders.find((x) => x.no === n.no), sg = o ? segOf(o.si, o.name) : null;
+    if (n.kind === "new" && o) { const imgs = o.items.slice(0, 4), more = o.items.length - imgs.length, q = o.items.reduce((a, l) => a + l.q, 0);
+      return `<div class="ncard rich new ${sg === "vip" ? "isvip" : ""}"><div class="nhead"><span class="napp">${ic("bag")}</span><b>يسير · ${esc(STORES[o.si].name)}</b><small>${tm(n.at)}</small><button class="nclose" data-nx="${n.id}" aria-label="إغلاق">✕</button></div>
+      <div class="nmain"><div class="nt"><b>طلب جديد #${o.no}</b>${segBadge(sg)}</div>
+       <div class="ncust">${esc(o.name || "عميل")}${o.mode !== "pickup" && o.addr ? " · " + esc(o.addr) : ""}</div>
+       <div class="nthumbs">${imgs.map((l) => `<span title="${esc(l.name)}">${l.p && l.p.img ? `<img src="${l.p.img}" alt="">` : "🛒"}<em>${N(l.q)}</em></span>`).join("")}${more > 0 ? `<span class="nmore">+${N(more)}</span>` : ""}</div>
+       <div class="nrow">${otag(o)}<span class="muted">${N(q)} منتج · ${esc(PAYN[o.pay] || o.pay || "")}</span><b>${SAR(o.total)}</b></div></div>
+      <div class="nact"><button class="btn sm" data-nacc="${o.no}" data-nid="${n.id}">✓ قبول وبدء التجهيز</button><button class="btn sm ghost" data-nopen="${o.no}" data-nid="${n.id}">عرض الطلب</button><button class="btn sm ghost" data-nx="${n.id}">لاحقًا</button></div></div>`; }
+    return `<div class="ncard ${n.kind}"><div class="nic">${n.kind === "bad" ? "✕" : "✓"}</div><div class="nb"><b>${esc(n.title)}</b><span>${esc(n.sub)}</span><small>${esc(n.type)} · ${tm(n.at)}</small>
+     <div class="nact"><button class="btn sm" data-nopen="${n.no}" data-nid="${n.id}">فتح الطلب</button><button class="btn sm ghost" data-nx="${n.id}">إغلاق</button></div></div><button class="nclose" data-nx="${n.id}" aria-label="إغلاق الإشعار">✕</button></div>`; }).join("")}
+    <div class="nfoot">${L.length > 1 ? `<button class="btn sm ghost" data-nall="1">إغلاق الكل (${N(L.length)})</button>` : ""}<button class="btn sm ghost" data-nmute="1">${ntfMute ? "🔕 الصوت مكتوم" : "🔔 الصوت يعمل"}</button></div></div>`;
+  if (L[0] && L[0].kind === "new" && !L[0].vib) { L[0].vib = 1; try { navigator.vibrate && navigator.vibrate([180, 90, 180]); } catch {} }
+};
+
+// الفاتورة الضريبية المبسّطة بمقاس إيصال حراري ٨٠ مم
+invSheet = function (o) {
+  const st = STORES[o.si], pos = o.src === "pos", df = pos ? 0 : o.dlv ? o.dlv.fee : o.mode === "pickup" ? 0 : (o.fee ?? st.fee);
+  const it = o.items.reduce((a, l) => a + l.sum, 0), disc = Math.max(0, r2(it + df - o.total)), after = o.total, before = after / 1.15, vat = after - before, S0 = STN[invSt(o)], sg = segOf(o.si, o.name);
+  const rw = (l, v, c = "") => `<div class="ir ${c}"><span>${l}</span><b>${v}</b></div>`, dt = new Date(o.at);
+  openSheet(`<div class="receipt inv inv80">
+   <div class="ihd"><h3 id="shT">${esc(st.name)}</h3><div class="isub">حي ${esc(st.district || "")} · الرقم الضريبي <span dir="ltr">${esc(st.vatNo || "300000000000003")}</span></div><div class="ititle">فاتورة ضريبية مبسّطة</div></div>
+   <div class="igrid"><div><small>رقم ${pos ? "الفاتورة" : "الطلب"}</small><b dir="ltr">#${o.no}</b></div><div><small>التاريخ</small><b>${dt.toLocaleDateString("ar-SA", { day: "numeric", month: "short", year: "numeric" })}</b></div>
+    <div><small>الوقت</small><b>${dt.toLocaleTimeString("ar-SA", { hour: "numeric", minute: "2-digit" })}</b></div><div><small>الحالة</small><b><span class="pill ${S0[1]}">${S0[0]}</span></b></div></div>
+   <div class="icust"><div><small>العميل</small><b>${esc(o.name || "عميل نقدي")}</b>${segBadge(sg)}</div>
+    <div class="ichips"><span>${pos ? "نقطة البيع" : "تطبيق يسير"}</span><span>${esc(otype(o).t)}</span>${o.drv ? `<span>المندوب: ${esc(o.drv)}</span>` : ""}</div>
+    ${!pos && o.mode !== "pickup" && o.addr ? `<div class="iaddr">${esc(o.addr)}</div>` : ""}</div>
+   <table class="iitems"><thead><tr><th>الصنف</th><th>كمية</th><th>المبلغ</th></tr></thead><tbody>${o.items.map((l) => `<tr><td>${esc(l.name)}</td><td>${N(l.q)}</td><td>${SAR(l.sum).replace(" ر.س", "")}</td></tr>`).join("")}</tbody></table>
+   <div class="isum">${rw("إجمالي الأصناف", SAR(it))}${pos ? "" : rw(o.mode === "pickup" ? "التوصيل (استلام)" : "التوصيل" + (o.dlv ? " — " + esc(o.dlv.name) : ""), SAR(df))}${disc ? rw("الخصم", "− " + SAR(disc)) : ""}
+    ${rw("قبل الضريبة", SAR(before), "sep")}${rw("ضريبة القيمة المضافة ١٥٪", SAR(vat))}${rw("الإجمالي", SAR(after), "tot")}${rw("طريقة الدفع", esc(PAYN[o.pay] || o.pay || ""))}</div>
+   <div class="ifoot"><div class="iqr">${QR_SVG}</div><div><div class="invbc">${eanSvg(ean("2" + String(o.no).padStart(11, "0")))}</div><small>امسح الرمز للتحقق · شكرًا لتسوقك</small><small class="idemo">فاتورة تجريبية — ليست فاتورة ضريبية فعلية</small></div></div>
+   <div class="iacts"><button class="btn ghost" id="invP" data-prt="1">🖨️ طباعة</button><button class="btn" id="invX">إغلاق</button></div></div>`,
+  (el) => { el.querySelector("#invX").onclick = closeSheet; el.querySelector("#invP").onclick = () => window.print(); });
+};
 </script>
 </body>
 </html>
