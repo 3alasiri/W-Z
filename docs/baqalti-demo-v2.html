@@ -602,6 +602,21 @@ body.dd-on{overflow:hidden}
 .ddcols{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.ddcols .fchip{padding:4px 10px;font-size:12px}.ddcols .fchip:not(.on){opacity:.55;text-decoration:line-through}
 @media print{body.dd-print .ddcols{display:none}}
 html[data-theme="teal"] .sticky-top{background:linear-gradient(160deg,#0B2E4F,#00A78F)}
+
+/* المرحلة ٢: منشئ التقارير */
+.rb{width:min(1240px,100%)}.rbg{display:grid;grid-template-columns:minmax(280px,380px) 1fr;gap:16px;margin-top:12px}@media(max-width:860px){.rbg{grid-template-columns:1fr}}
+.rbf{display:flex;flex-direction:column;gap:10px;background:var(--panel-2);border-radius:14px;padding:12px}.rbf label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+.rbf fieldset{border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:6px}.rbf legend{font-size:12px;color:var(--muted);padding:0 4px}
+.rbrow{display:flex;gap:6px;align-items:end;flex-wrap:wrap}.rbrow>*{flex:1;min-width:90px}.rbrow .ibtn{flex:none}.rbact{display:flex;gap:6px;flex-wrap:wrap}
+.rbprev{min-width:0}.rbt{margin:0 0 6px;font-size:18px}.rbmeta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px}
+.rbbars{display:flex;flex-direction:column;gap:6px;margin-top:12px}.rbb{display:grid;grid-template-columns:minmax(90px,30%) 1fr auto;gap:8px;align-items:center;font-size:12.5px}.rbb span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rbb i{height:14px;background:var(--line);border-radius:7px;overflow:hidden}.rbb b{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand-2));border-radius:7px}.rbb em{font-style:normal;font-weight:700;white-space:nowrap}
+.rbline{width:100%;height:auto;margin-top:12px}.rbline text{font-size:10px;fill:var(--muted)}
+.rbpie{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:12px}.rbpie svg{width:180px;height:180px}.rbpie ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;font-size:12.5px}.rbpie li i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px}
+.rbhd{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.rbhd h2{margin:0}
+.rep.myr{display:flex;align-items:stretch;gap:4px;padding:0}.rep.myr .rbopen{all:unset;cursor:pointer;flex:1;display:flex;flex-direction:column;gap:3px;padding:12px}.rep.myr .ibtn{align-self:start;margin:6px}.ibtn.danger{background:var(--bad);color:#fff;width:auto;padding:0 8px;font-size:11px}
+@media print{body.dd-print .rbf{display:none}body.dd-print .rbg{display:block}}
+.rbb i{display:flex;direction:rtl}.rbrow .ibtn{min-width:0;width:34px;height:34px}
 </style>
 </head>
 <body>
@@ -1779,7 +1794,9 @@ $("#o-an").addEventListener("click", (e) => { const b = e.target.closest("button
   if (d.rep) { const T = b.querySelector("b").textContent, R = { from: anRngFrom(), to: anRngTo() };
     const M = { sales: ["days"], products: ["psales", { sort: ["rev", -1] }], stock: ["prod", { from: null, to: null }], vat: ["vat"], cats: ["psales", { g: "cat" }] }[d.rep];
     ddOpen(M[0], { ...R, ...(M[1] || {}), title: T, sub: "تقرير" }); } });
-function saveCsv(name, R) { const csv = "\ufeff" + R.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n"), blob = new Blob([csv], { type: "text/csv" });
+// منع حقن الصيغ في Excel: أي نص يبدأ بـ = + - @ (وليس رقمًا) يُسبق بفاصلة عليا
+const csvCell = (c) => { let v = String(c ?? ""); if (/^[=+\-@\t\r]/.test(v) && isNaN(+v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; };
+function saveCsv(name, R) { const csv = "\ufeff" + R.map((r) => r.map(csvCell).join(",")).join("\n"), blob = new Blob([csv], { type: "text/csv" });
   if (DL) return DL.save({ filename: name, data: blob }).then(() => toast("نُزّل التقرير"), (er) => toast(er && er.code === "declined" ? "أُلغي التنزيل" : "تعذّر التنزيل"));
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast("نُزّل التقرير"); }
 let DL = null; if (window.claude && claude.use) claude.use("downloads").then((x) => (DL = x), () => {});
@@ -2784,6 +2801,171 @@ document.addEventListener("click", (e) => {
   }
 });
 const anRngFrom = () => D0(TODAY) - (anOff + anDays - 1) * DAY, anRngTo = () => D0(TODAY) - anOff * DAY + DAY - 1;
+
+// ===== المرحلة ٢: منشئ التحليلات والتقارير المخصصة =====
+// مصادر إضافية: التقييمات والمنافسون
+const ASPECTS = ["التوصيل", "جودة المنتجات", "الأسعار", "سرعة التجهيز", "التعامل"];
+const RVT = { 5: ["ممتاز وسريع", "كل شيء كان طازجًا", "أفضل بقالة في الحي"], 4: ["جيد جدًا", "التوصيل تأخر قليلًا", "الأسعار مناسبة"], 3: ["مقبول", "نقص صنف من الطلب", "التغليف يحتاج تحسين"], 2: ["تأخر الطلب كثيرًا", "منتج قريب الانتهاء"], 1: ["الطلب ناقص ولم يُعوّض"] };
+DS.rev = { t: "تقييمات العملاء", cols: [C("at", "التاريخ", "d"), C("name", "العميل"), C("stars", "التقييم", "n"), C("aspect", "المحور"), C("text", "التعليق"), C("type", "نوع الطلب"), C("mood", "الانطباع")],
+  rows: () => { const R = rng(4242 + cur * 31); return allInv(cur).filter((o) => o.src === "app" && invSt(o) !== "cancel").filter(() => R() < 0.55).map((o) => {
+    const x = R(), s = x < 0.55 ? 5 : x < 0.8 ? 4 : x < 0.9 ? 3 : x < 0.97 ? 2 : 1, tx = RVT[s];
+    return { at: o.at + 3 * 36e5, name: o.name || "—", stars: s, aspect: ASPECTS[Math.floor(R() * ASPECTS.length)], text: tx[Math.floor(R() * tx.length)], type: TLBL(otype(o).k), mood: s >= 4 ? "إيجابي" : s === 3 ? "محايد" : "سلبي" }; }); } };
+DS.comp = { t: "مقارنة الأسعار مع المنافسين", cols: [C("name", "المنتج"), C("cat", "القسم"), C("mine", "سعري", "m"), C("avg", "متوسط المنافسين", "m"), C("min", "أقل سعر منافس", "m"), C("who", "الأرخص"), C("diff", "الفرق ٪", "n"), C("pos", "موقعي"), C("n", "عدد المنافسين", "n")],
+  rows: () => P.map((p) => { const O = STORES.map((s, i) => [s, (DATA[i] || []).find((x) => x.bc === p.bc)]).filter(([s, x], i) => i !== cur && x); if (!O.length) return null;
+    const pr = O.map(([, x]) => x.price), avg = pr.reduce((a, b) => a + b, 0) / pr.length, mn = Math.min(...pr), d = r2((p.price - avg) / avg * 100);
+    return { name: p.name, cat: p.cat, mine: p.price, avg: r2(avg), min: mn, who: O.find(([, x]) => x.price === mn)[0].name, diff: d, pos: d < -1 ? "أرخص" : d > 1 ? "أغلى" : "مساوٍ", n: O.length }; }).filter(Boolean) };
+const SRC = { store: [["المبيعات", ["inv", "days", "psales", "hours", "vat"]], ["المخزون", ["prod", "batch", "loc", "whs", "mv", "need"]], ["العملاء والسوق", ["cust", "rev", "comp", "ord", "ret", "cpn"]], ["الموردون", ["sup", "pr", "sinv"]], ["المحاسبة", ["jl", "accs"]]],
+  plat: [["المنصة", ["stores", "pord", "joins"]]] };
+const AGG = { sum: "مجموع", avg: "متوسط", min: "أدنى", max: "أعلى" }, OPS = { eq: "يساوي", ne: "لا يساوي", has: "يحتوي", gt: "أكبر من", lt: "أصغر من" }, VIEWS = { bar: "أعمدة", line: "خط", pie: "دائري", table: "جدول فقط" }, DB = { day: "يوم", week: "أسبوع", month: "شهر" };
+const myReps = (plat) => plat ? (PLAT.myReps = PLAT.myReps || []) : (S().myReps = S().myReps || []);
+const clip = (v, n = 60) => String(v ?? "").slice(0, n);
+
+// تحقق صارم من المواصفة (قائمة بيضاء) قبل الحفظ أو التشغيل
+function cleanSpec(s, plat) {
+  const keys = SRC[plat ? "plat" : "store"].flatMap((g) => g[1]); if (!s || !keys.includes(s.src)) return null; const ds = DS[s.src], has = (k) => ds.cols.some((c) => c.k === k);
+  const num = (k) => ds.cols.some((c) => c.k === k && (c.t === "m" || c.t === "n"));
+  return { id: /^r[0-9a-z]{4,12}$/.test(s.id) ? s.id : "r" + Date.now().toString(36), name: clip(s.name || "تقرير مخصص").trim() || "تقرير مخصص", src: s.src,
+    dim: has(s.dim) ? s.dim : "", db: DB[s.db] ? s.db : "day",
+    ms: (Array.isArray(s.ms) ? s.ms : []).filter((m) => m && num(m.k) && AGG[m.a]).slice(0, 6).map((m) => ({ k: m.k, a: m.a })),
+    fl: (Array.isArray(s.fl) ? s.fl : []).filter((f) => f && has(f.k) && OPS[f.op]).slice(0, 5).map((f) => ({ k: f.k, op: f.op, v: clip(f.v) })),
+    per: ["", "6", "29", "89", "364", "c"].includes(String(s.per ?? "")) ? String(s.per ?? "") : "", from: /^\d{4}-\d{2}-\d{2}$/.test(s.from) ? s.from : "", to: /^\d{4}-\d{2}-\d{2}$/.test(s.to) ? s.to : "",
+    sort: ["desc", "asc", "key"].includes(s.sort) ? s.sort : "desc", top: Math.max(0, Math.min(500, parseInt(s.top) || 0)), view: VIEWS[s.view] ? s.view : "bar" };
+}
+function specRange(s) { if (s.per === "c") return { from: fromIso(s.from), to: fromIso(s.to, 1) }; if (s.per === "") return { from: null, to: null }; return { from: D0(TODAY) - +s.per * DAY, to: D0(TODAY) + DAY - 1 }; }
+const bucket = (t, b) => { const d = new Date(t); if (b === "month") return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); if (b === "week") { const x = D0(t) - ((d.getDay() + 1) % 7) * DAY; return isoD(x); } return isoD(t); };
+function runSpec(s) {
+  const ds = DS[s.src], R = specRange(s), dc = ds.cols.find((c) => c.t === "d");
+  let L = ds.rows(R);
+  if (dc && !ds.ranged) L = L.filter((r) => (R.from == null || (r[dc.k] != null && r[dc.k] >= R.from)) && (R.to == null || (r[dc.k] != null && r[dc.k] <= R.to)));
+  L = L.filter((r) => s.fl.every((f) => { const v = r[f.k], col = ds.cols.find((c) => c.k === f.k), n = parseFloat(f.v);
+    if (f.op === "has") return String(v ?? "").includes(f.v); if (f.op === "gt") return +v > n; if (f.op === "lt") return +v < n;
+    const eq = col.t === "d" ? (v && isoD(v) === f.v) : col.t === "s" ? String(v ?? "") === f.v : +v === n; return f.op === "eq" ? eq : !eq; }));
+  const ms = s.ms.length ? s.ms : [];
+  const agg = (rs, m) => { const xs = rs.map((r) => +r[m.k]).filter((x) => !isNaN(x)); if (!xs.length) return 0; return r2(m.a === "sum" ? xs.reduce((a, b) => a + b, 0) : m.a === "avg" ? xs.reduce((a, b) => a + b, 0) / xs.length : m.a === "min" ? Math.min(...xs) : Math.max(...xs)); };
+  let G;
+  if (s.dim) { const dcol = ds.cols.find((c) => c.k === s.dim), M = {}; L.forEach((r) => { const k = dcol.t === "d" ? (r[s.dim] ? bucket(r[s.dim], s.db) : "—") : String(r[s.dim] ?? "—"); (M[k] = M[k] || []).push(r); });
+    G = Object.entries(M).map(([k, rs]) => ({ k, cnt: rs.length, v: ms.map((m) => agg(rs, m)) }));
+  } else G = [{ k: "الإجمالي", cnt: L.length, v: ms.map((m) => agg(L, m)) }];
+  const sv = (g) => (ms.length ? g.v[0] : g.cnt);
+  G.sort(s.sort === "key" ? (a, b) => a.k.localeCompare(b.k, "ar") : s.sort === "asc" ? (a, b) => sv(a) - sv(b) : (a, b) => sv(b) - sv(a));
+  if (s.top) G = G.slice(0, s.top);
+  return { G, L, R, ds, dcol: ds.cols.find((c) => c.k === s.dim) };
+}
+const mLabel = (ds, m) => AGG[m.a] + " " + ds.cols.find((c) => c.k === m.k).l;
+const mFmt = (ds, m, v) => ds.cols.find((c) => c.k === m.k).t === "m" ? SAR(v) : N(v);
+const kLabel = (r, k) => r.dcol && r.dcol.t === "d" && /^\d{4}-\d{2}(-\d{2})?$/.test(k) ? (k.length === 7 ? new Date(+k.slice(0, 4), +k.slice(5) - 1, 1).toLocaleDateString("ar-SA", { month: "long", year: "numeric" }) : fdt(fromIso(k))) : k;
+const PAL = ["var(--brand)", "var(--accent)", "var(--ok)", "var(--warn)", "#7c6ad6", "#d16a9a", "#3aa0c8", "#8a8f2e"];
+function chartSvg(s, r) {
+  const G = r.G.slice(0, 40), val = (g) => (s.ms.length ? g.v[0] : g.cnt), mx = Math.max(...G.map((g) => Math.abs(val(g))), 1), lab = (g) => esc(clip(kLabel(r, g.k), 22));
+  if (!G.length || s.view === "table") return "";
+  if (s.view === "pie") { const tot = G.reduce((a, g) => a + Math.max(0, val(g)), 0) || 1; let a0 = -Math.PI / 2;
+    const arcs = G.slice(0, 8).map((g, i) => { const a = Math.max(0, val(g)) / tot * Math.PI * 2, a1 = a0 + a, big = a > Math.PI ? 1 : 0, p = (t, rr) => [100 + rr * Math.cos(t), 100 + rr * Math.sin(t)];
+      const [x0, y0] = p(a0, 90), [x1, y1] = p(a1, 90), [x2, y2] = p(a1, 52), [x3, y3] = p(a0, 52); a0 = a1;
+      return a >= Math.PI * 2 - 1e-6 ? `<circle cx="100" cy="100" r="71" fill="none" stroke="${PAL[i]}" stroke-width="38"/>` : `<path d="M${x0},${y0} A90,90 0 ${big} 1 ${x1},${y1} L${x2},${y2} A52,52 0 ${big} 0 ${x3},${y3}Z" fill="${PAL[i]}"><title>${lab(g)}</title></path>`; }).join("");
+    return `<div class="rbpie"><svg viewBox="0 0 200 200" role="img" aria-label="رسم دائري">${arcs}</svg><ul>${G.slice(0, 8).map((g, i) => `<li><i style="background:${PAL[i]}"></i>${lab(g)} <b>${N(r2(Math.max(0, val(g)) / tot * 100))}٪</b></li>`).join("")}</ul></div>`; }
+  if (s.view === "line") { const W = 640, H = 200, n = G.length, x = (i) => 30 + (n < 2 ? W / 2 : i * (W - 50) / (n - 1)), y = (v) => H - 25 - Math.max(0, v) / mx * (H - 45);
+    return `<svg class="rbline" viewBox="0 0 ${W} ${H}" role="img" aria-label="رسم خطي"><polyline fill="none" stroke="var(--brand)" stroke-width="2.5" points="${G.map((g, i) => x(i) + "," + y(val(g))).join(" ")}"/>${G.map((g, i) => `<circle cx="${x(i)}" cy="${y(val(g))}" r="3.5" fill="var(--brand)"><title>${lab(g)}: ${N(val(g))}</title></circle>${n <= 14 || i % Math.ceil(n / 12) === 0 ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${lab(g)}</text>` : ""}`).join("")}</svg>`; }
+  return `<div class="rbbars">${G.map((g) => `<div class="rbb" title="${lab(g)}"><span>${lab(g)}</span><i><b style="width:${Math.abs(val(g)) / mx * 100}%"></b></i><em>${s.ms.length ? mFmt(r.ds, s.ms[0], val(g)) : N(val(g))}</em></div>`).join("")}</div>`;
+}
+function resultHtml(s) {
+  const r = runSpec(s), ds = r.ds, rng = r.R.from != null || r.R.to != null ? `${r.R.from != null ? fdt(r.R.from) : "البداية"} ← ${r.R.to != null ? fdt(r.R.to) : "اليوم"}` : "كل الفترات";
+  const head = `<th>${esc(r.dcol ? r.dcol.l + (r.dcol.t === "d" ? " (" + DB[s.db] + ")" : "") : "البند")}</th><th>عدد السجلات</th>${s.ms.map((m) => `<th>${esc(mLabel(ds, m))}</th>`).join("")}`;
+  const body = r.G.map((g) => `<tr><td><b>${esc(kLabel(r, g.k))}</b></td><td>${N(g.cnt)}</td>${g.v.map((v, i) => `<td>${mFmt(ds, s.ms[i], v)}</td>`).join("")}</tr>`).join("");
+  return { r, html: `<div class="rbmeta"><span class="pill p-info">${esc(ds.t)}</span><span class="muted">${esc(rng)} · ${N(r.L.length)} سجل مطابق${s.fl.length ? " · " + N(s.fl.length) + " فلتر" : ""}</span></div>
+   ${chartSvg(s, r)}<div class="tbl mt"><table><thead><tr>${head}</tr></thead><tbody>${body || `<tr><td colspan="${2 + s.ms.length}" class="muted" style="text-align:center;padding:18px">لا توجد بيانات مطابقة</td></tr>`}</tbody></table></div>` };
+}
+
+// واجهة المنشئ
+let RB = null;
+function rbOpen(spec, plat) {
+  const keys = SRC[plat ? "plat" : "store"]; RB = { plat, s: cleanSpec(spec || { src: keys[0][1][0], ms: [], fl: [], per: "29", view: "bar" }, plat) };
+  if (!spec) { const ds = DS[RB.s.src], m = ds.cols.find((c) => c.t === "m"); if (m) RB.s.ms = [{ k: m.k, a: "sum" }]; const d = ds.cols.find((c) => c.t === "s"); if (d) RB.s.dim = d.k; }
+  let el = $("#dd"); if (!el) { ddOpen("inv"); ddClose(); el = $("#dd"); }
+  DD = { builder: true }; el.hidden = false; document.body.classList.add("dd-on"); rbFrame();
+}
+function rbFrame() {
+  const s = RB.s, ds = DS[s.src], opt = (o, v) => Object.entries(o).map(([k, l]) => `<option value="${k}" ${k === v ? "selected" : ""}>${esc(l)}</option>`).join("");
+  const colOpt = (f, v, blank) => (blank ? `<option value="">${blank}</option>` : "") + ds.cols.filter(f).map((c) => `<option value="${c.k}" ${c.k === v ? "selected" : ""}>${esc(c.l)}</option>`).join("");
+  const nums = ds.cols.filter((c) => c.t === "m" || c.t === "n"), dimC = ds.cols.find((c) => c.k === s.dim);
+  $("#dd").innerHTML = `<div class="ddp rb" role="dialog" aria-modal="true" aria-labelledby="ddT">
+  <div class="ddh"><div><h2 id="ddT">منشئ التحليلات والتقارير</h2><div class="sub">اختر المصدر والمقاييس والتجميع والفلاتر والفترة وشكل العرض — المعاينة فورية</div></div><div class="ddhb"><button class="ibtn" data-ddx aria-label="إغلاق">✕</button></div></div>
+  <div class="rbg"><div class="rbf">
+   <label>اسم التقرير<input class="inp" id="rbN" maxlength="60" value="${esc(s.name)}"></label>
+   <label>مصدر البيانات<select class="sel" id="rbSrc">${SRC[RB.plat ? "plat" : "store"].map(([g, ks]) => `<optgroup label="${esc(g)}">${ks.map((k) => `<option value="${k}" ${k === s.src ? "selected" : ""}>${esc(DS[k].t)}</option>`).join("")}</optgroup>`).join("")}</select></label>
+   <div class="rbrow"><label>التجميع حسب<select class="sel" id="rbDim">${colOpt((c) => c.t === "s" || c.t === "d", s.dim, "بدون (إجمالي واحد)")}</select></label>
+    ${dimC && dimC.t === "d" ? `<label>وحدة الزمن<select class="sel" id="rbDb">${opt(DB, s.db)}</select></label>` : ""}</div>
+   <fieldset><legend>المقاييس</legend>${s.ms.map((m, i) => `<div class="rbrow"><select class="sel" data-rbma="${i}">${opt(AGG, m.a)}</select><select class="sel" data-rbmk="${i}">${colOpt((c) => c.t === "m" || c.t === "n", m.k)}</select><button class="ibtn sm" data-rbmx="${i}" aria-label="حذف المقياس">✕</button></div>`).join("")}
+    ${nums.length && s.ms.length < 6 ? `<button class="btn sm ghost" data-rbma-add>+ مقياس</button>` : ""}${!nums.length ? '<p class="muted" style="font-size:12px">هذا المصدر بلا أعمدة رقمية — يُحسب عدد السجلات</p>' : ""}</fieldset>
+   <fieldset><legend>الفلاتر</legend>${s.fl.map((f, i) => `<div class="rbrow"><select class="sel" data-rbfk="${i}">${colOpt(() => true, f.k)}</select><select class="sel" data-rbfo="${i}">${opt(OPS, f.op)}</select><input class="inp" data-rbfv="${i}" maxlength="60" value="${esc(f.v)}" placeholder="القيمة" list="rbL${i}"><datalist id="rbL${i}">${[...new Set(ds.rows(specRange(s)).map((r) => r[f.k]).filter((v) => typeof v === "string"))].slice(0, 30).map((v) => `<option value="${esc(v)}">`).join("")}</datalist><button class="ibtn sm" data-rbfx="${i}" aria-label="حذف الفلتر">✕</button></div>`).join("")}
+    ${s.fl.length < 5 ? `<button class="btn sm ghost" data-rbfl-add>+ فلتر</button>` : ""}</fieldset>
+   <div class="rbrow"><label>الفترة<select class="sel" id="rbPer">${opt({ "": "كل الفترات", 6: "آخر ٧ أيام", 29: "آخر ٣٠ يومًا", 89: "آخر ٩٠ يومًا", 364: "آخر سنة", c: "من – إلى" }, s.per)}</select></label>
+    ${s.per === "c" ? `<label>من<input type="date" class="inp" id="rbF" value="${s.from}"></label><label>إلى<input type="date" class="inp" id="rbT" value="${s.to}"></label>` : ""}</div>
+   <div class="rbrow"><label>الترتيب<select class="sel" id="rbSort">${opt({ desc: "الأعلى أولًا", asc: "الأقل أولًا", key: "حسب البند" }, s.sort)}</select></label><label>أعلى (٠ = الكل)<input type="number" class="inp" id="rbTop" min="0" max="500" value="${s.top}"></label></div>
+   <label>شكل العرض<div class="seg" role="group">${Object.entries(VIEWS).map(([k, l]) => `<button data-rbv="${k}" class="${s.view === k ? "on" : ""}" aria-pressed="${s.view === k}">${l}</button>`).join("")}</div></label>
+   <div class="rbact"><button class="btn" data-rbsave>حفظ التقرير</button><button class="btn ghost" data-rbcsv>CSV</button><button class="btn ghost" data-ddpr>طباعة</button></div>
+  </div><div class="rbprev" id="rbPrev"></div></div></div>`;
+  rbPrev();
+}
+function rbPrev() { const s = RB.s; $("#rbPrev").innerHTML = `<h3 class="rbt">${esc(s.name)}</h3>` + resultHtml(s).html; }
+function rbInput(e) {
+  if (!RB || !DD || !DD.builder) return; const t = e.target, d = t.dataset, s = RB.s;
+  if (t.id === "rbN") { s.name = clip(t.value); const h = $("#rbPrev .rbt"); if (h) h.textContent = s.name; return; }
+  if (e.type === "input" && t.tagName !== "INPUT") return;
+  if (t.id === "rbSrc" && e.type === "change") { RB.s = cleanSpec({ name: s.name, id: s.id, src: t.value, per: s.per, view: s.view, from: s.from, to: s.to }, RB.plat); const ds = DS[RB.s.src], m = ds.cols.find((c) => c.t === "m"); if (m) RB.s.ms = [{ k: m.k, a: "sum" }]; return rbFrame(); }
+  if (t.id === "rbDim") { s.dim = t.value; return rbFrame(); }
+  if (t.id === "rbDb") s.db = t.value; if (t.id === "rbPer") { s.per = t.value; return rbFrame(); }
+  if (t.id === "rbF") s.from = t.value; if (t.id === "rbT") s.to = t.value; if (t.id === "rbSort") s.sort = t.value; if (t.id === "rbTop") s.top = Math.max(0, Math.min(500, parseInt(t.value) || 0));
+  if (d.rbma != null) s.ms[+d.rbma].a = t.value; if (d.rbmk != null) s.ms[+d.rbmk].k = t.value;
+  if (d.rbfk != null) { s.fl[+d.rbfk].k = t.value; s.fl[+d.rbfk].v = ""; return rbFrame(); } if (d.rbfo != null) s.fl[+d.rbfo].op = t.value; if (d.rbfv != null) s.fl[+d.rbfv].v = clip(t.value);
+  rbPrev();
+}
+function rbClick(e) {
+  if (!RB || !DD || !DD.builder) return; const b = e.target.closest("button"); if (!b) return; const d = b.dataset, s = RB.s, ds = DS[s.src];
+  if (d.rbv) { s.view = d.rbv; return rbFrame(); }
+  if (d.rbmaAdd != null) { const c = ds.cols.find((x) => x.t === "m" || x.t === "n"); s.ms.push({ k: c.k, a: "sum" }); return rbFrame(); }
+  if (d.rbmx != null) { s.ms.splice(+d.rbmx, 1); return rbFrame(); }
+  if (d.rbflAdd != null) { const c = ds.cols.find((x) => x.t === "s") || ds.cols[0]; s.fl.push({ k: c.k, op: "eq", v: "" }); return rbFrame(); }
+  if (d.rbfx != null) { s.fl.splice(+d.rbfx, 1); return rbFrame(); }
+  if (d.rbsave != null) { const c = cleanSpec(s, RB.plat); if (!c) return toast("مواصفة غير صالحة"); const L = myReps(RB.plat), i = L.findIndex((x) => x.id === c.id);
+    if (i < 0 && L.length >= 30) return toast("الحد الأقصى ٣٠ تقريرًا محفوظًا"); if (i >= 0) L[i] = c; else L.unshift(c); RB.s = c; toast("حُفظ: " + c.name); rerenderReps(); return; }
+  if (d.rbcsv != null) { const r = runSpec(s); return saveCsv("yaseer-custom-" + isoD(Date.now()) + ".csv", [[r.dcol ? r.dcol.l : "البند", "عدد السجلات", ...s.ms.map((m) => mLabel(ds, m))], ...r.G.map((g) => [kLabel(r, g.k), g.cnt, ...g.v])]); }
+}
+document.addEventListener("input", (e) => e.target.closest && e.target.closest("#dd .rb") && rbInput(e));
+document.addEventListener("change", (e) => e.target.closest && e.target.closest("#dd .rb") && rbInput(e));
+document.addEventListener("click", (e) => e.target.closest && e.target.closest("#dd .rb") && rbClick(e));
+
+// عرض تقرير محفوظ في صفحة مستقلة
+function repView(id, plat) {
+  const s = cleanSpec(myReps(plat).find((x) => x.id === id), plat); if (!s) return toast("التقرير غير صالح");
+  let el = $("#dd"); if (!el) { ddOpen("inv"); ddClose(); el = $("#dd"); }
+  DD = { builder: false, rep: s }; RB = { plat, s }; el.hidden = false; document.body.classList.add("dd-on");
+  el.innerHTML = `<div class="ddp" role="dialog" aria-modal="true" aria-labelledby="ddT"><div class="ddh"><div><h2 id="ddT">${esc(s.name)}</h2><div class="sub">تقرير مخصص · ${esc(plat ? "المنصة" : S().name)}</div></div>
+   <div class="ddhb"><button class="btn sm ghost" data-rvedit>تعديل</button><button class="btn sm ghost" data-rvcsv>تصدير CSV</button><button class="btn sm ghost" data-ddpr>طباعة</button><button class="ibtn" data-ddx aria-label="إغلاق">✕</button></div></div>
+   <div class="mt">${resultHtml(s).html}</div></div>`;
+}
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("#dd [data-rvedit],#dd [data-rvcsv]"); if (!b || !DD || !DD.rep) return;
+  if (b.dataset.rvedit != null) return rbOpen(DD.rep, RB.plat);
+  const s = DD.rep, r = runSpec(s), ds = r.ds; saveCsv("yaseer-" + s.id + ".csv", [[r.dcol ? r.dcol.l : "البند", "عدد السجلات", ...s.ms.map((m) => mLabel(ds, m))], ...r.G.map((g) => [kLabel(r, g.k), g.cnt, ...g.v])]); });
+
+// بطاقة التقارير المخصصة في التحليلات وإدارة المنصة
+const TPL = [["أفضل الأصناف ربحًا", { src: "psales", dim: "name", ms: [{ k: "profit", a: "sum" }, { k: "rev", a: "sum" }], per: "29", top: 10, view: "bar" }],
+  ["المبيعات الشهرية", { src: "days", dim: "at", db: "month", ms: [{ k: "rev", a: "sum" }], per: "364", sort: "key", view: "line" }],
+  ["رضا العملاء حسب المحور", { src: "rev", dim: "aspect", ms: [{ k: "stars", a: "avg" }], per: "", view: "bar" }],
+  ["أصناف أغلى من المنافسين", { src: "comp", dim: "name", ms: [{ k: "diff", a: "max" }], fl: [{ k: "pos", op: "eq", v: "أغلى" }], top: 15, view: "bar" }],
+  ["مستحقات الموردين", { src: "sup", dim: "name", ms: [{ k: "bal", a: "sum" }], view: "pie" }],
+  ["طرق الدفع", { src: "inv", dim: "pay", ms: [{ k: "total", a: "sum" }], per: "29", view: "pie" }]];
+function repsCard(plat) { const L = myReps(plat);
+  return `<div class="card mt" id="${plat ? "aReps" : "myReps"}"><div class="rbhd"><h2>التحليلات والتقارير المخصصة</h2><button class="btn sm" data-rbnew="${plat ? 1 : 0}">+ إنشاء تحليل أو تقرير</button></div>
+   ${plat ? "" : `<div class="muted" style="font-size:12.5px;margin:4px 0 8px">قوالب جاهزة:</div><div class="fchips" style="padding:0">${TPL.map(([n], i) => `<button class="fchip" data-rbtpl="${i}">${esc(n)}</button>`).join("")}</div>`}
+   <div class="reps mt">${L.map((s) => `<div class="rep myr"><button class="rbopen" data-rvo="${esc(s.id)}" data-rvp="${plat ? 1 : 0}">${ic("receipt")}<b>${esc(s.name)}</b><small>${esc(DS[s.src] ? DS[s.src].t : "")} · ${VIEWS[s.view] || ""}</small></button><button class="ibtn sm" data-rvx="${esc(s.id)}" data-rvp="${plat ? 1 : 0}" aria-label="حذف ${esc(s.name)}">✕</button></div>`).join("") || '<p class="muted" style="font-size:13px">لا توجد تقارير محفوظة بعد.</p>'}</div></div>`; }
+function rerenderReps() { const a = $("#myReps"); if (a) a.outerHTML = repsCard(false); const b = $("#aReps"); if (b) b.outerHTML = repsCard(true); }
+const _rAn = renderAn; renderAn = function () { _rAn(); $("#o-an").insertAdjacentHTML("beforeend", repsCard(false)); };
+const _rAd = renderAdmin; renderAdmin = function () { _rAd(); const k = $("#akpis"); if (k && !$("#aReps")) k.insertAdjacentHTML("afterend", repsCard(true)); };
+document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-rbnew],[data-rbtpl],[data-rvo],[data-rvx]"); if (!b || b.closest("#dd")) return; const d = b.dataset;
+  if (d.rbnew != null) return rbOpen(null, d.rbnew === "1");
+  if (d.rbtpl != null) { const [n, sp] = TPL[+d.rbtpl]; return rbOpen({ name: n, ...sp }, false); }
+  if (d.rvo) return repView(d.rvo, d.rvp === "1");
+  if (d.rvx) { const L = myReps(d.rvp === "1"), i = L.findIndex((x) => x.id === d.rvx); if (i < 0) return; if (!b.dataset.sure) { b.dataset.sure = "1"; b.textContent = "تأكيد الحذف"; b.classList.add("danger"); setTimeout(() => { if (document.contains(b)) { delete b.dataset.sure; b.textContent = "✕"; b.classList.remove("danger"); } }, 4000); return; } L.splice(i, 1); rerenderReps(); toast("حُذف التقرير"); } });
 </script>
 </body>
 </html>
