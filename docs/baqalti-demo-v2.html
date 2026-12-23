@@ -662,6 +662,21 @@ html[data-theme="teal"] .sticky-top{background:linear-gradient(160deg,#0B2E4F,#0
 .cpf{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.cpf .inp{flex:1;min-width:140px}.cpnote{position:relative;background:var(--warn-bg);border-radius:12px;padding:8px 10px 6px;margin-bottom:6px}.cpnote p{margin:0 0 2px;white-space:pre-wrap;overflow-wrap:anywhere}.cpnote small{font-size:11px;color:var(--muted)}.cpnote .ibtn{position:absolute;top:4px;inset-inline-end:4px}
 .cprow-h{cursor:pointer}.cprow-h:hover td{background:var(--panel-2)}
 .cpcard .ibtn{grid-row:1;grid-column:3}.cpcard:has(.ibtn) b{grid-column:2}.inv80 .icust b.cplink{cursor:pointer;text-decoration:underline dotted}
+.cpsw{display:flex;gap:6px;align-items:center;font-size:12.5px;cursor:pointer}.cptm{margin-top:8px;font-size:12.5px}.cptm summary{cursor:pointer;color:var(--muted)}.cptg{display:inline-flex;align-items:center;gap:2px;background:var(--panel-2);border-radius:8px;padding:2px 2px 2px 8px;margin:4px 4px 0 0}
+
+/* المرحلة ٥ */
+.scard,.whreg,.lbsh{max-width:760px;margin:auto}.scimg{width:56px;height:56px;border-radius:14px;background:var(--panel-2);display:grid;place-items:center;overflow:hidden;flex:none}.scimg img{width:100%;height:100%;object-fit:contain}
+.scwh{display:flex;flex-wrap:wrap;gap:6px}.scard td.ok{color:var(--ok);font-weight:700}.scard td.bad{color:var(--bad);font-weight:700}
+.lnk{all:unset;cursor:pointer;color:var(--brand-text);font-weight:700;text-decoration:underline dotted}.whclick{cursor:pointer;transition:transform .15s}.whclick:hover{transform:translateY(-2px)}.whopen{color:var(--brand-text);font-weight:700;margin-top:4px}
+.wops{display:flex;gap:4px;flex-wrap:wrap}.wop .wnote{font-size:12px;margin:8px 0 0}.wjr{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-bottom:6px;font-size:12.5px}.wjr table{width:100%;margin-top:4px}.wjr td{padding:2px 4px}.wjr td:nth-child(n+2){text-align:end;width:90px}
+.lbtypes{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.lbtypes button{all:unset;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--panel)}.lbtypes button.on{border-color:var(--brand);background:var(--brand-soft)}.lbtypes small{color:var(--muted);font-size:11px}
+.lbprev{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;padding:12px;background:var(--panel-2);border-radius:14px;max-height:360px;overflow:auto}.lbmore{align-self:center;font-weight:800;color:var(--muted)}
+.lbl{width:58mm;height:40mm;box-sizing:border-box;background:#fff;color:#000;border:1px dashed #bbb;border-radius:6px;padding:2mm 3mm;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;font-size:10px;overflow:hidden;position:relative}
+.lbl b{font-size:11px;line-height:1.2}.lbl svg{width:100%;height:13mm}.lbl em{font-style:normal;font-weight:900;font-size:17px}.lbl small{font-size:7.5px}.lbl .lpk{font-size:10px;font-weight:700}
+.lbl.s{width:38mm;height:25mm;padding:1.5mm 2mm}.lbl.s svg{height:10mm}.lbl.s b{font-size:9px}
+.lbl.off{border:2px solid #d33}.lbl.off i{position:absolute;top:0;inset-inline-start:0;background:#d33;color:#fff;font-style:normal;font-weight:800;font-size:9px;padding:1px 6px;border-end-end-radius:6px}.lbl.off s{color:#777;font-size:10px}.lbl.off em{color:#d33}
+.lbprint{display:none}
+@media print{body.lbl-print>*:not(#lbprint){display:none!important}body.lbl-print #lbprint{display:block!important}body.lbl-print .lbl{border:0;border-radius:0;page-break-after:always;break-after:page}@page{margin:0}}
 </style>
 </head>
 <body>
@@ -1421,7 +1436,7 @@ function eanSvg(code) {
   [...bits].forEach((b, i) => { if (b === "1") r += `<rect x="${i + 9}" y="0" width="1" height="${guard.has(i) ? 58 : 52}"/>`; });
   return `<svg viewBox="0 0 113 66" role="img" aria-label="باركود ${code}"><g fill="#000">${r}</g><g font-family="monospace" font-size="8" text-anchor="middle"><text x="4" y="64">${code[0]}</text><text x="33" y="64">${code.slice(1, 7)}</text><text x="79" y="64">${code.slice(7)}</text></g></svg>`;
 }
-const labelSheet = (p) => openSheet(`<h3 id="shT">ملصق باركود</h3><div class="bclabel"><b style="font-size:13px">${esc(p.name)}</b>${eanSvg(p.bc)}<b style="font-size:18px">${SAR(p.price)} ر.س</b><div style="font-size:10px">السعر شامل الضريبة</div></div>
+let labelSheet = (p) => openSheet(`<h3 id="shT">ملصق باركود</h3><div class="bclabel"><b style="font-size:13px">${esc(p.name)}</b>${eanSvg(p.bc)}<b style="font-size:18px">${SAR(p.price)} ر.س</b><div style="font-size:10px">السعر شامل الضريبة</div></div>
   ${p.packs.map((k) => `<div class="bclabel"><b style="font-size:12px">${esc(p.name)} · ${esc(k.name)}</b>${eanSvg(k.bc)}<b>${SAR(k.price)} ر.س</b></div>`).join("")}
   <button class="btn w lg" onclick="toast('أُرسل الملصق للطابعة (تجريبي)')">طباعة الملصق</button>`);
 
@@ -3077,6 +3092,7 @@ const CBR = { mada: "مدى", card: "فيزا / ماستر", apple: "Apple Pay",
 const cprof = (n) => { const M = (S().cprof = S().cprof || {}); return (M[n] = M[n] || { addrs: [], ibans: [], notes: [], tags: [], phone: "" }); };
 const ibanOk = (v) => { const s = v.replace(/\s/g, "").toUpperCase(); if (!/^SA\d{22}$/.test(s)) return null; const r = (s.slice(4) + s.slice(0, 4)).replace(/[A-Z]/g, (c) => c.charCodeAt(0) - 55); let m = 0; for (const d of r) m = (m * 10 + +d) % 97; return m === 1 ? s : null; };
 const mask4 = (l4) => "•••• " + l4;
+const tagList = () => (S().ctags = S().ctags || [...CTAGS]);
 const CTAGS = ["يفضّل الاتصال قبل التوصيل", "حساس من المكسرات", "يطلب أكياس ورقية", "مبنى بدون مصعد", "عميل شركة", "يدفع آجل بموافقة"];
 function custInfo(name) {
   const c = custs(cur).find((x) => x.n === name); if (!c) return null; const I = allInv(cur).filter((o) => o.name === name).sort((a, b) => b.at - a.at), P0 = cprof(name), h = hsh(name);
@@ -3110,29 +3126,154 @@ custDet = function (name, tab) {
       <form class="cpf" data-cpiban><input class="inp" name="iban" dir="ltr" maxlength="34" placeholder="SA00 0000 0000 0000 0000 0000" autocomplete="off" required><button class="btn sm">+ إضافة آيبان</button></form><p class="cpsec">يُتحقق من صحة الآيبان ثم يُحفظ آخر ٤ أرقام واسم البنك فقط.</p>`,
     hist: () => `<div class="tbl"><table><thead><tr><th>الفاتورة</th><th>التاريخ</th><th>النوع</th><th>الدفع</th><th>الحالة</th><th>المبلغ</th></tr></thead><tbody>${I.slice(0, 200).map((o) => { const s0 = STN[invSt(o)]; return `<tr class="cprow-h" data-cpinv="${o.no}"><td dir="ltr">#${o.no}</td><td>${fdt(o.at)}</td><td>${esc(otype(o).t)}</td><td>${esc(PAYN[o.pay] || o.pay || "")}</td><td><span class="pill ${s0[1]}">${s0[0]}</span></td><td>${SAR(o.total)}</td></tr>`; }).join("")}</tbody></table></div>
       ${X.R.length ? `<h4>المرتجعات</h4>${X.R.map((r) => `<div class="cpaddr"><span>↩︎</span><div><b>${esc(r.kind || "مرتجع")} ${esc(r.ref || "")}</b><small>${esc(r.items || "")} · ${esc(r.reason || "")}</small></div><em>${SAR(r.amt || 0)}</em></div>`).join("")}` : ""}`,
-    nt: () => `<h4>وسوم</h4><div class="fchips" style="padding:0">${CTAGS.map((t) => `<button class="fchip ${P0.tags.includes(t) ? "on" : ""}" data-cptag="${esc(t)}" aria-pressed="${P0.tags.includes(t)}">${esc(t)}</button>`).join("")}</div>
+    nt: () => `<div class="rbhd"><h4>وسوم</h4><label class="cpsw"><input type="checkbox" data-cptagon ${S().ctagsOn ? "checked" : ""}> تفعيل الوسوم</label></div>
+      ${S().ctagsOn ? `<div class="fchips" style="padding:0">${tagList().map((t) => `<button class="fchip ${P0.tags.includes(t) ? "on" : ""}" data-cptag="${esc(t)}" aria-pressed="${P0.tags.includes(t)}">${esc(t)}</button>`).join("")}</div>
+      <details class="cptm"><summary>تخصيص قائمة الوسوم</summary>${tagList().map((t, i) => `<span class="cptg">${esc(t)}<button class="ibtn sm" data-cptgx="${i}" aria-label="حذف الوسم ${esc(t)}">✕</button></span>`).join("")}
+      <form class="cpf" data-cptgadd><input class="inp" name="t" maxlength="30" required placeholder="وسم جديد"><button class="btn sm">+ إضافة</button></form></details>` : '<p class="muted" style="font-size:12.5px">الوسوم متوقفة — فعّلها عند الحاجة لتنبيه الفريق بملاحظات سريعة عن العميل.</p>'}
       <h4>ملاحظات الفريق</h4>${P0.notes.map((n, i) => `<div class="cpnote"><p>${esc(n.t)}</p><small>${esc(n.by)} · ${fdt(n.at)}</small><button class="ibtn sm" data-cpnx="${i}" aria-label="حذف الملاحظة">✕</button></div>`).join("") || '<p class="muted">لا ملاحظات</p>'}
       <form class="cpf" data-cpnote><textarea class="inp" name="t" maxlength="300" rows="2" required placeholder="ملاحظة داخلية (لا تظهر للعميل)"></textarea><button class="btn sm">حفظ الملاحظة</button></form>` };
   if (!body[cdTab]) cdTab = "ov";
-  openSheet(`<div class="cprof" data-cpn="${esc(name)}"><div class="cphd"><div class="cpav">${esc([...name][0] || "؟")}</div><div><h3 id="shT">${esc(c.n)} ${segBadge(sg)}</h3><small class="muted" dir="ltr">${esc(phone)}</small>${P0.tags.length ? `<div class="cptags">${P0.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>` : ""}</div></div>
+  openSheet(`<div class="cprof" data-cpn="${esc(name)}"><div class="cphd"><div class="cpav">${esc([...name][0] || "؟")}</div><div><h3 id="shT">${esc(c.n)} ${segBadge(sg)}</h3><small class="muted" dir="ltr">${esc(phone)}</small>${S().ctagsOn && P0.tags.length ? `<div class="cptags">${P0.tags.map((t) => `<span>${esc(t)}</span>`).join("")}</div>` : ""}</div></div>
    <div class="seg cptabs" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-cpt="${k}" class="${k === cdTab ? "on" : ""}" aria-selected="${k === cdTab}">${l}</button>`).join("")}</div>
    <div class="cpbody">${body[cdTab]()}</div><button class="btn w mt" id="cdX">إغلاق</button></div>`, (el) => {
     el.querySelector("#cdX").onclick = closeSheet; const re = (t) => custDet(name, t);
-    el.querySelector(".cprof").addEventListener("click", (e) => { const b = e.target.closest("[data-cpt],[data-cptag],[data-cpnx],[data-cpibx],[data-cpinv]"); if (!b) return; const d = b.dataset;
+    el.querySelector(".cprof").addEventListener("click", (e) => { const b = e.target.closest("[data-cpt],[data-cptag],[data-cptgx],[data-cpnx],[data-cpibx],[data-cpinv]"); if (!b) return; const d = b.dataset;
       if (d.cpt) return re(d.cpt);
-      if (d.cptag) { const i = P0.tags.indexOf(d.cptag); if (i >= 0) P0.tags.splice(i, 1); else if (CTAGS.includes(d.cptag)) P0.tags.push(d.cptag); return re(); }
+      if (d.cptag) { const i = P0.tags.indexOf(d.cptag); if (i >= 0) P0.tags.splice(i, 1); else if (tagList().includes(d.cptag)) P0.tags.push(d.cptag); return re(); }
+      if (d.cptgx) { const t = tagList().splice(+d.cptgx, 1)[0]; Object.values(S().cprof || {}).forEach((p) => { const k = p.tags.indexOf(t); if (k >= 0) p.tags.splice(k, 1); }); toast("حُذف الوسم"); return re(); }
       if (d.cpnx) { P0.notes.splice(+d.cpnx, 1); toast("حُذفت الملاحظة"); return re(); }
       if (d.cpibx) { P0.ibans.splice(+d.cpibx, 1); toast("حُذف الحساب"); return re(); }
       if (d.cpinv) { const o = I.find((x) => x.no === +d.cpinv); if (o) invSheet(o); } });
+    el.querySelector(".cprof").addEventListener("change", (e) => { if (e.target.dataset.cptagon != null) { S().ctagsOn = e.target.checked; re(); } });
     el.querySelectorAll("form.cpf").forEach((f) => f.addEventListener("submit", (e) => { e.preventDefault(); const v = (k) => clip((f.elements[k] || {}).value || "", k === "t" ? 300 : 120).trim();
       if (f.dataset.cpaddr != null) { const t = v("t"); if (t.length < 6) return toast("أكمل العنوان"); if (P0.addrs.length >= 10) return toast("الحد ١٠ عناوين"); P0.addrs.push({ t, lbl: clip(v("lbl"), 20) }); toast("أُضيف العنوان"); return re(); }
       if (f.dataset.cpiban != null) { const s = ibanOk(f.elements.iban.value); f.elements.iban.value = ""; if (!s) return toast("آيبان غير صحيح"); if (P0.ibans.length >= 5) return toast("الحد ٥ حسابات");
         P0.ibans.push({ l4: s.slice(-4), bank: BANKS[+s.slice(4, 6)] || "بنك سعودي", src: "أُضيف يدويًا" }); toast("حُفظ الحساب (آخر ٤ أرقام فقط)"); return re(); }
+      if (f.dataset.cptgadd != null) { const t = clip(v("t"), 30); const L = tagList(); if (!t) return; if (L.includes(t)) return toast("الوسم موجود"); if (L.length >= 20) return toast("الحد ٢٠ وسمًا"); L.push(t); toast("أُضيف الوسم"); return re(); }
       if (f.dataset.cpnote != null) { const t = v("t"); if (!t) return; if (P0.notes.length >= 50) P0.notes.pop(); P0.notes.unshift({ t, by: S().owner || "المالك", at: Date.now() }); toast("حُفظت الملاحظة"); return re(); } })); });
 };
 // اسم العميل في الفاتورة يفتح ملفه
 document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("#sheet .inv80 .icust b"); if (!b || $("#v-store").hidden) return; const n = b.textContent.trim(); if (custs(cur).some((c) => c.n === n)) custDet(n, "ov"); });
 new MutationObserver(() => { const b = document.querySelector("#sheet .inv80 .icust b:not(.cpchk)"); if (!b) return; b.classList.add("cpchk"); if (!$("#v-store").hidden && custs(cur).some((c) => c.n === b.textContent.trim())) { b.classList.add("cplink"); b.title = "فتح ملف العميل"; } }).observe(document.body, { childList: true, subtree: true });
+
+// ===== المرحلة ٥: كرت الصنف، اختيار الملصق، سجل المستودع =====
+const $$ = (s) => [...document.querySelectorAll(s)];
+const mvw = (p, type, q, note, wh) => { const st = S(); if (!st.jr) jr(cur); st.mv.unshift({ at: Date.now(), bc: p.bc, name: p.name, type, q, note: clip(note, 80), wh }); };
+const mvWh = (m) => m.wh || (m.type === "بيع" || m.type === "مرتجع عميل" ? "shop" : (S().whs.find((w) => w.name === m.note) || {}).id);
+function whTake(p, wid, q) { q = Math.min(q, p.loc[wid] || 0); p.loc[wid] -= q; p.stock -= q; let r = q; p.batches.sort((a, b) => a.exp - b.exp);
+  for (const b of p.batches) { if (b.wh && b.wh !== wid) continue; const t = Math.min(r, b.qty); b.qty -= t; r -= t; if (!r) break; }
+  if (r) for (const b of p.batches) { const t = Math.min(r, b.qty); b.qty -= t; r -= t; if (!r) break; } p.batches = p.batches.filter((b) => b.qty > 0); return q; }
+const refresh = () => { rebuildK(cur); byKey = BYK[cur]; renderOwner(); };
+
+// ---------- كرت الصنف ----------
+function stockCard(bc) {
+  const p = P.find((x) => x.bc === bc); if (!p) return; const st = S(); jr(cur);
+  const M = st.mv.filter((m) => m.bc === bc); let bal = p.stock; const L = M.map((m) => { const r = { ...m, bal }; bal -= m.q; return r; });
+  const sold30 = allInv(cur).filter((o) => o.at >= TODAY - 30 * DAY && invSt(o) !== "cancel").reduce((a, o) => a + o.items.filter((l) => l.p === p || (l.key || "").startsWith(p.bc + "|")).reduce((s, l) => s + (l.u || l.q), 0), 0);
+  const day = sold30 / 30, cover = day ? Math.round(p.stock / day) : null, kp = (l, v) => `<div><small>${l}</small><b>${v}</b></div>`;
+  openSheet(`<div class="scard"><div class="cphd"><div class="scimg">${img(p)}</div><div><h3 id="shT">${esc(p.name)}</h3><small class="muted"><span dir="ltr">${esc(p.bc)}</span> · ${esc(p.cat)} · ${esc(p.sup)}</small></div></div>
+   <div class="cpk mt">${kp("الرصيد الحالي", N(p.stock))}${kp("حد الطلب", N(p.min))}${kp("التكلفة", SAR(p.cost))}${kp("سعر البيع", SAR(p.price))}${kp("هامش الربح", N(r2((p.price / 1.15 - p.cost) / (p.price / 1.15) * 100)) + "٪")}${kp("قيمة المخزون", SAR(p.stock * p.cost))}${kp("مبيعات ٣٠ يومًا", N(sold30))}${kp("يغطي", cover == null ? "—" : N(cover) + " يوم")}</div>
+   <h4>حسب المستودع</h4><div class="scwh">${st.whs.map((w) => `<button class="fchip" data-whreg="${esc(w.id)}">${esc(w.name)} <b>${N(p.loc[w.id] || 0)}</b></button>`).join("")}</div>
+   <h4>الدفعات (FEFO)</h4>${p.batches.length ? `<div class="tbl"><table><thead><tr><th>الكمية</th><th>الانتهاء</th><th>متبقٍ</th></tr></thead><tbody>${[...p.batches].sort((a, b) => a.exp - b.exp).map((b) => { const d = Math.round((b.exp - TODAY) / DAY); return `<tr><td>${N(b.qty)}</td><td>${fdt(b.exp)}</td><td><span class="pill ${d < 0 ? "p-bad" : d <= 7 ? "p-warn" : "p-ok"}">${N(d)} يوم</span></td></tr>`; }).join("")}</tbody></table></div>` : '<p class="muted">لا دفعات</p>'}
+   <h4>حركة الصنف (${N(L.length)})</h4><div class="tbl" style="max-height:300px;overflow:auto"><table><thead><tr><th>التاريخ</th><th>الحركة</th><th>المستودع</th><th>وارد</th><th>صادر</th><th>الرصيد</th><th>المرجع</th></tr></thead><tbody>
+   ${L.map((m) => `<tr><td class="muted">${fdt(m.at)}</td><td>${esc(m.type)}</td><td>${esc(whName(mvWh(m) || "") || "—")}</td><td class="ok">${m.q > 0 ? N(m.q) : ""}</td><td class="bad">${m.q < 0 ? N(-m.q) : ""}</td><td><b>${N(m.bal)}</b></td><td>${esc(m.note || "")}</td></tr>`).join("") || '<tr><td colspan="7" class="muted" style="text-align:center">لا حركات مسجّلة بعد</td></tr>'}</tbody></table></div>
+   <div class="iacts"><button class="btn ghost" data-sclbl>🏷️ طباعة ملصق</button><button class="btn ghost" data-sccsv>CSV</button><button class="btn" id="scX">إغلاق</button></div></div>`, (el) => {
+    el.querySelector("#scX").onclick = closeSheet;
+    el.querySelector(".scard").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.whreg) return whReg(b.dataset.whreg); if (b.dataset.sclbl != null) return labelSheet(p);
+      if (b.dataset.sccsv != null) saveCsv("yaseer-stockcard-" + p.bc + ".csv", [["التاريخ", "الحركة", "المستودع", "الكمية", "الرصيد", "المرجع"], ...L.map((m) => [isoD(m.at), m.type, whName(mvWh(m) || "") || "", m.q, m.bal, m.note || ""])]); }); });
+}
+DS.prod.open = (r) => stockCard(r.bc);
+DS.batch.open = DS.loc.open = (r) => { const p = P.find((x) => x.name === r.name); if (p) stockCard(p.bc); };
+DS.whs.open = (r) => { const w = S().whs.find((x) => x.name === r.wh); if (w) whReg(w.id); };
+
+// ---------- اختيار الملصق ----------
+const LBLT = { shelf: ["ملصق رف (سعر)", "58×40 مم"], bc: ["باركود صغير", "38×25 مم"], offer: ["ملصق عرض", "58×40 مم"], pack: ["ملصق عبوة/كرتون", "58×40 مم"], exp: ["ملصق صلاحية", "38×25 مم"] };
+let LB = null;
+labelSheet = function (p) { LB = { p, t: p.offer ? "offer" : "shelf", n: 1, pk: 0, vat: true }; lbDraw(); };
+function lbOne() { const { p, t, pk } = LB, k = p.packs[pk], near = p.batches.length ? Math.min(...p.batches.map((b) => b.exp)) : null, off = p.offer || 0, np = r2(p.price * (1 - off / 100));
+  if (t === "bc") return `<div class="lbl s"><b>${esc(clip(p.name, 28))}</b>${eanSvg(p.bc)}</div>`;
+  if (t === "exp") return `<div class="lbl s"><b>${esc(clip(p.name, 28))}</b><span>ينتهي: <b>${near ? fdt(near) : "—"}</b></span>${eanSvg(p.bc)}</div>`;
+  if (t === "pack" && k) return `<div class="lbl"><b>${esc(clip(p.name, 40))}</b><span class="lpk">${esc(k.name)} · ${N(k.units)} حبة</span>${eanSvg(k.bc)}<em>${SAR(k.price)}</em></div>`;
+  if (t === "offer") return `<div class="lbl off"><i>عرض ${off ? N(off) + "٪" : ""}</i><b>${esc(clip(p.name, 40))}</b><span><s>${SAR(p.price)}</s></span><em>${SAR(off ? np : p.price)}</em>${eanSvg(p.bc)}</div>`;
+  return `<div class="lbl"><b>${esc(clip(p.name, 40))}</b>${eanSvg(p.bc)}<em>${SAR(p.price)}</em>${LB.vat ? "<small>السعر شامل ضريبة القيمة المضافة</small>" : ""}</div>`; }
+let lbBusy = false;
+function lbDraw() { if (lbBusy) return; lbBusy = true; try { lbDraw0(); } finally { lbBusy = false; } }
+function lbDraw0() { const { p, t, n } = LB;
+  openSheet(`<div class="lbsh"><h3 id="shT">طباعة ملصق — ${esc(p.name)}</h3>
+   <div class="lbtypes" role="radiogroup">${Object.entries(LBLT).filter(([k]) => k !== "pack" || p.packs.length).map(([k, [l, s]]) => `<button role="radio" aria-checked="${k === t}" class="${k === t ? "on" : ""}" data-lbt="${k}"><b>${l}</b><small>${s}</small></button>`).join("")}</div>
+   <div class="rbrow mt">${t === "pack" ? `<label>العبوة<select class="sel" id="lbPk">${p.packs.map((k, i) => `<option value="${i}" ${i === LB.pk ? "selected" : ""}>${esc(k.name)}</option>`).join("")}</select></label>` : ""}
+    <label>عدد النسخ<input type="number" class="inp" id="lbN" min="1" max="200" value="${n}"></label>${t === "shelf" ? `<label class="cpsw"><input type="checkbox" id="lbV" ${LB.vat ? "checked" : ""}> عبارة الضريبة</label>` : ""}</div>
+   ${t === "offer" && !p.offer ? '<p class="muted" style="font-size:12px">لا يوجد عرض فعّال على هذا الصنف — سيُطبع السعر الحالي.</p>' : ""}
+   <div class="lbprev ${t === "bc" || t === "exp" ? "sm" : ""}" id="lbP">${Array(Math.min(n, 12)).fill(lbOne()).join("")}${n > 12 ? `<div class="lbmore">+${N(n - 12)}</div>` : ""}</div>
+   <div class="iacts"><button class="btn" id="lbPr">🖨️ طباعة ${N(n)} ملصق</button><button class="btn ghost" id="lbX">إغلاق</button></div></div>`, (el) => {
+    el.querySelector("#lbX").onclick = closeSheet;
+    el.querySelector(".lbsh").addEventListener("click", (e) => { const b = e.target.closest("[data-lbt]"); if (b) { LB.t = b.dataset.lbt; lbDraw(); } });
+    el.querySelector(".lbsh").addEventListener("change", (e) => { const id = e.target.id; if (id === "lbN") LB.n = Math.max(1, Math.min(200, parseInt(e.target.value) || 1)); if (id === "lbPk") LB.pk = +e.target.value; if (id === "lbV") LB.vat = e.target.checked; lbDraw(); });
+    el.querySelector("#lbPr").onclick = () => { const host = document.createElement("div"); host.id = "lbprint"; host.className = "lbprint " + (LB.t === "bc" || LB.t === "exp" ? "sm" : ""); host.innerHTML = Array(LB.n).fill(lbOne()).join("");
+      document.body.appendChild(host); document.body.classList.add("lbl-print"); const done = () => { host.remove(); document.body.classList.remove("lbl-print"); window.removeEventListener("afterprint", done); };
+      window.addEventListener("afterprint", done); window.print(); setTimeout(done, 1500); act(`طباعة ${N(LB.n)} ملصق ${LBLT[LB.t][0]} · ${LB.p.name}`, S().owner); }; }); }
+
+// ---------- سجل المستودع ----------
+const WOPS = { adj: "تعديل جرد", xfer: "تحويل", dmg: "إتلاف", sret: "مرتجع لمورد" };
+let WR = { tab: "items", op: "adj", bc: "" };
+function whReg(wid, tab) {
+  const st = S(), w = st.whs.find((x) => x.id === wid); if (!w) return; jr(cur); if (tab) WR.tab = tab; if (WR.wid !== wid) { WR = { wid, tab: tab || "items", op: "adj", bc: "" }; }
+  const I = P.filter((p) => (p.loc[wid] || 0) > 0), q = I.reduce((a, p) => a + p.loc[wid], 0), val = I.reduce((a, p) => a + p.loc[wid] * p.cost, 0);
+  const MV = st.mv.filter((m) => mvWh(m) === wid), J = st.jr.filter((j) => j.desc.includes("· " + w.name)).reverse(), R = st.rets.filter((r) => r.kind === "عميل" || r.wh === wid);
+  const exp7 = I.filter((p) => p.batches.some((b) => b.exp - TODAY <= 7 * DAY)).length, low = I.filter((p) => p.stock <= p.min).length;
+  const tabs = [["items", "الأصناف (" + N(I.length) + ")"], ["mv", "الحركات (" + N(MV.length) + ")"], ["ret", "المرتجعات (" + N(R.length) + ")"], ["jr", "القيود (" + N(J.length) + ")"]];
+  const opts = (sel) => (WR.op === "adj" ? P : I).map((p) => `<option value="${p.bc}" ${p.bc === sel ? "selected" : ""}>${esc(p.name)} — ${N(p.loc[wid] || 0)}</option>`).join("");
+  const body = {
+    items: () => `<div class="tbl"><table><thead><tr><th>الصنف</th><th>الكمية</th><th>القيمة</th><th>أقرب انتهاء</th><th>إجراء</th></tr></thead><tbody>${I.map((p) => { const n = p.batches.length ? Math.min(...p.batches.map((b) => b.exp)) : null, d = n ? Math.round((n - TODAY) / DAY) : null;
+      return `<tr><td><button class="lnk" data-scard="${p.bc}">${esc(p.name)}</button></td><td><b>${N(p.loc[wid])}</b></td><td>${SAR(p.loc[wid] * p.cost)}</td><td>${n ? `<span class="pill ${d <= 3 ? "p-bad" : d <= 7 ? "p-warn" : "p-ok"}">${N(d)} يوم</span>` : "—"}</td>
+      <td class="wops">${Object.entries(WOPS).map(([k, l]) => `<button class="btn sm ghost" data-wop="${k}" data-wbc="${p.bc}">${l}</button>`).join("")}</td></tr>`; }).join("") || '<tr><td colspan="5" class="muted" style="text-align:center">المستودع فارغ</td></tr>'}</tbody></table></div>`,
+    mv: () => `<div class="tbl" style="max-height:360px;overflow:auto"><table><thead><tr><th>التاريخ</th><th>الصنف</th><th>الحركة</th><th>الكمية</th><th>المرجع</th></tr></thead><tbody>${MV.slice(0, 300).map((m) => `<tr><td class="muted">${fdt(m.at)}</td><td>${esc(m.name)}</td><td>${esc(m.type)}</td><td><span class="pill ${m.q > 0 ? "p-ok" : m.q < 0 ? "p-warn" : "p-bad"}">${m.q > 0 ? "+" : ""}${N(m.q)}</span></td><td>${esc(m.note || "")}</td></tr>`).join("") || '<tr><td colspan="5" class="muted" style="text-align:center">لا حركات</td></tr>'}</tbody></table></div>`,
+    ret: () => `<p class="muted" style="font-size:12.5px">مرتجعات العملاء الصالحة تعود لـ«${esc(whName("shop"))}» ويُعكس قيد التكلفة، وغير الصالحة تُسجّل دون إعادة للمخزون. يمكن إرسال أصناف هذا المستودع للمورد من «الأصناف».</p>
+      <div class="tbl"><table><thead><tr><th>التاريخ</th><th>النوع</th><th>المرجع</th><th>الأصناف</th><th>للمخزون</th><th>القيمة</th></tr></thead><tbody>${R.map((r) => { const no = (String(r.ref || "").match(/\d+/) || [])[0]; return `<tr><td class="muted">${fdt(r.at)}</td><td>${esc(r.kind)}</td><td>${no && allInv(cur).some((o) => String(o.no) === no) ? `<button class="lnk" data-winv="${no}">${esc(r.ref)}</button>` : esc(r.ref || "")}</td><td>${esc(r.items || "")}</td><td>${r.restock ? "نعم" : "لا (تالف)"}</td><td>${SAR(r.amt || 0)}</td></tr>`; }).join("") || '<tr><td colspan="6" class="muted" style="text-align:center">لا مرتجعات</td></tr>'}</tbody></table></div>`,
+    jr: () => J.map((j) => `<div class="wjr"><div><b>قيد #${N(j.no)}</b> · ${esc(j.desc)} <small class="muted">${fdt(j.at)}</small></div><table>${j.lines.map(([a, d, c]) => `<tr><td>${esc(ACCN[a] || a)}</td><td>${d ? SAR(d) : ""}</td><td>${c ? SAR(c) : ""}</td></tr>`).join("")}</table></div>`).join("") || '<p class="muted">لا قيود لهذا المستودع بعد — تظهر هنا قيود التعديل والإتلاف والمرتجع للمورد.</p>' };
+  const W2 = st.whs.filter((x) => x.id !== wid);
+  openSheet(`<div class="whreg"><h3 id="shT">سجل ${esc(w.name)}</h3>
+   <div class="cpk">${[["الأصناف", N(I.length)], ["الحبات", N(q)], ["القيمة بالتكلفة", SAR(val)], ["تنتهي خلال ٧ أيام", N(exp7)], ["تحت حد الطلب", N(low)]].map(([l, v]) => `<div><small>${l}</small><b>${v}</b></div>`).join("")}</div>
+   <form class="card wop mt" id="wopF"><div class="seg" role="group">${Object.entries(WOPS).map(([k, l]) => `<button type="button" data-wopt="${k}" class="${WR.op === k ? "on" : ""}" aria-pressed="${WR.op === k}">${l}</button>`).join("")}</div>
+    <div class="rbrow mt"><label>الصنف<select class="sel" name="bc">${opts(WR.bc)}</select></label>
+     <label>${WR.op === "adj" ? "الكمية المعدودة فعليًا" : "الكمية"}<input class="inp" type="number" name="q" min="0" max="100000" required></label>
+     ${WR.op === "xfer" ? `<label>إلى<select class="sel" name="to">${W2.map((x) => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("")}</select></label>` : ""}
+     ${WR.op !== "xfer" ? `<label>السبب<select class="sel" name="why">${(WR.op === "adj" ? ["جرد دوري", "خطأ إدخال", "فقد / سرقة"] : WR.op === "dmg" ? ["انتهاء صلاحية", "كسر / تلف", "سوء تخزين", "استرجاع غير صالح"] : ["قريب الانتهاء", "تالف من المورد", "خطأ في التوريد", "بطيء الحركة"]).map((x) => `<option>${x}</option>`).join("")}</select></label>` : ""}
+     <button class="btn">تنفيذ</button></div>
+    <p class="muted wnote">${{ adj: "العجز يُقيد: مدين «تالف ومفقود» / دائن «المخزون». الزيادة: مدين «المخزون» / دائن «فروقات جرد».", xfer: "تحويل داخلي بين مواقع نفس المنشأة — يُسجّل في حركة المخزون دون قيد مالي.", dmg: "يُخصم من الدفعات الأقرب انتهاءً ويُقيد: مدين «تالف ومفقود» / دائن «المخزون».", sret: "يُخفَّض رصيد المورد ويُقيد: مدين «الموردون» / دائن «المخزون» و«ضريبة المدخلات»." }[WR.op]}</p></form>
+   <div class="seg cptabs mt" role="tablist">${tabs.map(([k, l]) => `<button role="tab" data-wt="${k}" class="${k === WR.tab ? "on" : ""}" aria-selected="${k === WR.tab}">${l}</button>`).join("")}</div>
+   <div>${body[WR.tab]()}</div><button class="btn w mt" id="wrX">إغلاق</button></div>`, (el) => {
+    el.querySelector("#wrX").onclick = closeSheet; const root = el.querySelector(".whreg");
+    root.addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; const d = b.dataset;
+      if (d.wt) return whReg(wid, d.wt); if (d.wopt) { WR.op = d.wopt; return whReg(wid); }
+      if (d.wop) { WR.op = d.wop; WR.bc = d.wbc; whReg(wid); const f = $("#wopF"); f.scrollIntoView({ block: "center" }); f.q.focus(); return; }
+      if (d.scard) return stockCard(d.scard); if (d.winv) { const o = allInv(cur).find((x) => String(x.no) === d.winv); if (o) invSheet(o); } });
+    root.querySelector("#wopF").addEventListener("submit", (e) => { e.preventDefault(); const f = e.target, p = P.find((x) => x.bc === f.bc.value), n = Math.floor(+f.q.value); if (!p) return toast("اختر الصنف");
+      if (!(n >= 0) || n > 100000 || (WR.op !== "adj" && !n)) return toast("كمية غير صالحة"); const have = p.loc[wid] || 0, why = f.why ? f.why.value : "", tag = " · " + w.name;
+      if (WR.op === "adj") { const d = n - have; if (!d) return toast("لا فروقات — الرصيد مطابق"); const v = Math.abs(d) * p.cost;
+        if (d < 0) { whTake(p, wid, -d); post(cur, `عجز جرد ${p.name} (${why})${tag}`, [["5205", v, 0], ["1201", 0, v]], Date.now(), "جرد"); }
+        else { p.loc[wid] = have + d; p.stock += d; p.batches.push({ qty: d, exp: TODAY + p.shelf * DAY, wh: wid }); post(cur, `زيادة جرد ${p.name} (${why})${tag}`, [["1201", v, 0], ["4301", 0, v]], Date.now(), "جرد"); }
+        mvw(p, d < 0 ? "عجز جرد" : "زيادة جرد", d, why, wid); toast(`سُوّي الرصيد (${d > 0 ? "+" : ""}${N(d)})`); }
+      else { if (n > have) return toast(`المتاح في ${w.name}: ${N(have)}`);
+        if (WR.op === "xfer") { const to = f.to.value; if (!st.whs.some((x) => x.id === to) || to === wid) return toast("اختر مستودعًا آخر"); p.loc[wid] -= n; p.loc[to] = (p.loc[to] || 0) + n;
+          mvw(p, "تحويل صادر", -n, "إلى " + whName(to), wid); mvw(p, "تحويل وارد", n, "من " + w.name, to); toast(`حُوّل ${N(n)} إلى ${whName(to)}`); }
+        if (WR.op === "dmg") { whTake(p, wid, n); const v = n * p.cost; post(cur, `إتلاف ${p.name} (${why})${tag}`, [["5205", v, 0], ["1201", 0, v]], Date.now(), "تالف"); mvw(p, "إتلاف", -n, why, wid); toast(`أُتلف ${N(n)} وقُيّد بالتكلفة`); }
+        if (WR.op === "sret") { whTake(p, wid, n); const amt = n * p.cost, s = sups().find((x) => x.name === p.sup); if (s) s.bal = Math.max(0, s.bal - amt * 1.15);
+          post(cur, `مرتجع للمورد ${p.sup} (${why})${tag}`, [["2101", amt * 1.15, 0], ["1201", 0, amt], ["1301", 0, amt * 0.15]], Date.now(), "مرتجع");
+          mvw(p, "مرتجع لمورد", -n, p.sup, wid); st.rets.unshift({ at: Date.now(), kind: "مورد", ref: p.sup, items: `${N(n)}× ${p.name}`, amt: amt * 1.15, reason: why, restock: true, wh: wid }); toast("أُرجع للمورد " + p.sup); } }
+      act(`${WOPS[WR.op]} · ${p.name} · ${w.name}`, S().owner); WR.bc = p.bc; refresh(); whReg(wid); }); });
+}
+// ربط بطاقات المستودعات وجدول FEFO وجدول المنتجات
+const _rWh12 = renderWh; renderWh = function () { _rWh12(); const W = S().whs;
+  $$("#o-wh .whc:not(form)").forEach((c, i) => { if (!W[i]) return; c.classList.add("whclick"); c.tabIndex = 0; c.dataset.whreg = W[i].id; c.setAttribute("role", "button"); c.setAttribute("aria-label", "فتح سجل " + W[i].name); c.insertAdjacentHTML("beforeend", '<small class="whopen">فتح السجل ←</small>'); });
+  $$("#o-wh .mini b").forEach((b) => { const p = P.find((x) => x.name === b.textContent); if (p) { b.classList.add("lnk"); b.dataset.scard = p.bc; } }); };
+const _rPr12 = renderProducts; renderProducts = function () { _rPr12(); $$("#o-products [data-lbl]").forEach((b) => { b.textContent = "ملصق"; b.insertAdjacentHTML("beforebegin", `<button class="btn sm ghost" data-scard="${b.dataset.lbl}">كرت الصنف</button>`); }); };
+document.addEventListener("click", (e) => { const t = e.target.closest && e.target.closest("#o-wh [data-whreg],#o-wh [data-scard],#o-products [data-scard]"); if (!t) return; e.stopPropagation(); if (t.dataset.whreg) whReg(t.dataset.whreg); else stockCard(t.dataset.scard); }, true);
+document.addEventListener("keydown", (e) => { const t = e.target.closest && e.target.closest("#o-wh .whclick"); if (t && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); whReg(t.dataset.whreg); } });
+// تحويلات النموذج الأصلي تُسجّل أيضًا في حركة المخزون
+$("#o-wh").addEventListener("submit", (e) => { const f = e.target; if (f.id !== "xfer") return; const p = P.find((x) => x.bc === f.bc.value), q = +f.q.value;
+  if (!p || f.from.value === f.to.value || !(q > 0) || q > (p.loc[f.from.value] || 0)) return; mvw(p, "تحويل صادر", -q, "إلى " + whName(f.to.value), f.from.value); mvw(p, "تحويل وارد", q, "من " + whName(f.from.value), f.to.value); }, true);
 </script>
 </body>
 </html>
