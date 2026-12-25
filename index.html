@@ -4569,7 +4569,7 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
     var root=document.createElement('div'); root.className='ws'+(def.kg?' kgs':'')+(HS.sub==='ar'?' rtl':''); root.style.setProperty('--wc',(s.ws==='final1'?'#b0508f':(s.ws==='alpha4'||s.ws==='mid')?'#7c3aed':'#1f3a8a')); root.style.setProperty('--wc',wcol(s));
     def.secs.forEach(function(sec,si){
       if(sec.pg){ var pg=document.createElement('div'); pg.className='wsp'; pg.textContent='Page '+sec.pg; root.appendChild(pg); }
-      var box=document.createElement('section'); box.className='wsec'; if(sec.c) box.style.setProperty('--wc',sec.c); var h=document.createElement('div'); h.className='wsh'; h.textContent=sec.t; box.appendChild(h);
+      var box=document.createElement('section'); box.className='wsec'; box.style.setProperty('--wc',['#e53935','#f57c00','#d9a400','#43a047','#00acc1','#1e88e5','#7c3aed','#d6336c'][si%8]); var h=document.createElement('div'); h.className='wsh'; h.textContent=sec.t; box.appendChild(h);
       if(sec.note){ var nt=document.createElement('div'); nt.className='wsnote'; nt.textContent=sec.note; box.appendChild(nt); }
       var body=document.createElement('div'); body.className='wsb'+(sec.g?' wsgr':''); box.appendChild(body);
       var its=[]; sec.items.forEach(function(it,ii){ var b=build(it,si,ii,C); var row=document.createElement('div'); row.className='wi';
