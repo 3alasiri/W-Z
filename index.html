@@ -4852,8 +4852,8 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
   var _pr2=pRewards; pRewards=function(w){ _pr2(w); try{ rwCard(w); }catch(e){ console.error(e); } };
   var CSS=document.createElement('style'); CSS.textContent='.rwf{display:grid;gap:10px;box-sizing:border-box;max-width:100%}.rwf *{box-sizing:border-box;max-width:100%}.rwf input:not([type=checkbox]),.rwf select{width:100%}.rwl{display:block;font-weight:800;margin-top:2px}.rwchips{display:flex;flex-wrap:wrap;gap:6px}.rwchips button{font:inherit;font-size:.88rem;padding:.3rem .7rem;border:2px solid #cfd6ee;border-radius:999px;background:#fff;cursor:pointer;text-align:right}.rwchips button.on{background:#e3eaff;border-color:#2f5fb3;font-weight:800}.rwst{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;margin:6px 0}.rwst .stp{display:flex;align-items:center;gap:6px}.rwst .stp button{width:34px;height:34px;border-radius:50%;border:0;background:#2f5fb3;color:#fff;font-size:1.2rem;font-weight:900}.rwst .stp b{min-width:2.2em;text-align:center;font-size:1.1rem}.rwf .pgift{flex-wrap:wrap}'; document.head.appendChild(CSS);
   function stepper(lab,get,set,min,max){ var r=mkEl('div','rwst'); r.appendChild(mkEl('span',null,lab)); var d=mkEl('span','stp'), v=mkEl('b',null,String(get())); var mk=function(t,dl){ var b=mkEl('button',null,t); b.type='button'; b.addEventListener('click',function(){ var n=Math.max(min,Math.min(max,get()+dl)); set(n); v.textContent=String(n); }); return b; }; d.append(mk('−',-1),v,mk('+',1)); r.appendChild(d); return r; }
-  function chips(opts,sel,onchg){ var w=mkEl('div','rwchips'); opts.forEach(function(o){ var b=mkEl('button',sel.indexOf(o[0])>=0?'on':'',o[1]); b.type='button'; b.addEventListener('click',function(){ var i=sel.indexOf(o[0]); if(i>=0) sel.splice(i,1); else sel.push(o[0]); b.classList.toggle('on'); if(onchg) onchg(); }); w.appendChild(b); }); return w; }
-  function single(opts,get,set){ var w=mkEl('div','rwchips'); opts.forEach(function(o){ var b=mkEl('button',String(get())===String(o[0])?'on':'',o[1]); b.type='button'; b.addEventListener('click',function(){ set(o[0]); [].forEach.call(w.children,function(x){ x.classList.toggle('on',x===b); }); }); w.appendChild(b); }); return w; }
+  function chips(opts,sel,onchg){ var w=mkEl('div','rwchips'); opts.forEach(function(o){ var b=mkEl('button',sel.indexOf(o[0])>=0?'on':'',o[1]); b.type='button'; b.addEventListener('click',function(){ var i=sel.indexOf(o[0]); if(i>=0) sel.splice(i,1); else sel.push(o[0]); b.classList.toggle('on'); if(onchg) onchg(); if(window.rwUpd) rwUpd(); }); w.appendChild(b); }); return w; }
+  function single(opts,get,set){ var w=mkEl('div','rwchips'); opts.forEach(function(o){ var b=mkEl('button',String(get())===String(o[0])?'on':'',o[1]); b.type='button'; b.addEventListener('click',function(){ set(o[0]); [].forEach.call(w.children,function(x){ x.classList.toggle('on',x===b); }); if(window.rwUpd) rwUpd(); }); w.appendChild(b); }); return w; }
   function rwCard(w){ pLoad(); var kid=window.pRK||'gr', K=PKID[kid]; PD.rules=PD.rules||[];
     var sc=pCard('⚙️ إعدادات النقاط',w); sc.classList.add('rwf');
     sc.appendChild(mkEl('p','pmuted','تُضاف النقاط تلقائيًا وتظهر للطالب في الأعلى، وترتبط بها المكافآت.'));
@@ -4864,16 +4864,31 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
       pBtn('حذف','red',function(){ pLoad(); PD.rules=(PD.rules||[]).filter(function(x){return x.id!==r.id}); pSave(); pRender(); }));
       var meta=mkEl('div','pmuted',(r.vis==='end'?'🎁 مفاجأة عند الإنجاز':'👀 ظاهرة من البداية')+' · '+({home:'الرئيسية',sub:'داخل المادة',both:'الرئيسية + المادة'}[r.pl||'both'])); c.append(d,ac,meta); });
     var f=mkEl('div','rwf'); f.style.cssText='margin-top:10px;border-top:1px dashed #ccd;padding-top:10px'; f.appendChild(mkEl('b',null,'➕ تصميم مكافأة/جائزة جديدة'));
-    var R={kind:'reward',e:'🏅',tr:'sheet',subs:[],sids:[],secs:[],mode:'all',min:90,pts:0,cost:0,vis:'start',pl:'both',img:'',task:''};
-    var nm=mkEl('input'); nm.placeholder='الاسم (مثال: آيس كريم)';
+    var R=Object.assign({kind:'reward',e:'🏅',tr:'sheet',subs:[],sids:[],secs:[],mode:'all',min:90,pts:0,cost:0,vis:'start',pl:'both',img:'',task:'',n:''},JSON.parse(JSON.stringify(window.rwDraft||{}))); window.rwDraft=null;
+    var calc=mkEl('div'); calc.style.cssText='background:#eef6ff;border:2px solid #2f5fb3;border-radius:14px;padding:10px;line-height:1.7;font-size:.95rem';
+    var nm=mkEl('input'); nm.placeholder='الاسم (مثال: آيس كريم)'; nm.value=R.n||''; nm.addEventListener('input',function(){ R.n=nm.value; });
     var ic=mkEl('div','pemo'); PEMO.forEach(function(e){ var b=mkEl('button',e===R.e?'on':'',e); b.type='button'; b.addEventListener('click',function(){ R.e=e; [].forEach.call(ic.children,function(x){ x.classList.toggle('on',x===b); }); }); ic.appendChild(b); });
     var file=mkEl('input'); file.type='file'; file.accept='image/*'; file.addEventListener('change',function(){ var fl=file.files[0]; if(!fl) return; var rd=new FileReader(); rd.onload=function(){ var im=new Image(); im.onload=function(){ var cv=document.createElement('canvas'), k=Math.min(1,240/Math.max(im.width,im.height)); cv.width=im.width*k; cv.height=im.height*k; cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height); R.img=cv.toDataURL('image/jpeg',.8); }; im.src=rd.result; }; rd.readAsDataURL(fl); });
     var dyn=mkEl('div','rwf');
-    var minI=mkEl('input'); minI.type='number'; minI.min=0; minI.max=100; minI.value=R.min; minI.addEventListener('input',function(){ R.min=Math.max(0,Math.min(100,parseInt(minI.value,10)||0)); });
-    var ptsI=mkEl('input'); ptsI.type='number'; ptsI.min=0; ptsI.value=0; ptsI.addEventListener('input',function(){ R.pts=Math.max(0,parseInt(ptsI.value,10)||0); });
-    var costI=mkEl('input'); costI.type='number'; costI.min=0; costI.value=0; costI.addEventListener('input',function(){ R.cost=Math.max(0,parseInt(costI.value,10)||0); });
+    var minI=mkEl('input'); minI.type='number'; minI.min=0; minI.max=100; minI.value=R.min; minI.addEventListener('input',function(){ R.min=Math.max(0,Math.min(100,parseInt(minI.value,10)||0)); upd(); });
+    var ptsI=mkEl('input'); ptsI.type='number'; ptsI.min=0; ptsI.value=R.pts||0; ptsI.addEventListener('input',function(){ R.pts=Math.max(0,parseInt(ptsI.value,10)||0); upd(); });
+    var costI=mkEl('input'); costI.type='number'; costI.min=0; costI.value=R.cost||0; costI.addEventListener('input',function(){ R.cost=Math.max(0,parseInt(costI.value,10)||0); upd(); });
     var minBox=mkEl('div','rwf'); minBox.append(mkEl('span','rwl','نسبة النجاح المطلوبة %'),single([[50,'50%'],[70,'70%'],[90,'90%'],[100,'100%']],function(){return R.min},function(v){ R.min=+v; minI.value=v; }),minI);
-    function paint(){ dyn.textContent=''; minBox.style.display=R.tr==='task'?'none':'';
+    function qc(sec){ var n=0; sec.items.forEach(function(it){ n+=((it.s||'').match(/\[\[|\{\{/g)||[]).length; }); return n; }
+    function find(id){ var o=pHD(kid),x=null; pSubs(kid).forEach(function(sb){ var d=pSub(o,sb); d.hw.concat(d.ex).forEach(function(y){ if(y.id===id) x=y; }); }); return x; }
+    function upd(){ pLoad(); var q=PD.qPts||0,sp=PD.subPts||0,sc2=PD.scorePts||0,secp=PD.secPts||0,m=R.min/100, rows=[], full=[], pass=[];
+      if(R.tr==='task'){ calc.innerHTML='📝 المهمة الخارجية تمنحها أنت يدويًا بزر «منح الآن»، ولا تُحسب لها نقاط.'; return; }
+      if(R.tr==='sheet'){ R.sids.forEach(function(id){ var x=find(id); if(!x) return; var n=(x.qs||[]).length, f=sp+sc2+q*n, p=sp+Math.round(m*sc2)+q*Math.ceil(n*m); full.push(f); pass.push(p); rows.push('• '+x.name.replace(/^[^\w\u0600-\u06FF]+/,'')+': '+n+' سؤال — الكامل '+f+' ⭐، الاجتياز '+p+' ⭐'); }); }
+      else if(R.tr==='sec'){ R.secs.forEach(function(k){ var pr=k.split('#'),x=find(pr[0]); var def=x&&(x.def||(x.ws&&WS_DEFS[x.ws])); if(!def||!def.secs[+pr[1]]) return; var n=qc(def.secs[+pr[1]]), f=secp+q*n, p=secp+q*Math.ceil(n*m); full.push(f); pass.push(p); rows.push('• قسم '+((+pr[1])+1)+' ('+n+' سؤال): الكامل '+f+' ⭐، الاجتياز '+p+' ⭐'); }); }
+      else { rows.push('• تُحتسب عند أول واجب يُنجز بالنسبة المطلوبة.'); }
+      var all=R.mode==='any'?null:1, tf=full.length?(all?full.reduce(function(a,b){return a+b},0):Math.max.apply(null,full)):0, tp=pass.length?(all?pass.reduce(function(a,b){return a+b},0):Math.min.apply(null,pass)):0;
+      var h='<b>🧮 الحساب التلقائي</b><br>'+rows.join('<br>');
+      if(full.length) h+='<br><b>المجموع إذا أنجز الكل بدرجة كاملة: '+tf+' ⭐</b><br><b>يستلمها عند '+R.min+'% (≈ '+tp+' ⭐ من هذه المهام)</b>'+(R.pts?'<br>+ يحتاج رصيد '+R.pts+' ⭐ إجمالًا':'')+(R.cost?'<br>تخصم '+R.cost+' ⭐ عند الاستلام':'');
+      else h+='<br><span class="pmuted">اختر واجبًا أو قسمًا لتظهر الدرجات.</span>';
+      if(!q&&!secp) h+='<br><span class="pmuted">ملاحظة: نقاط الإجابة والقسم = 0 في الإعدادات أعلاه.</span>';
+      calc.innerHTML=h; }
+    window.rwUpd=upd;
+    function paint(){ dyn.textContent=''; minBox.style.display=R.tr==='task'?'none':''; setTimeout(upd,0);
       if(R.tr==='task'){ var t=mkEl('input'); t.placeholder='المهمة (مثال: ترتيب الغرفة أسبوعًا)'; t.value=R.task; t.addEventListener('input',function(){ R.task=t.value; }); dyn.append(mkEl('span','rwl','المهمة'),t); return; }
       var o=pHD(kid), subs=pSubs(kid);
       dyn.append(mkEl('span','rwl','المواد (اختر واحدة أو أكثر)'),chips(subs.map(function(x){return [x,PSN[x]]}),R.subs,function(){ paint(); }));
@@ -4881,13 +4896,17 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
         if(R.tr==='sheet'){ dyn.append(mkEl('span','rwl','الواجبات/الاختبارات (اختر واحدًا أو أكثر)'),list.length?chips(list,R.sids):mkEl('p','pmuted','لا توجد عناصر — اترك فارغًا لأي واحد في المواد المختارة.')); }
         else { dyn.append(mkEl('span','rwl','الأقسام (اختر واحدًا أو أكثر)')); var any=0; list.forEach(function(l){ var x=l[2], def=x.def||(x.ws&&WS_DEFS[x.ws]); if(!def) return; any=1; dyn.append(mkEl('span','pmuted',l[1]),chips(def.secs.map(function(s2,i){return [x.id+'#'+i,(i+1)+'. '+s2.t.replace(/^[\d٠-٩]+[.\s]*/,'').slice(0,28)]}),R.secs)); }); if(!any) dyn.appendChild(mkEl('p','pmuted','الأقسام متاحة لأوراق العمل التفاعلية.')); } }
       if(R.tr!=='sub') dyn.append(mkEl('span','rwl','عند اختيار أكثر من عنصر'),single([['all','يجب إنجاز الكل'],['any','يكفي واحد']],function(){return R.mode},function(v){ R.mode=v; })); }
-    f.append(mkEl('span','rwl','النوع'),single(Object.keys(KIND).map(function(k){return [k,KIND[k][0]+' '+KIND[k][1]]}),function(){return R.kind},function(v){ R.kind=v; }),nm,ic,mkEl('span','rwl','صورة (اختياري)'),file,
-      mkEl('span','rwl','الشرط'),single(Object.keys(TR).map(function(k){return [k,TR[k]]}),function(){return R.tr},function(v){ R.tr=v; paint(); }),dyn,minBox,
-      mkEl('span','rwl','⭐ النقاط المطلوبة (إجمالي ما كسبه، 0 = بدون)'),ptsI,mkEl('span','rwl','🪙 تخصم من رصيد نقاطه عند الاستلام (0 = لا)'),costI,
-      mkEl('span','rwl','متى تظهر'),single([['start','👀 ظاهرة من البداية (مقفلة)'],['end','🎁 مفاجأة بعد الإنجاز']],function(){return R.vis},function(v){ R.vis=v; }),
+    var pre=mkEl('div','rwchips'); [['🥉 بسيطة: أي واجب ٧٠٪',{kind:'reward',e:'🥉',n:'مكافأة بسيطة',tr:'sub',subs:[],min:70}],['🏆 إتقان: ٩٠٪ + ١٠٠ نقطة',{kind:'prize',e:'🏆',n:'جائزة الإتقان',tr:'sheet',min:90,pts:100}],['🎁 هدية مقابل نقاط',{kind:'gift',e:'🎁',n:'هدية',tr:'sub',subs:[],min:0,pts:50,cost:50}],['📝 مهمة منزلية',{kind:'reward',e:'🧸',n:'مكافأة المهمة',tr:'task',task:'ترتيب الغرفة'}]].forEach(function(p){ pre.appendChild(pBtn(p[0],'',function(){ window.rwDraft=p[1]; pRender(); })); });
+    function step(n,t){ var h=mkEl('div',null,n+'. '+t); h.style.cssText='background:#2f5fb3;color:#fff;border-radius:10px;padding:5px 10px;font-weight:800;margin-top:6px'; return h; }
+    f.append(mkEl('p','pmuted','اتبع الخطوات بالترتيب، أو ابدأ بقالب جاهز:'),pre,
+      step(1,'ماذا تمنح؟'),single(Object.keys(KIND).map(function(k){return [k,KIND[k][0]+' '+KIND[k][1]]}),function(){return R.kind},function(v){ R.kind=v; }),nm,ic,mkEl('span','rwl','صورة (اختياري)'),file,
+      step(2,'متى يحصل عليها؟ (الشرط)'),single(Object.keys(TR).map(function(k){return [k,TR[k]]}),function(){return R.tr},function(v){ R.tr=v; paint(); }),dyn,minBox,
+      step(3,'ربطها بالنقاط (اختياري)'),mkEl('span','rwl','⭐ يلزمه رصيد نقاط إجمالي (0 = بدون)'),ptsI,mkEl('span','rwl','🪙 تُخصم من نقاطه عند الاستلام (0 = لا)'),costI,
+      step(4,'الحساب'),calc,
+      step(5,'العرض'),mkEl('span','rwl','متى تظهر للطالب'),single([['start','👀 ظاهرة من البداية (مقفلة)'],['end','🎁 مفاجأة بعد الإنجاز']],function(){return R.vis},function(v){ R.vis=v; }),
       mkEl('span','rwl','أين تظهر'),single([['both','الرئيسية + المادة'],['home','الرئيسية'],['sub','داخل المادة']],function(){return R.pl},function(v){ R.pl=v; }),
-      pBtn('➕ إضافة','pri',function(){ if(!nm.value.trim()){ nm.focus(); return; } if(R.tr==='sec'&&!R.secs.length) return; pLoad(); PD.rules=PD.rules||[]; var r=Object.assign({id:hid(),st:kid,n:nm.value.trim()},JSON.parse(JSON.stringify(R))); PD.rules.push(r); pSave(); try{ pApply(); }catch(e){} pRender(); }));
-    paint(); c.appendChild(f); }
+      pBtn('✅ إضافة','pri',function(){ if(!nm.value.trim()){ nm.focus(); return; } if(R.tr==='sec'&&!R.secs.length) return; pLoad(); PD.rules=PD.rules||[]; var r=Object.assign({id:hid(),st:kid},JSON.parse(JSON.stringify(R)),{n:nm.value.trim()}); PD.rules.push(r); pSave(); try{ pApply(); }catch(e){} pRender(); }));
+    paint(); upd(); c.appendChild(f); }
 })();
 
 function qzOpen(sub){
