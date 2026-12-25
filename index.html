@@ -4640,7 +4640,7 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
       var body=document.createElement('div'); body.className='wsb'+(sec.g?' wsgr':''); box.appendChild(body);
       var its=[]; sec.items.forEach(function(it,ii){ var b=build(it,si,ii,C); var row=document.createElement('div'); row.className='wi';
         var no=def.cont?(++num):(ii+1); var nb=document.createElement('b'); nb.className='wn'; nb.textContent=no+')'; row.appendChild(nb);
-        if(it.l){ var l=document.createElement('span'); l.className='wl'; l.textContent=it.l+':'; row.appendChild(l); }
+        if(it.l&&String(it.l)!==String(no)){ var l=document.createElement('span'); l.className='wl'; l.textContent=it.l+':'; row.appendChild(l); }
         row.appendChild(b.el); row.insertBefore(spk(wsSayText(it,sec)),nb.nextSibling); body.appendChild(row); b.no=no; its.push(b); });
       var foot=document.createElement('div'); foot.className='wsfoot'; var cb=document.createElement('button'); cb.type='button'; cb.className='wbtn'; cb.textContent='✅ Check'; var stx=document.createElement('span'); stx.className='wst';
       var detx=document.createElement('div'); detx.style.cssText='padding:0 .8rem .5rem'; var tmx=document.createElement('span'); tmx.className='wst wtm'; var rb=document.createElement('button'); rb.type='button'; rb.className='wbtn alt'; rb.textContent='↺ Reset'; foot.append(cb,rb,stx,tmx); box.appendChild(foot); box.appendChild(detx); root.appendChild(box);
