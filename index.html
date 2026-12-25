@@ -1,6 +1,6 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#4f7cff"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ward & Zahr"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
-<title>Ward and Zahr Platform</title>
+<title>Ward and Zahr Platform</title><meta name="claude:search" content="Ward and Zahr kids learning platform: Arabic and English lessons, exams, math worksheets, parent portal">
 <style>html:not(.wz-ready) body{visibility:hidden}</style><script>setTimeout(function(){document.documentElement.classList.add('wz-ready')},4000)</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap">
@@ -4321,6 +4321,271 @@ function pListenKey(w){
     upd();
   }
   var _rs2=renderSheet; renderSheet=function(){ var s=curSheet(); if(s&&s.listen) return renderListen(s); return _rs2(); };
+})();
+
+/* ===== Worksheet definitions (Grade 3 Math) =====
+   [[a|b]] = typed blank (accepted answers), {{x,y,z:ans}} = pick-one chips */
+var WS_DEFS={};
+function I(l,t){return {l:l,s:t};}
+function SP(n,m){return {k:'split',n:n,m:m};}
+function EQ(a,b,u,ans){return {k:'eq',a:a,b:b,u:u||'',ans:!!ans};}
+function F(arr){return arr.map(function(s){return typeof s==='string'?{s:s}:s;});}
+
+WS_DEFS.alpha4={name:'📘 Chapter 4 Worksheets (Lessons 4.1–4.6 & Checkpoint)',secs:[
+ {t:'Lesson 4.1: Multiplication Facts of 2',items:[I('Direct','2 × 4 = [[8]]'),I('Missing Number','2 × [[6]] = 12'),I('Commutative','2 × 7 = [[7]] × 2 = [[14]]'),I('Distributive','2 × 7 = (2 × 5) + (2 × [[2]]) = [[14]]'),Object.assign(EQ(8,2,'socks'),{l:'Story',q:'Youssef buys 8 pairs of socks. Each pair has 2 socks. How many socks in all?'})]},
+ {t:'Lesson 4.2: Multiplication Facts of 3',items:[I('Direct','3 × 3 = [[9]]'),I('Direct','6 × 3 = [[18]]'),I('Distributive','3 × 8 = (3 × 5) + (3 × 3) = [[15]] + [[9]] = [[24]]'),I('Distributive','(3 × 5) + (3 × 4) = [[3]] × 9 = [[27]]'),Object.assign(EQ(7,3,'wheels'),{l:'Story',q:'A tricycle has 3 wheels. How many wheels on 7 tricycles?'})]},
+ {t:'Lesson 4.3: Multiplication Facts of 4',items:[I('Direct','4 × 4 = [[16]]'),I('Direct','7 × 4 = [[28]]'),I('Distributive','4 × 7 = (4 × 5) + (4 × [[2]]) = 20 + 8 = [[28]]'),I('Distributive','(4 × 2) + (4 × 6) = 4 × (2 + [[6]]) = 4 × 8 = [[32]]'),Object.assign(EQ(6,4,'chairs'),{l:'Story',q:'Mariam places 6 tables with 4 chairs around each. How many chairs in all?'})]},
+ {t:'Lesson 4.4: Multiplication Facts of 5',items:[I('Direct','5 × 3 = [[15]]'),I('Direct','6 × 5 = [[30]]'),I('Distributive','5 × 8 = (5 × 4) + (5 × [[4]]) = 20 + [[20]] = [[40]]'),I('Distributive','(5 × 5) + (5 × 2) = 5 × ([[5]] + 2) = [[35]]'),Object.assign(EQ(9,5,'riyals'),{l:'Story',q:'Kareem saves 5 riyals every day for 9 days. Total saved?'})]},
+ {t:'Lesson 4.5: Multiplication Facts of 10',items:[I('Direct','10 × 4 = [[40]]'),I('Direct','6 × 10 = [[60]]'),I('Distributive','10 × 7 = 10 × (3 + [[4]]) = 30 + [[40]] = [[70]]'),I('Distributive','(10 × 4) + (10 × 5) = 10 × [[9]] = [[90]]'),Object.assign(EQ(7,10,'markers'),{l:'Story',q:'A teacher buys 7 boxes of markers. Each box holds 10 markers. Total markers?'})]},
+ {t:'Lesson 4.6: Multiplication Facts of 6',items:[I('Direct','6 × 3 = [[18]]'),I('Direct','9 × 6 = [[54]]'),I('Distributive','6 × 7 = (6 × 5) + (6 × [[2]]) = 30 + [[12]] = [[42]]'),I('Distributive','(6 × 4) + (6 × 4) = 6 × [[8]] = [[48]]'),Object.assign(EQ(7,6,'legs'),{l:'Story',q:'An insect has 6 legs. How many legs do 7 insects have in all?'})]},
+ {t:'Checkpoint: Review Facts & Properties (2, 3, 4, 5, 6, 10)',items:[I('Mixed Facts','2 × 8 = [[16]]'),I('Mixed Facts','5 × 8 = [[40]]'),I('Distributive','4 × 8 = (4 × [[5]]) + (4 × 3) = 20 + [[12]] = [[32]]'),I('Distributive','(3 × 5) + (3 × 4) = [[3]] × (5 + 4) = [[27]]')]}
+]};
+
+WS_DEFS.final1={name:'📗 First Term Final Revision (Multiplication)',secs:[
+ {pg:1,t:'A. Complete the addition and multiplication sentences.',items:F(['4 + 4 + 4 = [[12]]   3 × 4 = [[12]]','5 + 5 = [[10]]   2 × 5 = [[10]]','3 + 3 + 3 = [[9]]   3 × 3 = [[9]]'])},
+ {t:'B. Fill in the blanks.',items:F(['2 groups of 4 = [[8]]   2 × 4 = [[8]]','3 groups of 5 = [[15]]   3 × 5 = [[15]]'])},
+ {t:'C. Write the multiplication sentence.',items:[Object.assign(EQ(3,2,'pencils'),{q:'There are 3 bags with 2 pencils in each bag.'})]},
+ {pg:2,t:'A. Count the squares.',items:[{pre:'arr:2x5',s:'Rows: [[2]]   Squares in each row: [[5]]'},EQ(2,5,'')]},
+ {t:'B. Draw an array.',items:[{k:'grid',rows:3,cols:4,q:'Tap the squares to draw 3 rows with 4 squares in each row.',s:'3 × 4 = [[12]]'}]},
+ {t:'C. Write a multiplication sentence.',items:[Object.assign(EQ(2,3,'cookies'),{q:'There are 2 plates with 3 cookies on each plate.'})]},
+ {pg:3,t:'A. Draw the jumps.',items:[{k:'jumps',step:2,count:3,max:8,q:'Start at 0. Draw 3 jumps of 2. Tap each number you land on.',s:'You land on [[6]].'}]},
+ {t:'B. Write the missing numbers.',items:F(['2, 4, 6, [[8]], [[10]]','5, 10, 15, [[20]], [[25]]'])},
+ {t:'C. Fill in the blanks.',items:F(['3 × 2 = [[6]]','4 × 2 = [[8]]','5 × 2 = [[10]]'])},
+ {pg:4,t:'A. Switch the numbers.',items:F(['2 × 7 = 7 × [[2]]','2 × 7 = [[14]]   7 × 2 = [[14]]','Is the answer the same? {{Yes,No:Yes}}'])},
+ {t:'B. Fill in the blank.',items:F(['(2 × 2) × 3 = 2 × (2 × [[3]])','(2 × 3) × 2 = 2 × (3 × [[2]])'])},
+ {t:'C. Split 5 into two numbers. (Use two numbers from 1 to 4 that add to 5.)',items:[SP(2,5),SP(3,5),SP(4,5)]},
+ {pg:5,t:'A. Multiply by zero or one.',items:F(['9 × 0 = [[0]]   1 × 7 = [[7]]   6 × 1 = [[6]]','Circle the expression that equals zero: {{1 × 4,0 × 4,4 × 1:0 × 4}}'])},
+ {t:'B. Write an equation.',items:[Object.assign(EQ(3,4,''),{q:'A robot puts 4 gears on each of 3 shelves. Write a multiplication sentence to find the total.'}),Object.assign(EQ(6,4,''),{q:'There are 4 marbles in each of 6 bags.'}),Object.assign(EQ(4,5,''),{q:'There are 5 crayons in each of 4 boxes.'})]},
+ {t:'C. Pick the correct equation.',items:F(['There are 2 stickers on each of 8 cards. Which equation gives the total? {{8 + 2 = 10,8 × 2 = 16,2 × 2 = 4:8 × 2 = 16}}'])},
+ {pg:6,t:'A. Quick facts.',g:1,items:F(['2 × 8 = [[16]]','3 × 7 = [[21]]','4 × 6 = [[24]]','5 × 9 = [[45]]','10 × 4 = [[40]]','3 × 8 = [[24]]'])},
+ {t:'B. Match each fact to its product.',g:1,items:F(['2 × 6 = {{30,20,12,28:12}}','4 × 7 = {{30,20,12,28:28}}','5 × 6 = {{30,20,12,28:30}}','10 × 2 = {{30,20,12,28:20}}'])},
+ {t:'C. Find the missing factor.',g:1,items:F(['[[7]] × 5 = 35','3 × [[6]] = 18','10 × [[6]] = 60'])},
+ {t:'D. Using place value to subtract and add.',g:1,items:F(['342 + 126 = [[468]]','578 − 245 = [[333]]'])},
+ {pg:7,t:'A. Find the products.',g:1,items:F(['6 × 8 = [[48]]','7 × 7 = [[49]]','8 × 9 = [[72]]','9 × 6 = [[54]]','6 × 4 = [[24]]','7 × 8 = [[56]]'])},
+ {t:'B. Fill the missing factor.',g:1,items:F(['[[8]] × 8 = 64','9 × [[7]] = 63','6 × [[6]] = 36','[[9]] × 9 = 81'])},
+ {t:'C. Spot the mistake.',items:F(['A robot wrote 7 × 6 = 48. Is it right? {{Yes,No:No}}','Write the correct equation: 7 × 6 = [[42]]','Find 6 × 8 = [[48]]. Is it smaller or larger than 7 × 6? {{smaller,larger:larger}}'])},
+ {t:'D. Addition properties.',items:F(['28 + 37 = 37 + [[28]]','(15 + 8) + 12 = 15 + (8 + [[12]])'])},
+ {pg:8,t:'A. Mix the facts.',g:1,items:F(['8 × 3 = [[24]]','5 × 7 = [[35]]','9 × 4 = [[36]]','2 × 9 = [[18]]','7 × 6 = [[42]]','4 × 8 = [[32]]'])},
+ {t:'B. Think in tens.',g:1,items:F(['3 × 40 = [[120]]','5 × 20 = [[100]]','4 × 60 = [[240]]','2 × 30 = [[60]]','7 × 10 = [[70]]','6 × 30 = [[180]]'])},
+ {t:'C. Compare the products. Write <, > or =.',g:1,items:F(['3 × 20 {{<,>,=:=}} 6 × 10','4 × 30 {{<,>,=:>}} 5 × 20','2 × 40 {{<,>,=:<}} 3 × 30'])},
+ {t:'D. Combine the skills: add in a smart order.',items:F(['236 + 158 + 64 = (236 + [[64]]) + 158 = [[300]] + 158 = [[458]]'])},
+ {pg:9,t:'A. Circle the step you do first, then write the answer.',g:1,items:F(['3 + 4 × 5 = [[23]]','6 × 2 − 4 = [[8]]','(2 + 3) × 4 = [[20]]','18 − 3 × 4 = [[6]]'])},
+ {t:'B. Solve each expression, then pick the larger one.',items:F(['3 + 4 × 5 = [[23]]   (3 + 4) × 5 = [[35]]   Larger: {{first,second:second}}','18 − 3 × 4 = [[6]]   (18 − 3) × 4 = [[60]]   Larger: {{first,second:second}}'])},
+ {t:'C. Solve the problem.',items:[{k:'eqadd',a:5,b:4,c:3,u:'chairs',q:'A class has 5 rows of 4 chairs and 3 extra chairs. How many chairs are there in all?'}]},
+ {pg:10,t:'A. Show a strategy.',items:F(['There are 7 trays. Each tray holds 6 muffins. How many muffins in all? [[42]]'])},
+ {t:'B. Use a fact about tens.',items:F(['A shop has 4 boxes of 30 beads. How many beads are there? [[120]]'])}
+]};
+
+(function(){
+  var R=function(a){return a.map(function(s,i){return {s:s};});};
+  var P=function(label,rows){return {t:label[0],note:label[1],g:1,items:R(rows)};};
+  WS_DEFS.mid={name:'📙 Chapter 4 Mid-Term Review (Facts & Properties)',cont:1,secs:[
+   P(['A. Facts of 2 and 3','Multiply. Skip count to help you.'],['2 × 6 = [[12]]','3 × 4 = [[12]]','2 × 9 = [[18]]','3 × 7 = [[21]]','8 × 2 = [[16]]','6 × 3 = [[18]]','2 × [[7]] = 14','[[3]] × 5 = 15']),
+   P(['B. Facts of 4 and 5','Multiply. Use doubles and counting by 5s.'],['4 × 6 = [[24]]','5 × 4 = [[20]]','4 × 9 = [[36]]','5 × 7 = [[35]]','5 × 9 = [[45]]','8 × 4 = [[32]]','4 × [[7]] = 28','[[5]] × 6 = 30']),
+   P(['C. Facts of 10','Multiply. What pattern do you see in the products?'],['10 × 3 = [[30]]','10 × 7 = [[70]]','6 × 10 = [[60]]','10 × 9 = [[90]]','10 × 5 = [[50]]','4 × 10 = [[40]]','10 × [[6]] = 60','[[10]] × 4 = 40']),
+   P(['D. Property 1: Commutative (Turn Around)','Changing the order of the factors does not change the product.  Example: 3 × 4 = 12 and 4 × 3 = 12'],['3 × 7 = [[7]] × 3','4 × 8 = 8 × [[4]]','9 × 5 = 5 × [[9]]','6 × 4 = [[4]] × 6']),
+   P(['E. Property 2: Identity and Zero','Any number × 1 stays the same. Any number × 0 is 0.'],['9 × 1 = [[9]]','8 × 0 = [[0]]','[[10]] × 1 = 10','4 × [[0]] = 0']),
+   {t:'F. Distributive Property: Break the Second Number',note:'Split the second number into two parts you choose, then complete the steps. Example: 4 × 7 = (4 × 5) + (4 × 2) = 20 + 8 = 28',items:[SP(3,7),SP(2,9),SP(4,6),SP(5,8),SP(3,8)]},
+   {t:'G. Story Problems: Facts of 2, 3, 4, 5 and 10',note:'Write the multiplication equation. Then solve.',items:[Object.assign(EQ(8,2,'',1),{q:'Youssef buys 8 pairs of socks. Each pair has 2 socks. How many socks does he have in all?'}),Object.assign(EQ(6,4,'',1),{q:'Mariam places 6 tables in the art room. Each table has 4 chairs. How many chairs are there in all?'}),Object.assign(EQ(9,5,'',1),{q:'Kareem saves 5 riyals every day for 9 days. How many riyals does he save in total?'})]},
+   P(['H. Facts of 6 and 7','Multiply. Use facts you already know.'],['6 × 7 = [[42]]','7 × 4 = [[28]]','6 × 6 = [[36]]','9 × 6 = [[54]]','7 × 7 = [[49]]','6 × 8 = [[48]]','6 × [[4]] = 24','[[7]] × 6 = 42']),
+   P(['I. Facts of 8 and 9','Multiply. For 9s, the digits of the product add up to 9.'],['9 × 4 = [[36]]','8 × 7 = [[56]]','8 × 8 = [[64]]','9 × 3 = [[27]]','8 × 5 = [[40]]','9 × 8 = [[72]]','8 × [[3]] = 24','[[9]] × 5 = 45']),
+   P(['J. Compare the Products','Choose >, < or =.'],['4 × 6 {{>,<,=:<}} 5 × 5','3 × 9 {{>,<,=:<}} 4 × 7','9 × 5 {{>,<,=:<}} 6 × 8','2 × 8 {{>,<,=:=}} 4 × 4']),
+   {t:'K. Distributive Property: Break the Second Number',note:'Now try it with the bigger facts. Choose your own parts. Example: 7 × 8 = (7 × 5) + (7 × 3) = 35 + 21 = 56',items:[SP(6,7),SP(8,6),SP(9,7),SP(9,6),SP(8,9)]},
+   {t:'L. Story Problems: Facts of 6, 7, 8 and 9',note:'Write the multiplication equation. Then solve.',items:[Object.assign(EQ(6,8,'',1),{q:'A spider has 8 legs. Tariq sees 6 spiders in the garden. How many spider legs are there in all?'}),Object.assign(EQ(8,7,'',1),{q:'There are 7 days in 1 week. How many days are in 8 weeks?'}),Object.assign(EQ(7,9,'',1),{q:'A baseball team has 9 players on the field. How many players are on the field for 7 teams?'})]},
+   P(['M. Checkpoint: Mixed Facts','Write the product. Take your time.'],['7 × 4 = [[28]]','3 × 6 = [[18]]','9 × 7 = [[63]]','5 × 5 = [[25]]','8 × 3 = [[24]]','6 × 8 = [[48]]','9 × 9 = [[81]]','4 × 10 = [[40]]']),
+   {t:'N. Name the Property (Checkpoint)',note:'Choose Commutative, Identity, Zero or Distributive.',items:R(['6 × 4 = 4 × 6 : {{Commutative,Identity,Zero,Distributive:Commutative}}','9 × 1 = 9 : {{Commutative,Identity,Zero,Distributive:Identity}}','5 × 0 = 0 : {{Commutative,Identity,Zero,Distributive:Zero}}','3 × 7 = (3 × 5) + (3 × 2) : {{Commutative,Identity,Zero,Distributive:Distributive}}'])},
+   P(['O. True or False (Checkpoint)','Choose True or False.'],['7 × 8 = 54 : {{True,False:False}}','9 × 3 = 3 × 9 : {{True,False:True}}','5 × 7 = 35 : {{True,False:True}}','6 × 0 = 6 : {{True,False:False}}']),
+   {t:'P. Two Step Challenge (Checkpoint)',note:'Multiply first. Then add.',items:R(['Salma arranges her stickers in 4 rows with 8 stickers in each row. She also has 5 extra stickers. How many stickers does she have in all? Answer: [[37]]'])}
+  ]};
+  WS_DEFS.mid.secs.forEach(function(s){ if(s.g&&s.items.length<=4&&/J\.|N\.|O\./.test(s.t)) s.g=0; });
+})();
+
+/* ===== Worksheet engine: sections with Check (3 tries), final Submit, parent key, WhatsApp/PDF ===== */
+(function(){
+  var st=document.createElement('style'); st.textContent=
+  '.ws{direction:ltr;text-align:left}.ws .wsp{margin:.9rem 0 .2rem;font-weight:900;color:#1f3a8a;font-size:.95rem}'+
+  '.wsec{border:2.5px solid #1f3a8a;border-radius:16px;overflow:hidden;margin:.7rem 0;background:#fff}'+
+  '.wsh{background:#1f3a8a;color:#fff;padding:.5rem .8rem;font-weight:800;font-size:1.02rem}.wsnote{padding:.45rem .8rem 0;color:#475569;font-size:.9rem}'+
+  '.wsb{padding:.3rem .5rem}.wsb.wsgr{display:grid;grid-template-columns:repeat(auto-fill,minmax(12.5rem,1fr));gap:0 .6rem}'+
+  '.wi{padding:.5rem .3rem;border-bottom:1px solid #e3e8f4;font-size:1.12rem;line-height:2.3;font-weight:600;color:#111}.wi:last-child{border-bottom:0}'+
+  '.wn{color:#1f3a8a;font-weight:900;margin-right:.35rem}.wl{color:#1f3a8a;font-weight:800;margin-right:.35rem}.wq{display:block;font-weight:600;color:#222;line-height:1.5;margin-bottom:.2rem}'+
+  '.wsc{display:inline-flex;align-items:center;gap:.15rem;vertical-align:middle;margin:0 .12rem}'+
+  '.wsc input{width:3.7rem;font:inherit;font-weight:700;text-align:center;padding:.15rem .1rem;border:2px solid #2b6cb0;border-radius:8px;background:#fff;color:#111}'+
+  '.wsc.wsOk input{border-color:#16a34a;background:#e9f9ee}.wsc.wsBad input{border-color:#dc2626;background:#fdecec}'+
+  '.wsm{font-size:1.35rem;font-weight:900}.wsm.g{color:#16a34a}.wsm.r{color:#dc2626}.wscr{font-size:.85rem;color:#b45309;font-weight:700}'+
+  '.wch{display:inline-flex;gap:.3rem;flex-wrap:wrap;vertical-align:middle}.wch button{font:inherit;font-size:.95rem;font-weight:700;padding:.1rem .55rem;border:2px solid #2b6cb0;border-radius:999px;background:#fff;color:#1f3a8a;cursor:pointer}'+
+  '.wch button.on{background:#dbeafe}.wsc.wsOk .wch button.on{border-color:#16a34a;background:#e9f9ee}.wsc.wsBad .wch button.on{border-color:#dc2626;background:#fdecec}.wsc.wsBad .wch button:not(.on){opacity:.9}'+
+  '.wsfoot{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;padding:.5rem .8rem;background:#f1f5fd;border-top:1px solid #dbe4f7}.wsfoot .wst{font-weight:800;color:#1f3a8a;font-size:.95rem}'+
+  '.wsg{display:inline-grid;gap:3px;vertical-align:middle}.wsg button{width:1.6rem;height:1.6rem;border:2px solid #2b6cb0;background:#fff;border-radius:4px;padding:0}.wsg button.on{background:#7cc4f2}'+
+  '.wsn{display:inline-flex;gap:.25rem;vertical-align:middle;flex-wrap:wrap}.wsn button{width:2rem;height:2rem;border:2px solid #2b6cb0;border-radius:50%;background:#fff;font:inherit;font-weight:800;color:#1f3a8a;padding:0}.wsn button.on{background:#7cc4f2}'+
+  '.wres{border:2.5px solid #16a34a;border-radius:16px;padding:.8rem;margin:.8rem 0;background:#f0fdf4}.wres h3{margin:.1rem 0 .4rem}.wres .wrow{display:flex;justify-content:space-between;border-top:1px solid #d1fae5;padding:.2rem 0;font-weight:700}'+
+  '.wbtn{font:inherit;font-weight:800;padding:.55rem 1rem;border-radius:999px;border:2.5px solid #1f3a8a;background:#1f3a8a;color:#fff;cursor:pointer;margin:.3rem .3rem .3rem 0;text-decoration:none;display:inline-block}.wbtn.alt{background:#fff;color:#1f3a8a}.wbtn.wa{background:#16a34a;border-color:#16a34a}';
+  document.head.appendChild(st);
+
+  var SEC_TRIES=3;
+  function showAns(){ try{ return localStorage.getItem('wz-ws-show')==='1'; }catch(e){ return false; } }
+  function phone(){ try{ return (localStorage.getItem('wz-ws-phone')||'').replace(/\D/g,''); }catch(e){ return ''; } }
+  function norm(v){ return String(v==null?'':v).trim().toLowerCase().replace(/\s+/g,' '); }
+  function isNum(v){ return /^\d+$/.test(String(v).trim()); }
+  function eqv(v,list){ v=norm(v); if(!v) return false; return list.some(function(a){ a=norm(a); return v===a||(isNum(v)&&isNum(a)&&parseInt(v,10)===parseInt(a,10)); }); }
+  function num(v){ return isNum(v)?parseInt(String(v).trim(),10):NaN; }
+
+  /* ---- item builders: each returns {el, keys, kinds, check(get), cor(key), text(get,marks)} ---- */
+  function build(it,si,ii,C){
+    var keys=[],kinds={},specs={},n=0;
+    function K(kind){ var k=si+'_'+ii+'_'+(n++); keys.push(k); kinds[k]=kind; return k; }
+    var wrap=document.createElement('span'); wrap.className='wb2';
+    function T(t){ var x=document.createTextNode(t); wrap.appendChild(x); }
+    function blank(k,numeric){ var w=document.createElement('span'); w.className='wsc'; var i=document.createElement('input'); i.type='text'; i.autocomplete='off';
+      if(numeric){ i.inputMode='numeric'; i.pattern='[0-9]*'; i.maxLength=4; } i.value=C.s.ans[k]||''; i.setAttribute('aria-label','answer');
+      i.addEventListener('input',function(){ if(numeric) i.value=i.value.replace(/\D/g,''); C.s.ans[k]=i.value; C.save(); }); w.appendChild(i);
+      C.reg[k]={w:w,lock:function(l){ i.readOnly=!!l; }}; wrap.appendChild(w); return w; }
+    function chips(k,opts){ var w=document.createElement('span'); w.className='wsc'; var g=document.createElement('span'); g.className='wch';
+      opts.forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.textContent=o; if(C.s.ans[k]===o) b.classList.add('on');
+        b.addEventListener('click',function(){ if(w.dataset.lock) return; C.s.ans[k]=o; C.save(); [].forEach.call(g.children,function(x){ x.classList.toggle('on',x===b); }); }); g.appendChild(b); });
+      w.appendChild(g); C.reg[k]={w:w,lock:function(l){ if(l) w.dataset.lock=1; else delete w.dataset.lock; }}; wrap.appendChild(w); return w; }
+    function tpl(s,list){
+      var re=/\[\[(.*?)\]\]|\{\{(.*?)\}\}/g,last=0,m; var parts=[];
+      while((m=re.exec(s))){ if(m.index>last){ T(s.slice(last,m.index)); parts.push({t:s.slice(last,m.index)}); }
+        if(m[1]!==undefined){ var k=K('b'),a=m[1].split('|'); specs[k]={a:a}; blank(k,a.every(isNum)); parts.push({k:k}); }
+        else { var c=m[2],ix=c.lastIndexOf(':'),o=c.slice(0,ix).split(','),ans=c.slice(ix+1); var k2=K('c'); specs[k2]={a:[ans]}; chips(k2,o); parts.push({k:k2}); }
+        last=re.lastIndex; }
+      if(last<s.length){ T(s.slice(last)); parts.push({t:s.slice(last)}); }
+      return parts; }
+    var o={keys:keys,kinds:kinds}, pre=null;
+    if(it.k==='split'){ var n0=it.n,m0=it.m; T(n0+' × '+m0+' = ('+n0+' × '); var a=K('b');blank(a,1); T(') + ('+n0+' × '); var b=K('b');blank(b,1); T(') = '); var c=K('b');blank(c,1); T(' + '); var d=K('b');blank(d,1); T(' = '); var e=K('b');blank(e,1);
+      o.check=function(g){ var va=num(g(a)),vb=num(g(b)),ok=va>0&&vb>0&&va+vb===m0,r={}; r[a]=ok;r[b]=ok;r[c]=num(g(c))===n0*va;r[d]=num(g(d))===n0*vb;r[e]=num(g(e))===n0*m0; return r; };
+      o.cor=function(k){ return k===a||k===b?'two parts that add to '+m0: k===e?String(n0*m0):'×'+n0; };
+      o.text=function(g){ return n0+' x '+m0+' = ('+n0+' x ['+g(a)+']) + ('+n0+' x ['+g(b)+']) = ['+g(c)+'] + ['+g(d)+'] = ['+g(e)+']   (key: any split of '+m0+', total '+(n0*m0)+')'; }; }
+    else if(it.k==='eq'||it.k==='eqadd'){
+      if(it.q){ var q=document.createElement('span'); q.className='wq'; q.textContent=it.q; wrap.appendChild(q); }
+      var A=it.a,B=it.b,Cc=it.c||0,add=it.k==='eqadd'; var x=K('b');blank(x,1); T(' × '); var y=K('b');blank(y,1); if(add){ T(' + '); var z=K('b');blank(z,1); } T(' = '); var t=K('b');blank(t,1); if(it.u) T(' '+it.u);
+      var w4=null; if(it.ans&&!add){ T('   Answer: '); w4=K('b'); blank(w4,1); }
+      var P=add?A*B+Cc:A*B;
+      o.check=function(g){ var vx=num(g(x)),vy=num(g(y)),f=(vx===A&&vy===B)||(vx===B&&vy===A),r={}; r[x]=f;r[y]=f; if(add) r[z]=num(g(z))===Cc; r[t]=num(g(t))===P; if(w4) r[w4]=num(g(w4))===P; return r; };
+      o.cor=function(k){ return k===x?String(A):k===y?String(B):(add&&k===z)?String(Cc):String(P); };
+      o.text=function(g){ return (add?'['+g(x)+'] x ['+g(y)+'] + ['+g(z)+'] = ['+g(t)+']':'['+g(x)+'] x ['+g(y)+'] = ['+g(t)+']')+(w4?'  Answer: ['+g(w4)+']':'')+'   (key: '+A+' x '+B+(add?' + '+Cc:'')+' = '+P+')'; }; }
+    else if(it.k==='grid'||it.k==='jumps'){
+      if(it.q){ var q2=document.createElement('span'); q2.className='wq'; q2.textContent=it.q; wrap.appendChild(q2); }
+      var gk=K('t'),box=document.createElement('span'),sel=(C.s.ans[gk]||'').split(',').filter(Boolean);
+      var w=document.createElement('span'); w.className='wsc';
+      if(it.k==='grid'){ box.className='wsg'; box.style.gridTemplateColumns='repeat(6,1.6rem)'; var R=5,Cn=6;
+        for(var r=0;r<R;r++) for(var cc=0;cc<Cn;cc++){ (function(r,cc){ var bt=document.createElement('button'); bt.type='button'; var id=r+':'+cc; if(sel.indexOf(id)>=0) bt.classList.add('on');
+          bt.addEventListener('click',function(){ if(w.dataset.lock) return; var i=sel.indexOf(id); if(i>=0){ sel.splice(i,1); bt.classList.remove('on'); } else { sel.push(id); bt.classList.add('on'); } C.s.ans[gk]=sel.join(','); C.save(); }); box.appendChild(bt); })(r,cc); }
+        o.check=function(g){ var v=(g(gk)||'').split(',').filter(Boolean),rows={}; v.forEach(function(p){ var r=p.split(':')[0]; rows[r]=(rows[r]||0)+1; }); var rs=Object.keys(rows),ok=rs.length===it.rows&&rs.every(function(r){ return rows[r]===it.cols; }); var res={}; res[gk]=ok; return res; };
+        o.cor=function(){ return it.rows+' rows of '+it.cols; }; }
+      else { box.className='wsn'; var line=[]; for(var v2=1;v2<=it.max;v2++) line.push(v2); line.forEach(function(v){ var bt=document.createElement('button'); bt.type='button'; bt.textContent=v; if(sel.indexOf(String(v))>=0) bt.classList.add('on');
+          bt.addEventListener('click',function(){ if(w.dataset.lock) return; var i=sel.indexOf(String(v)); if(i>=0){ sel.splice(i,1); bt.classList.remove('on'); } else { sel.push(String(v)); bt.classList.add('on'); } sel.sort(function(a,b){return a-b}); C.s.ans[gk]=sel.join(','); C.save(); }); box.appendChild(bt); });
+        var want=[]; for(var j=1;j<=it.count;j++) want.push(String(j*it.step));
+        o.check=function(g){ var v=(g(gk)||'').split(',').filter(Boolean).sort(function(a,b){return a-b}).join(','),res={}; res[gk]=v===want.join(','); return res; };
+        o.cor=function(){ return want.join(', '); }; }
+      w.appendChild(box); C.reg[gk]={w:w,lock:function(l){ if(l) w.dataset.lock=1; else delete w.dataset.lock; }}; wrap.appendChild(w); wrap.appendChild(document.createElement('br'));
+      var tp=it.s?tpl(it.s):[]; var oc=o.check,oco=o.cor;
+      o.check=function(g){ var r=oc(g); tp.forEach(function(p){ if(p.k) r[p.k]=eqv(g(p.k),specs[p.k].a); }); return r; };
+      o.cor=function(k){ return specs[k]?specs[k].a[0]:oco(); };
+      o.text=function(g){ return (it.q||'')+' ['+(g(gk)||'-')+'] '+tp.map(function(p){ return p.t||'['+g(p.k)+']'; }).join('')+'   (key: '+oco()+')'; }; }
+    else { /* template string */
+      var s=it.s; if(it.pre&&/^arr:/.test(it.pre)){ var dm=it.pre.slice(4).split('x'),rr=+dm[0],cn=+dm[1]; var svg='<svg width="'+(cn*26+6)+'" height="'+(rr*26+6)+'" viewBox="0 0 '+(cn*26+6)+' '+(rr*26+6)+'" style="display:block;margin:.2rem 0">'; for(var a1=0;a1<rr;a1++) for(var b1=0;b1<cn;b1++) svg+='<rect x="'+(3+b1*26)+'" y="'+(3+a1*26)+'" width="22" height="22" rx="3" fill="#9fd4f5" stroke="#1f6fb0" stroke-width="2"/>'; svg+='</svg>'; var d0=document.createElement('span'); d0.innerHTML=svg; wrap.appendChild(d0); }
+      var parts=tpl(s); o.check=function(g){ var r={}; parts.forEach(function(p){ if(p.k) r[p.k]=eqv(g(p.k),specs[p.k].a); }); return r; };
+      o.cor=function(k){ return specs[k]?specs[k].a[0]:''; };
+      o.text=function(g){ return parts.map(function(p){ return p.t||'['+(g(p.k)||'')+']'; }).join('')+'   (key: '+parts.filter(function(p){return p.k}).map(function(p){return specs[p.k].a[0]}).join(', ')+')'; }; }
+    o.el=wrap; return o; }
+
+  /* ---- worksheet renderer ---- */
+  function build_sheet(s,def){
+    var save=function(){ hsave(); }, reg={}, C={s:s,reg:reg,save:save}, secs=[],num=0;
+    var root=document.createElement('div'); root.className='ws';
+    def.secs.forEach(function(sec,si){
+      if(sec.pg){ var pg=document.createElement('div'); pg.className='wsp'; pg.textContent='Page '+sec.pg; root.appendChild(pg); }
+      var box=document.createElement('section'); box.className='wsec'; var h=document.createElement('div'); h.className='wsh'; h.textContent=sec.t; box.appendChild(h);
+      if(sec.note){ var nt=document.createElement('div'); nt.className='wsnote'; nt.textContent=sec.note; box.appendChild(nt); }
+      var body=document.createElement('div'); body.className='wsb'+(sec.g?' wsgr':''); box.appendChild(body);
+      var its=[]; sec.items.forEach(function(it,ii){ var b=build(it,si,ii,C); var row=document.createElement('div'); row.className='wi';
+        var no=def.cont?(++num):(ii+1); var nb=document.createElement('b'); nb.className='wn'; nb.textContent=no+')'; row.appendChild(nb);
+        if(it.l){ var l=document.createElement('span'); l.className='wl'; l.textContent=it.l+':'; row.appendChild(l); }
+        row.appendChild(b.el); body.appendChild(row); b.no=no; its.push(b); });
+      var foot=document.createElement('div'); foot.className='wsfoot'; var cb=document.createElement('button'); cb.type='button'; cb.className='wbtn'; cb.textContent='✅ Check'; var stx=document.createElement('span'); stx.className='wst';
+      foot.append(cb,stx); box.appendChild(foot); root.appendChild(box);
+      var S={sec:sec,items:its,cb:cb,st:stx,keys:[].concat.apply([],its.map(function(b){return b.keys}))}; secs.push(S);
+      cb.addEventListener('click',function(){ checkSec(si,false); });
+    });
+    function get(k){ return s.ans[k]||''; }
+    function paint(si){ var S=secs[si],sc=s.secs[si]; if(!sc) return; var locked=sc.done||s.submitted;
+      S.items.forEach(function(b){ b.keys.forEach(function(k){ var r=reg[k], good=sc.marks&&sc.marks[k]; r.w.classList.remove('wsOk','wsBad'); [].slice.call(r.w.querySelectorAll('.wsm,.wscr')).forEach(function(x){x.remove();});
+        if(sc.marks){ r.w.classList.add(good?'wsOk':'wsBad'); var m=document.createElement('span'); m.className='wsm '+(good?'g':'r'); m.textContent=good?'✔':'✖'; r.w.appendChild(m);
+          if(!good&&locked&&showAns()){ var c=document.createElement('span'); c.className='wscr'; c.textContent='= '+b.cor(k); r.w.appendChild(c); } }
+        r.lock(good||locked); }); });
+      S.cb.hidden=!!locked; S.st.textContent=sc.done?(sc.ok===sc.tot?'🌟 Perfect! '+sc.ok+' / '+sc.tot:'Finished: '+sc.ok+' / '+sc.tot):('Attempt '+sc.tries+' of '+SEC_TRIES+' — fix the red ones'); }
+    function checkSec(si,final){ var S=secs[si],sc=s.secs[si]||(s.secs[si]={tries:0}); if(sc.done) return;
+      if(!final) sc.tries++; var res={}; S.items.forEach(function(b){ Object.assign(res,b.check(get)); });
+      var ok=0; S.keys.forEach(function(k){ if(res[k]) ok++; else res[k]=false; }); sc.marks={}; S.keys.forEach(function(k){ sc.marks[k]=res[k]?1:0; });
+      sc.ok=ok; sc.tot=S.keys.length; if(ok===sc.tot||sc.tries>=SEC_TRIES||final) sc.done=1; save(); paint(si);
+      if(!sc.done&&!final){ S.st.textContent='Attempt '+sc.tries+' of '+SEC_TRIES+' — fix the red ones'; } }
+    secs.forEach(function(S,si){ if(s.secs[si]) paint(si); else S.st.textContent='Attempts: 0 of '+SEC_TRIES; });
+    root._api={secs:secs,paint:paint,checkSec:checkSec,get:get};
+    return root; }
+
+  window.wsTotal=function(def){ var s={ans:{},secs:{}},C={s:s,reg:{},save:function(){}},t=0; def.secs.forEach(function(sec,si){ sec.items.forEach(function(it,ii){ t+=build(it,si,ii,C).keys.length; }); }); return t; };
+
+  /* ---- report text / PDF ---- */
+  function report(s,def){ var lines=[],get=function(k){ return s.ans[k]||''; },C={s:s,reg:{},save:function(){}},num=0;
+    def.secs.forEach(function(sec,si){ var sc=(s.secs&&s.secs[si])||{}; lines.push({h:sec.t+'   ['+(sc.ok||0)+'/'+(sc.tot||'?')+']  tries: '+(sc.tries||0)}); sec.items.forEach(function(it,ii){ var b=build(it,si,ii,C),no=def.cont?(++num):(ii+1),res=b.check(get),good=b.keys.every(function(k){return res[k];}); lines.push({t:(good?'(OK) ':'(X)  ')+no+') '+(it.l?it.l+': ':'')+b.text(get),bad:!good}); }); });
+    return lines; }
+  function clean(x){ return String(x).replace(/−/g,'-').replace(/×/g,'x').replace(/[^\x20-\x7E]/g,''); }
+  function loadPdf(){ return new Promise(function(res,rej){ if(window.jspdf) return res(window.jspdf); var sc=document.createElement('script'); sc.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; sc.onload=function(){ res(window.jspdf); }; sc.onerror=function(){ rej(new Error('pdf lib')); }; document.head.appendChild(sc); }); }
+  function makePdf(s,def){ return loadPdf().then(function(J){ var doc=new J.jsPDF({unit:'mm',format:'a4'}),y=16,W=180; function ln(t,sz,bold,col){ doc.setFont('helvetica',bold?'bold':'normal'); doc.setFontSize(sz); doc.setTextColor(col||0,0,0); doc.splitTextToSize(clean(t),W).forEach(function(p){ if(y>282){ doc.addPage(); y=16; } doc.text(p,15,y); y+=sz*0.5+1.2; }); }
+      ln('Ward & Zahr Platform - Grade 3 Math',11,1); ln(def.name,14,1); ln('Score: '+s.ok+' / '+s.qs.length+'  ('+Math.round(s.ok/s.qs.length*100)+'%)     Date: '+new Date().toLocaleString('en-GB'),11,0); y+=3;
+      report(s,def).forEach(function(l){ if(l.h){ y+=2; ln(l.h,11,1); } else ln(l.t,9.5,0); }); return doc.output('blob'); }); }
+  function summary(s,def){ var L=['Ward - Grade 3 Math','"'+clean(def.name).trim()+'"','Score: '+s.ok+'/'+s.qs.length+' ('+Math.round(s.ok/s.qs.length*100)+'%)']; def.secs.forEach(function(sec,si){ var sc=(s.secs&&s.secs[si])||{}; L.push(clean(sec.t).slice(0,28)+': '+(sc.ok||0)+'/'+(sc.tot||0)); }); return L.join('\n'); }
+  function waHref(s,def){ var p=phone(); return 'https://wa.me/'+p+'?text='+encodeURIComponent(summary(s,def)); }
+  window.wsSendReport=function(s,def,msgEl){ msgEl.textContent='Preparing PDF…';
+    return makePdf(s,def).then(function(blob){ var f=new File([blob],'Math-'+(s.wsid||'ws')+'-results.pdf',{type:'application/pdf'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){ return navigator.share({files:[f],title:'Math results',text:summary(s,def)}).then(function(){ msgEl.textContent='✅ Shared'; }); }
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=f.name; document.body.appendChild(a); a.click(); a.remove(); msgEl.textContent='PDF saved to your device — attach it in WhatsApp (this browser cannot attach it automatically).'; })
+    .catch(function(e){ msgEl.textContent=(e&&e.name==='AbortError')?'':'PDF sharing is not available here. Use “Open WhatsApp” for the text summary, or open the platform from its GitHub Pages link.'; }); };
+  window.wsWaHref=waHref;
+
+  function renderWS(s){ var def=WS_DEFS[s.ws]; var sub=HS.sub; s.secs=s.secs||{}; s.ans=s.ans||{};
+    var back=mkEl('button','btn back',T(sub,'back')+' '+T(sub,HS.sec)); back.type='button'; back.addEventListener('click',function(){ hubShow(sub,HS.sec); });
+    hubEl.append(back,mkEl('h1','ttl',s.name));
+    var root=build_sheet(s,def); hubEl.appendChild(root); var api=root._api;
+    var msg=mkEl('p','hmsg'), sb=mkEl('button','wbtn','✅ Submit worksheet'), armed=false; sb.type='button';
+    var res=mkEl('div'); hubEl.append(msg,sb,res);
+    function results(){ res.textContent=''; if(!s.submitted){ sb.hidden=false; return; } sb.hidden=true; var card=document.createElement('div'); card.className='wres';
+      card.appendChild(mkEl('h3',null,'Score: '+s.ok+' / '+s.qs.length+'  ('+Math.round(s.ok/s.qs.length*100)+'%)'));
+      def.secs.forEach(function(sec,si){ var sc=s.secs[si]||{}; var r=document.createElement('div'); r.className='wrow'; r.append(mkEl('span',null,sec.t.slice(0,46)),mkEl('span',null,(sc.ok||0)+'/'+(sc.tot||0))); card.appendChild(r); });
+      var m2=mkEl('p','hmsg'), b1=mkEl('button','wbtn wa','📄 Share PDF (WhatsApp)'), a2=document.createElement('a'); b1.type='button'; a2.className='wbtn alt'; a2.textContent='💬 Open WhatsApp (summary)'; a2.target='_blank'; a2.rel='noopener'; a2.href=waHref(s,def);
+      b1.addEventListener('click',function(){ wsSendReport(s,def,m2); });
+      var redo=mkEl('button','wbtn alt','↺ Redo worksheet'); redo.type='button'; redo.addEventListener('click',function(){ s.ans={}; s.secs={}; s.submitted=false; s.ok=0; hsave(); hubShow(sub,HS.sec,s.id); });
+      card.append(b1,a2,redo,m2); res.appendChild(card); }
+    sb.addEventListener('click',function(){ var undone=api.secs.filter(function(S,si){ return !(s.secs[si]&&s.secs[si].done); }).length;
+      if(undone&&!armed){ armed=true; msg.textContent=undone+' section(s) not finished yet. Press Submit again to send anyway.'; return; }
+      api.secs.forEach(function(S,si){ api.checkSec(si,true); }); var ok=0; api.secs.forEach(function(S,si){ ok+=s.secs[si].ok; });
+      s.ok=ok; s.submitted=true; s.at=Date.now(); hsave(); try{ pOnSubmit(sub,s,ok); }catch(e){} api.secs.forEach(function(S,si){ api.paint(si); }); msg.textContent=''; results(); res.scrollIntoView&&res.scrollIntoView({behavior:'smooth',block:'center'}); });
+    results(); }
+
+  var _rsW=renderSheet; renderSheet=function(){ var s=curSheet(); if(s&&s.ws&&WS_DEFS[s.ws]) return renderWS(s); return _rsW(); };
+
+  /* ---- seeding ---- */
+  window.pSeedWS=function(){ if(typeof STAGE==='undefined'||STAGE!=='gr'||HD._ws1) return; HD._ws1=1; var d=hd('math');
+    [['alpha4','ws-alpha4'],['final1','ws-final1'],['mid','ws-mid']].forEach(function(p){ var def=WS_DEFS[p[0]]; d.ex=d.ex.filter(function(x){return x.id!==p[1];});
+      var q=[],t=wsTotal(def); for(var i=0;i<t;i++) q.push({q:'',a:''}); d.ex.push({id:p[1],kind:'ex',name:def.name,qs:q,ans:{},submitted:false,ok:0,due:'',ws:p[0],wsid:p[0],secs:{}}); }); hsave(); };
+  var _pSeedB6=pSeedB; pSeedB=function(){ _pSeedB6(); try{ pSeedWS(); }catch(e){} };
+  try{ pSeedWS(); }catch(e){}
+
+  /* ---- parent portal: settings + answer keys ---- */
+  var _pLK=pListenKey; pListenKey=function(w){ try{ _pLK(w); }catch(e){} try{ wsParent(w); }catch(e){} };
+  function wsParent(w){ var d=hd('math'),sheets=(d.ex||[]).filter(function(x){return x.ws&&WS_DEFS[x.ws];}); if(!sheets.length) return;
+    var c=pCard('⚙️ أوراق الرياضيات — الإعدادات',w);
+    var l1=document.createElement('label'); l1.style.cssText='display:flex;gap:8px;align-items:center;padding:8px 0'; var cb=document.createElement('input'); cb.type='checkbox'; cb.checked=showAns(); cb.addEventListener('change',function(){ try{ localStorage.setItem('wz-ws-show',cb.checked?'1':'0'); }catch(e){} }); l1.append(cb,document.createTextNode('السماح للطالب برؤية الإجابات الصحيحة بعد انتهاء القسم'));
+    var l2=document.createElement('label'); l2.style.cssText='display:block;padding:8px 0'; l2.append(document.createTextNode('رقم واتساب ولي الأمر (بصيغة دولية بدون +، مثال 9665XXXXXXXX): ')); var ph=document.createElement('input'); ph.type='tel'; ph.inputMode='numeric'; ph.value=phone(); ph.style.cssText='direction:ltr;padding:6px;border:1px solid #cbd5e1;border-radius:8px;width:11rem'; ph.addEventListener('input',function(){ try{ localStorage.setItem('wz-ws-phone',ph.value.replace(/\D/g,'')); }catch(e){} }); l2.appendChild(ph);
+    c.append(l1,l2);
+    sheets.forEach(function(s){ var def=WS_DEFS[s.ws],k=pCard('🔑 '+def.name+' — مفتاح الإجابات (لولي الأمر فقط)',w);
+      var head=document.createElement('div'); head.style.cssText='direction:ltr;text-align:left;padding:4px 0;font-weight:700'; head.textContent=s.submitted?('Student score: '+s.ok+'/'+s.qs.length):'Not submitted yet'; k.appendChild(head);
+      if(s.submitted){ var bt=document.createElement('button'); bt.type='button'; bt.textContent='📄 مشاركة التقرير PDF على واتساب'; bt.style.cssText='padding:8px 12px;border-radius:999px;border:0;background:#16a34a;color:#fff;font-weight:800;margin:4px 6px 4px 0'; var m=document.createElement('div'); m.style.cssText='font-size:12px;color:#475569'; bt.addEventListener('click',function(){ wsSendReport(s,def,m); }); var a=document.createElement('a'); a.href=waHref(s,def); a.target='_blank'; a.rel='noopener'; a.textContent='💬 فتح واتساب (ملخص)'; a.style.cssText='display:inline-block;padding:8px 12px;border-radius:999px;border:2px solid #16a34a;color:#16a34a;font-weight:800'; k.append(bt,a,m); }
+      var det=document.createElement('details'); var sm=document.createElement('summary'); sm.textContent='عرض كل الأسئلة مع الإجابات الصحيحة'; sm.style.cssText='cursor:pointer;padding:6px 0;font-weight:700'; det.appendChild(sm);
+      var box=document.createElement('div'); box.style.cssText='direction:ltr;text-align:left;font-size:13px;line-height:1.5'; report(s,def).forEach(function(r){ var p=document.createElement('div'); if(r.h){ p.textContent=r.h; p.style.cssText='font-weight:800;margin-top:8px;color:#1f3a8a'; } else { p.textContent=r.t; p.style.cssText='padding:1px 0;color:'+(s.submitted||/\(OK\)/.test(r.t)?(r.bad?'#b91c1c':'#166534'):'#334155'); } box.appendChild(p); }); det.appendChild(box); k.appendChild(det); });
+  }
 })();
 
 function qzOpen(sub){
