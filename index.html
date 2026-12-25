@@ -1,11 +1,7 @@
 <!doctype html><html lang="en"><head><script>(function(){try{
-var K='wz-gate',TS=K+'-ts',IDLE=3600000,BAKED='3274921063';
+var K='wz-gate',TS=K+'-ts',IDLE=3600000,BAKED='3549238620';
 function ls(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
-var REMOTE='',RP=null;
-function code(){return REMOTE||ls(K)||BAKED;}
-function fetchRemote(){ if(RP) return RP; RP=new Promise(function(res){ var done=false; function fin(){ if(!done){ done=true; res(); } } setTimeout(fin,4000); try{ ['gate.json','https://3alasiri.github.io/W-Z/gate.json'].forEach(function(u){ fetch(u+'?t='+Date.now(),{cache:'no-store'}).then(function(r){ return r.ok?r.json():null; }).then(function(j){ if(j&&j.h&&!REMOTE){ REMOTE=String(j.h); try{ localStorage.setItem(K+'-remote',REMOTE); }catch(e){} } fin(); }).catch(function(){}); }); }catch(e){ fin(); } }); return RP; }
-try{ REMOTE=ls(K+'-remote'); }catch(e){}
-window.wzRefreshGate=function(){ REMOTE=''; RP=null; return fetchRemote(); };
+function code(){return ls(K)||BAKED;}
 function on(){return !!code()&&ls(K+'-off')!=='1';}
 function touch(){try{localStorage.setItem(TS,String(Date.now()));}catch(e){}}
 function stale(){var t=+ls(TS);return !t||Date.now()-t>IDLE;}
@@ -19,11 +15,11 @@ function build(){ if(document.getElementById('wzgate')) return;
  var msg=document.createElement('div');msg.style.cssText='min-height:1.4em;color:#d12;font-weight:800;margin:.4rem 0';
  var b=document.createElement('button');b.type='button';b.textContent='دخول 🚪';b.style.cssText='border:0;border-radius:999px;padding:.6rem 2rem;background:#2f5fb3;color:#fff;font:800 1.1rem Tajawal,system-ui;cursor:pointer';
  function ok2(){ touch(); o.remove(); var s=document.getElementById('wzcover'); if(s) s.remove(); }
- function go(){ var h=H(i.value); if(h===code()) return ok2(); msg.textContent='⏳ ...'; fetchRemote().then(function(){ if(h===code()) ok2(); else { msg.textContent='❌ الرمز غير صحيح'; i.value=''; i.focus(); } }); }
+ function go(){ if(H(i.value)===code()) return ok2(); msg.textContent='❌ الرمز غير صحيح'; i.value=''; i.focus(); }
  i.addEventListener('input',function(){ i.value=i.value.replace(/\D/g,'').slice(0,6); msg.textContent=''; if(i.value.length===6) go(); });
  i.addEventListener('keydown',function(e){ if(e.key==='Enter') go(); }); b.addEventListener('click',go);
  bx.append(i,msg,b);o.appendChild(bx);document.body.appendChild(o);setTimeout(function(){try{i.focus();}catch(e){}},50); }
-function lock(){ cover(); fetchRemote(); if(document.body) build(); else document.addEventListener('DOMContentLoaded',build); }
+function lock(){ cover(); if(document.body) build(); else document.addEventListener('DOMContentLoaded',build); }
 function check(){ if(on()&&stale()&&!document.getElementById('wzgate')) lock(); }
 window.wzTouch=touch;
 check();
@@ -4983,8 +4979,6 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
   function get(){ return ls(K); }
   function on(){ return !!get()&&ls(K+'-off')!=='1'; }
   function ok(){ try{ return sessionStorage.getItem('wz-gate-ok')==='1'; }catch(e){ return false; } }
-  function ghPublish(h){ var tk=ls('wz-gh-token'), repo=ls('wz-gh-repo')||'3alasiri/W-Z', url='https://api.github.com/repos/'+repo+'/contents/gate.json', hd={Authorization:'Bearer '+tk,Accept:'application/vnd.github+json'};
-    return fetch(url,{headers:hd}).then(function(r){ return r.ok?r.json():null; }).then(function(cur){ var body={message:'Update entry code',content:btoa(JSON.stringify({h:h,t:Date.now()})),branch:'main'}; if(cur&&cur.sha) body.sha=cur.sha; return fetch(url,{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},hd),body:JSON.stringify(body)}); }).then(function(r){ if(!r.ok) return r.json().then(function(j){ throw new Error(j.message||('HTTP '+r.status)); }); }); }
   window.wzGateCard=function(w){ var c=pCard('🔐 إعدادات الدخول إلى المنصة',w); c.classList.add('rwf'); var has=!!get(), act=on();
     c.appendChild(mkEl('p','pmuted',!has?'⛔ لا يوجد رمز: تُفتح المنصة مباشرة. أنشئ رمزًا من ٦ أرقام لطلبه عند الدخول.':(act?'✅ طلب الرمز مفعّل: يُطلب عند الدخول بعد ساعة من عدم الاستخدام، ولا تظهر أي صفحة قبل إدخاله.':'⏸ الرمز محفوظ لكن طلبه موقوف.')));
     if(has){ var sh=mkEl('div','pmuted'); c.append(pBtn('👁 إظهار الرمز','',function(){ var p=ls(K+'-plain'); sh.textContent=p?('الرمز الحالي: '+atob(p)):'غير متاح — أنشئ رمزًا جديدًا ليظهر هنا.'; }),sh,
@@ -4992,11 +4986,9 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
     c.appendChild(mkEl('span','rwl',has?'تغيير الرمز':'إنشاء رمز'));
     var a=mkEl('input'); a.type='password'; a.inputMode='numeric'; a.maxLength=6; a.placeholder='رمز جديد (٦ أرقام)'; var b=mkEl('input'); b.type='password'; b.inputMode='numeric'; b.maxLength=6; b.placeholder='أعد كتابة الرمز';
     [a,b].forEach(function(x){ x.addEventListener('input',function(){ x.value=x.value.replace(/\D/g,'').slice(0,6); }); });
-    var m=mkEl('div','pmuted'); c.append(a,b,m,pBtn(has?'💾 حفظ الرمز الجديد':'💾 حفظ وتفعيل','pri',function(){ if(a.value.length!==6){ m.textContent='⚠️ يجب ٦ أرقام'; return; } if(a.value!==b.value){ m.textContent='⚠️ الرمزان غير متطابقين'; return; } ls(K,H(a.value)); ls(K+'-plain',btoa(a.value)); ls(K+'-off',null); ls('wz-gate-ts',String(Date.now())); ls(K+'-remote',null); var h2=H(a.value), tk=ls('wz-gh-token'); if(!tk){ pRender(); return; } m.textContent='⏳ جارٍ النشر على GitHub...'; ghPublish(h2).then(function(){ ls(K+'-remote',h2); m.textContent='✅ تم النشر على GitHub — يسري على كل الأجهزة خلال دقائق'; }).catch(function(er){ m.textContent='⚠️ حُفظ على هذا الجهاز لكن فشل النشر: '+er.message; }); }));
+    var m=mkEl('div','pmuted'); c.append(a,b,m,pBtn(has?'💾 حفظ الرمز الجديد':'💾 حفظ وتفعيل','pri',function(){ if(a.value.length!==6){ m.textContent='⚠️ يجب ٦ أرقام'; return; } if(a.value!==b.value){ m.textContent='⚠️ الرمزان غير متطابقين'; return; } ls(K,H(a.value)); ls(K+'-plain',btoa(a.value)); ls(K+'-off',null); ls('wz-gate-ts',String(Date.now())); ls(K+'-remote',null); pRender(); }));
     if(has) c.appendChild(pBtn('🗑 حذف الرمز نهائيًا','red',function(){ ls(K,null); ls(K+'-plain',null); ls(K+'-off',null); pRender(); }));
-    var gd=document.createElement('details'); gd.style.marginTop='10px'; var gsm=document.createElement('summary'); gsm.textContent='🌐 النشر على GitHub (ليسري الرمز على كل الأجهزة)'; gsm.style.cssText='font-weight:800;cursor:pointer'; gd.appendChild(gsm);
-    var tk=mkEl('input'); tk.type='password'; tk.placeholder='GitHub token (Contents: write لهذا المستودع فقط)'; tk.value=ls('wz-gh-token'); var rp=mkEl('input'); rp.value=ls('wz-gh-repo')||'3alasiri/W-Z'; var gmsg=mkEl('div','pmuted');
-    gd.append(mkEl('p','pmuted','أنشئ Fine-grained token من GitHub لمستودع W-Z فقط بصلاحية Contents: Read and write، والصقه هنا مرة واحدة. يُحفظ في هذا الجهاز فقط. بعده يُنشر كل رمز جديد تلقائيًا.'),tk,rp,gmsg,pBtn('💾 حفظ الإعداد','',function(){ ls('wz-gh-token',tk.value.trim()); ls('wz-gh-repo',rp.value.trim()); gmsg.textContent='✅ تم الحفظ'; }),pBtn('🌐 نشر الرمز الحالي الآن','',function(){ var cur=ls(K); if(!cur){ gmsg.textContent='أنشئ رمزًا أولًا'; return; } ls('wz-gh-token',tk.value.trim()); ls('wz-gh-repo',rp.value.trim()); gmsg.textContent='⏳ ...'; ghPublish(cur).then(function(){ gmsg.textContent='✅ تم النشر'; }).catch(function(er){ gmsg.textContent='⚠️ '+er.message; }); })); c.appendChild(gd);
+    
     var gm=pBtn('📧 إتاحة الدخول بالجيميل (غير متاح حاليًا)','',function(){}); gm.disabled=true; gm.style.opacity='.5'; c.append(gm,mkEl('p','pmuted','الدخول بالجيميل يحتاج ربط المنصة بحساب Google، وهذا غير ممكن في هذه النسخة. الرمز يُحفظ في هذا الجهاز فقط.')); return c; };
 })();
 
