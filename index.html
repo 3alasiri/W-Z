@@ -1,8 +1,11 @@
 <!doctype html><html lang="en"><head><script>(function(){try{
-var K='wz-gate',g=localStorage.getItem(K)||'',off=localStorage.getItem(K+'-off')==='1';
-if(!g||off) return;
+var K='wz-gate',TS=K+'-ts',IDLE=3600000;
+function ls(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
+function on(){return !!ls(K)&&ls(K+'-off')!=='1';}
+function touch(){try{localStorage.setItem(TS,String(Date.now()));}catch(e){}}
+function stale(){var t=+ls(TS);return !t||Date.now()-t>IDLE;}
 function H(c){var h=2166136261;c='wz|'+c+'|ward';for(var i=0;i<c.length;i++){h^=c.charCodeAt(i);h=Math.imul(h,16777619);}return String(h>>>0);}
-var st=document.createElement('style');st.id='wzcover';st.textContent='html{background:linear-gradient(160deg,#cfe8ff,#ffe3f1)!important}body>*:not(#wzgate){display:none!important}';document.documentElement.appendChild(st);
+function cover(){if(document.getElementById('wzcover'))return;var st=document.createElement('style');st.id='wzcover';st.textContent='html{background:linear-gradient(160deg,#cfe8ff,#ffe3f1)!important}body>*:not(#wzgate){display:none!important}';document.documentElement.appendChild(st);}
 function build(){ if(document.getElementById('wzgate')) return;
  var o=document.createElement('div');o.id='wzgate';o.dir='rtl';o.style.cssText='position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;font-family:Tajawal,system-ui,sans-serif';
  var bx=document.createElement('div');bx.style.cssText='background:#fff;border-radius:24px;padding:24px 22px;box-shadow:0 10px 40px #0003;width:min(90vw,340px);text-align:center';
@@ -10,11 +13,17 @@ function build(){ if(document.getElementById('wzgate')) return;
  var i=document.createElement('input');i.type='password';i.inputMode='numeric';i.maxLength=6;i.autocomplete='off';i.placeholder='••••••';i.style.cssText='width:100%;box-sizing:border-box;text-align:center;font-size:1.8rem;letter-spacing:.5rem;padding:.5rem;border:3px solid #c9d3f5;border-radius:16px;outline:0';
  var msg=document.createElement('div');msg.style.cssText='min-height:1.4em;color:#d12;font-weight:800;margin:.4rem 0';
  var b=document.createElement('button');b.type='button';b.textContent='دخول 🚪';b.style.cssText='border:0;border-radius:999px;padding:.6rem 2rem;background:#2f5fb3;color:#fff;font:800 1.1rem Tajawal,system-ui;cursor:pointer';
- function go(){ if(H(i.value)===g){ o.remove(); var s=document.getElementById('wzcover'); if(s) s.remove(); } else { msg.textContent='❌ الرمز غير صحيح'; i.value=''; i.focus(); } }
+ function go(){ if(H(i.value)===ls(K)){ touch(); o.remove(); var s=document.getElementById('wzcover'); if(s) s.remove(); } else { msg.textContent='❌ الرمز غير صحيح'; i.value=''; i.focus(); } }
  i.addEventListener('input',function(){ i.value=i.value.replace(/\D/g,'').slice(0,6); msg.textContent=''; if(i.value.length===6) go(); });
  i.addEventListener('keydown',function(e){ if(e.key==='Enter') go(); }); b.addEventListener('click',go);
  bx.append(i,msg,b);o.appendChild(bx);document.body.appendChild(o);setTimeout(function(){try{i.focus();}catch(e){}},50); }
-if(document.body) build(); else document.addEventListener('DOMContentLoaded',build);
+function lock(){ cover(); if(document.body) build(); else document.addEventListener('DOMContentLoaded',build); }
+function check(){ if(on()&&stale()&&!document.getElementById('wzgate')) lock(); }
+window.wzTouch=touch;
+check();
+var last=0; ['pointerdown','keydown','touchstart','scroll'].forEach(function(ev){ document.addEventListener(ev,function(){ if(document.getElementById('wzgate')) return; var n=Date.now(); if(n-last>20000){ last=n; touch(); } },{passive:true,capture:true}); });
+setInterval(function(){ if(!document.getElementById('wzgate')&&on()&&stale()) lock(); },30000);
+document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(); });
 }catch(e){}})();
 </script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#4f7cff"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ward & Zahr"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
@@ -4969,13 +4978,13 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
   function on(){ return !!get()&&ls(K+'-off')!=='1'; }
   function ok(){ try{ return sessionStorage.getItem('wz-gate-ok')==='1'; }catch(e){ return false; } }
   window.wzGateCard=function(w){ var c=pCard('🔐 إعدادات الدخول إلى المنصة',w); c.classList.add('rwf'); var has=!!get(), act=on();
-    c.appendChild(mkEl('p','pmuted',!has?'⛔ لا يوجد رمز: تُفتح المنصة مباشرة. أنشئ رمزًا من ٦ أرقام لطلبه عند الدخول.':(act?'✅ طلب الرمز مفعّل: يُطلب عند كل فتح للمنصة، ولا تظهر أي صفحة قبل إدخاله.':'⏸ الرمز محفوظ لكن طلبه موقوف.')));
+    c.appendChild(mkEl('p','pmuted',!has?'⛔ لا يوجد رمز: تُفتح المنصة مباشرة. أنشئ رمزًا من ٦ أرقام لطلبه عند الدخول.':(act?'✅ طلب الرمز مفعّل: يُطلب عند الدخول بعد ساعة من عدم الاستخدام، ولا تظهر أي صفحة قبل إدخاله.':'⏸ الرمز محفوظ لكن طلبه موقوف.')));
     if(has){ var sh=mkEl('div','pmuted'); c.append(pBtn('👁 إظهار الرمز','',function(){ var p=ls(K+'-plain'); sh.textContent=p?('الرمز الحالي: '+atob(p)):'غير متاح — أنشئ رمزًا جديدًا ليظهر هنا.'; }),sh,
       pBtn(act?'⏸ إيقاف طلب الرمز':'▶️ تفعيل طلب الرمز','',function(){ ls(K+'-off',act?'1':null); pRender(); })); }
     c.appendChild(mkEl('span','rwl',has?'تغيير الرمز':'إنشاء رمز'));
     var a=mkEl('input'); a.type='password'; a.inputMode='numeric'; a.maxLength=6; a.placeholder='رمز جديد (٦ أرقام)'; var b=mkEl('input'); b.type='password'; b.inputMode='numeric'; b.maxLength=6; b.placeholder='أعد كتابة الرمز';
     [a,b].forEach(function(x){ x.addEventListener('input',function(){ x.value=x.value.replace(/\D/g,'').slice(0,6); }); });
-    var m=mkEl('div','pmuted'); c.append(a,b,m,pBtn(has?'💾 حفظ الرمز الجديد':'💾 حفظ وتفعيل','pri',function(){ if(a.value.length!==6){ m.textContent='⚠️ يجب ٦ أرقام'; return; } if(a.value!==b.value){ m.textContent='⚠️ الرمزان غير متطابقين'; return; } ls(K,H(a.value)); ls(K+'-plain',btoa(a.value)); ls(K+'-off',null); pRender(); }));
+    var m=mkEl('div','pmuted'); c.append(a,b,m,pBtn(has?'💾 حفظ الرمز الجديد':'💾 حفظ وتفعيل','pri',function(){ if(a.value.length!==6){ m.textContent='⚠️ يجب ٦ أرقام'; return; } if(a.value!==b.value){ m.textContent='⚠️ الرمزان غير متطابقين'; return; } ls(K,H(a.value)); ls(K+'-plain',btoa(a.value)); ls(K+'-off',null); ls('wz-gate-ts',String(Date.now())); pRender(); }));
     if(has) c.appendChild(pBtn('🗑 حذف الرمز نهائيًا','red',function(){ ls(K,null); ls(K+'-plain',null); ls(K+'-off',null); pRender(); }));
     var gm=pBtn('📧 إتاحة الدخول بالجيميل (غير متاح حاليًا)','',function(){}); gm.disabled=true; gm.style.opacity='.5'; c.append(gm,mkEl('p','pmuted','الدخول بالجيميل يحتاج ربط المنصة بحساب Google، وهذا غير ممكن في هذه النسخة. الرمز يُحفظ في هذا الجهاز فقط.')); return c; };
 })();
