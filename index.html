@@ -4508,9 +4508,10 @@ WS_DEFS.final1={name:'📗 First Term Final Revision (Multiplication)',secs:[
         if(it.l){ var l=document.createElement('span'); l.className='wl'; l.textContent=it.l+':'; row.appendChild(l); }
         row.appendChild(b.el); body.appendChild(row); b.no=no; its.push(b); });
       var foot=document.createElement('div'); foot.className='wsfoot'; var cb=document.createElement('button'); cb.type='button'; cb.className='wbtn'; cb.textContent='✅ Check'; var stx=document.createElement('span'); stx.className='wst';
-      var tmx=document.createElement('span'); tmx.className='wst wtm'; foot.append(cb,stx,tmx); box.appendChild(foot); root.appendChild(box);
-      var S={sec:sec,items:its,cb:cb,st:stx,tm:tmx,keys:[].concat.apply([],its.map(function(b){return b.keys}))}; secs.push(S);
+      var tmx=document.createElement('span'); tmx.className='wst wtm'; var rb=document.createElement('button'); rb.type='button'; rb.className='wbtn alt'; rb.textContent='↺ Reset'; foot.append(cb,rb,stx,tmx); box.appendChild(foot); root.appendChild(box);
+      var S={sec:sec,items:its,cb:cb,rb:rb,st:stx,tm:tmx,keys:[].concat.apply([],its.map(function(b){return b.keys}))}; secs.push(S);
       cb.addEventListener('click',function(){ checkSec(si,false); });
+      rb.addEventListener('click',function(){ if(s.submitted) return; S.keys.forEach(function(k){ delete s.ans[k]; }); delete s.secs[si]; save(); var y=window.scrollY; hubShow(HS.sub,HS.sec,s.id); window.scrollTo(0,y); });
       var startT=function(e){ if(!tmin()||s.submitted) return; var sc=s.secs[si]||(s.secs[si]={tries:0}); if(sc.done||sc.t0||(e&&e.target===cb)) return; sc.t0=Date.now(); save(); };
       body.addEventListener('input',startT); body.addEventListener('click',startT);
     });
@@ -4520,7 +4521,7 @@ WS_DEFS.final1={name:'📗 First Term Final Revision (Multiplication)',secs:[
         if(sc.marks){ r.w.classList.add(good?'wsOk':'wsBad'); var m=document.createElement('span'); m.className='wsm '+(good?'g':'r'); m.textContent=good?'✔':'✖'; r.w.appendChild(m);
           if(!good&&locked&&showAns()){ var c=document.createElement('span'); c.className='wscr'; c.textContent='= '+b.cor(k); r.w.appendChild(c); } }
         r.lock(good||locked); }); });
-      S.cb.hidden=!!locked; S.st.textContent=sc.done?(sc.ok===sc.tot?'🌟 Perfect! '+sc.ok+' / '+sc.tot:'Finished: '+sc.ok+' / '+sc.tot):(sc.tries?('Attempt '+sc.tries+' of '+SEC_TRIES+' — fix the red ones'):'Attempts: 0 of '+SEC_TRIES); }
+      S.cb.hidden=!!locked; S.rb.hidden=!!s.submitted; S.st.textContent=sc.done?(sc.ok===sc.tot?'🌟 Perfect! '+sc.ok+' / '+sc.tot:'Finished: '+sc.ok+' / '+sc.tot):(sc.tries?('Attempt '+sc.tries+' of '+SEC_TRIES+' — fix the red ones'):'Attempts: 0 of '+SEC_TRIES); }
     function checkSec(si,final){ var S=secs[si],sc=s.secs[si]||(s.secs[si]={tries:0}); if(sc.done) return;
       if(!final) sc.tries++; var res={}; S.items.forEach(function(b){ Object.assign(res,b.check(get)); });
       var ok=0; S.keys.forEach(function(k){ if(res[k]) ok++; else res[k]=false; }); sc.marks={}; S.keys.forEach(function(k){ sc.marks[k]=res[k]?1:0; });
@@ -4589,10 +4590,10 @@ WS_DEFS.final1={name:'📗 First Term Final Revision (Multiplication)',secs:[
     function results(){ res.textContent=''; if(!s.submitted){ sb.hidden=false; return; } sb.hidden=true; var card=document.createElement('div'); card.className='wres';
       card.appendChild(mkEl('h3',null,'Score: '+s.ok+' / '+s.qs.length+'  ('+Math.round(s.ok/s.qs.length*100)+'%)'));
       def.secs.forEach(function(sec,si){ var sc=s.secs[si]||{}; var r=document.createElement('div'); r.className='wrow'; r.append(mkEl('span',null,sec.t.slice(0,46)),mkEl('span',null,(sc.ok||0)+'/'+(sc.tot||0))); card.appendChild(r); });
-      var m2=mkEl('p','hmsg'), b1=mkEl('button','wbtn wa','📄 Share PDF (WhatsApp)'), a2=document.createElement('a'); b1.type='button'; a2.className='wbtn alt'; a2.textContent='💬 Open WhatsApp (summary)'; a2.target='_blank'; a2.rel='noopener'; a2.href=waHref(s,def);
-      b1.addEventListener('click',function(){ wsSendReport(s,def,m2); });
+      var m2=mkEl('p','hmsg'), b1=mkEl('button','wbtn wa','📋 View full report (PDF page)'); b1.type='button'; var a2=document.createComment('');
+      b1.addEventListener('click',function(){ wsShowReport(s,def); });
       var redo=mkEl('button','wbtn alt','↺ Redo worksheet'); redo.type='button'; redo.addEventListener('click',function(){ s.ans={}; s.secs={}; s.submitted=false; s.ok=0; s.t0=0; hsave(); hubShow(sub,HS.sec,s.id); });
-      card.append(b1,a2,redo,m2); res.appendChild(card); }
+      card.append(b1,redo,m2); res.appendChild(card); }
     var em=examMin(), bar=null;
     if(em&&!s.submitted){ if(!s.t0){ s.t0=Date.now(); hsave(); } bar=mkEl('div','wbar','⏱'); hubEl.insertBefore(bar,hubEl.children[2]||null);
       var iv2=setInterval(function(){ if(!document.body.contains(bar)||s.submitted){ clearInterval(iv2); bar.remove(); return; } var left=em*60-Math.floor((Date.now()-s.t0)/1000); if(left<=0){ clearInterval(iv2); bar.textContent='⏱ Time is up'; doSubmit(true); return; } bar.textContent='⏱ Exam time left: '+fmt(left); bar.classList.toggle('low',left<=60); },1000); }
@@ -4606,6 +4607,8 @@ WS_DEFS.final1={name:'📗 First Term Final Revision (Multiplication)',secs:[
 
   var _rsW=renderSheet; renderSheet=function(){ var s=curSheet(); if(s&&s.ws&&(s.def||WS_DEFS[s.ws])) return renderWS(s); return _rsW(); };
 
+  var _hsG=hubShow; hubShow=function(sub,sec,sheet){ _hsG.apply(this,arguments); try{ if(STAGE==='gr'&&sub==='math'&&(sec==='ex'||!sec)&&!sheet&&pCanAdd()){ var f=hubEl.querySelector('.hform'); var box=document.createElement('div'); if(f) hubEl.insertBefore(box,f); else hubEl.appendChild(box); wsGenCard(box,true); } }catch(e){} };
+
   /* ---- seeding ---- */
   window.pSeedWS=function(){ if(typeof STAGE==='undefined'||STAGE!=='gr'||HD._ws1) return; HD._ws1=1; var d=hd('math');
     [['alpha4','ws-alpha4'],['final1','ws-final1'],['mid','ws-mid']].forEach(function(p){ var def=WS_DEFS[p[0]]; d.ex=d.ex.filter(function(x){return x.id!==p[1];});
@@ -4616,6 +4619,29 @@ WS_DEFS.final1={name:'📗 First Term Final Revision (Multiplication)',secs:[
   /* ---- parent portal: settings + answer keys ---- */
   var _pLK=pListenKey; pListenKey=function(w){ try{ _pLK(w); }catch(e){} try{ wsParent(w); }catch(e){} };
 
+
+  /* ---- full report page (on screen) ---- */
+  function reportText(s,def){ var L=[summary(s,def),'']; report(s,def).forEach(function(r){ if(r.h){ L.push('',r.h); } else { L.push(r.t+(r.good||!r.key?'':'   -> Correct: '+r.key)); } }); return L.join('\n').replace(/\(key: [^)]*\)\s*$/gm,''); }
+  function copyText(t){ try{ if(navigator.clipboard&&navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(function(){ throw 0; }); throw 0; }catch(e){ return new Promise(function(res,rej){ var ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.focus(); ta.select(); var ok=false; try{ ok=document.execCommand('copy'); }catch(x){} ta.remove(); ok?res():rej(); }); } }
+  window.wsShowReport=function(s,def){
+    var old=document.getElementById('wsrep'); if(old) old.remove(); var tot=s.qs.length,pct=Math.round(s.ok/tot*100),rows=report(s,def);
+    var ov=document.createElement('div'); ov.id='wsrep'; ov.style.cssText='position:fixed;inset:0;z-index:99999;background:#e8edf7;overflow:auto;direction:ltr;text-align:left;font-family:system-ui,sans-serif';
+    var bar=document.createElement('div'); bar.style.cssText='position:sticky;top:0;z-index:2;background:#1f3a8a;padding:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center';
+    function B(t,fn,bg){ var b=document.createElement('button'); b.type='button'; b.textContent=t; b.style.cssText='font:inherit;font-weight:800;padding:8px 12px;border-radius:999px;border:0;background:'+(bg||'#fff')+';color:'+(bg?'#fff':'#1f3a8a'); b.addEventListener('click',fn); bar.appendChild(b); return b; }
+    var st=document.createElement('div'); st.style.cssText='color:#fff;font-size:13px;flex-basis:100%;min-height:1em';
+    B('✕ Close',function(){ ov.remove(); });
+    B('📄 Share / Save PDF',function(){ wsSendReport(s,def,st); },'#16a34a');
+    B('📋 Copy report',function(){ copyText(reportText(s,def)).then(function(){ st.textContent='✅ Copied — paste it anywhere (WhatsApp, email…)'; },function(){ st.textContent='Copy failed — select the text manually.'; }); });
+    var wa=document.createElement('a'); wa.href=waHref(s,def); wa.target='_blank'; wa.rel='noopener'; wa.textContent='💬 WhatsApp'; wa.style.cssText='font-weight:800;padding:8px 12px;border-radius:999px;background:#25d366;color:#fff;text-decoration:none'; bar.appendChild(wa); bar.appendChild(st);
+    var pg=document.createElement('div'); pg.style.cssText='max-width:760px;margin:12px auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.18)';
+    var hd1=document.createElement('div'); hd1.style.cssText='background:#1f3a8a;color:#fff;padding:16px;border-bottom:4px solid #f5b800'; var h1=document.createElement('div'); h1.style.cssText='font-size:22px;font-weight:900'; h1.textContent='Ward & Zahr Platform'; var h2=document.createElement('div'); h2.textContent='Grade 3 Math - Results & Correction'; var h3=document.createElement('div'); h3.style.cssText='font-weight:800;margin-top:4px'; h3.textContent=def.name.replace(/^[^\w(]+/,'')+'   |   '+new Date().toLocaleString('en-GB'); hd1.append(h1,h2,h3); pg.appendChild(hd1);
+    var col=pct>=80?'#16823e':pct>=50?'#d97706':'#be1e1e'; var sc=document.createElement('div'); sc.style.cssText='display:flex;gap:14px;align-items:center;margin:14px;padding:14px;background:#f1f5fd;border-radius:14px';
+    var ci=document.createElement('div'); ci.style.cssText='width:70px;height:70px;border-radius:50%;background:'+col+';color:#fff;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;flex:none'; ci.textContent=pct+'%'; var tx=document.createElement('div'); tx.style.cssText='flex:1;color:#1f3a8a;font-weight:900;font-size:19px'; tx.textContent='Score: '+s.ok+' / '+tot;
+    var sm=document.createElement('div'); sm.style.cssText='font-weight:600;color:#475569;font-size:14px'; sm.textContent='Correct: '+s.ok+'   Wrong / empty: '+(tot-s.ok); var pb=document.createElement('div'); pb.style.cssText='height:9px;border-radius:5px;background:#fecaca;margin-top:6px;overflow:hidden'; var pf=document.createElement('div'); pf.style.cssText='height:100%;background:#16823e;width:'+pct+'%'; pb.appendChild(pf); tx.append(sm,pb); sc.append(ci,tx); pg.appendChild(sc);
+    var cur=null; rows.forEach(function(r){ if(r.h){ var sh=document.createElement('div'); sh.style.cssText='display:flex;justify-content:space-between;background:#1f3a8a;color:#fff;font-weight:800;padding:8px 12px;margin:14px 14px 6px;border-radius:8px;font-size:14px'; var a=document.createElement('span'); a.textContent=r.ht; var b=document.createElement('span'); b.textContent=r.ok+'/'+r.tot; sh.append(a,b); pg.appendChild(sh); return; }
+      var it=document.createElement('div'); it.style.cssText='display:flex;gap:10px;align-items:flex-start;margin:4px 14px;padding:8px 10px;border-radius:8px;background:'+(r.good?'#ecfaf1':'#feeeee'); var ic=document.createElement('div'); ic.style.cssText='flex:none;width:24px;height:24px;border-radius:50%;color:#fff;font-weight:900;text-align:center;line-height:24px;background:'+(r.good?'#16823e':'#be1e1e'); ic.textContent=r.good?'✓':'✕';
+      var bx=document.createElement('div'); bx.style.cssText='font-weight:700;font-size:14px;line-height:1.5;color:'+(r.good?'#16823e':'#be1e1e'); bx.textContent=r.n+') '+(r.l?r.l+': ':'')+r.txt; if(!r.good&&r.key){ var k=document.createElement('div'); k.style.cssText='color:#1e40af;font-weight:800'; k.textContent='Correct: '+r.key; bx.appendChild(k); } it.append(ic,bx); pg.appendChild(it); });
+    var sp=document.createElement('div'); sp.style.height='16px'; pg.appendChild(sp); ov.append(bar,pg); document.body.appendChild(ov); };
   /* ---- question bank + AI exam generator ---- */
   var BK='wz-ws-bank';
   function bankStored(){ try{ return JSON.parse(localStorage.getItem(BK)||'[]'); }catch(e){ return []; } }
@@ -4630,7 +4656,7 @@ WS_DEFS.final1={name:'📗 First Term Final Revision (Multiplication)',secs:[
   function cleanItem(it){ var o={}; if(it.k){ o.k=it.k; ['n','m','a','b','u','q','l'].forEach(function(x){ if(it[x]!==undefined) o[x]=it[x]; }); if(it.k==='eq') o.u=String(it.u||''); } else { o.s=String(it.s); if(it.l) o.l=String(it.l).slice(0,30); } return o; }
   function makeExam(name,secs){ var def={name:name,cont:1,secs:secs},d=hd('math'),q=[],t=wsTotal(def); for(var i=0;i<t;i++) q.push({q:'',a:''});
     d.ex.push({id:'ws-gen-'+Date.now(),kind:'ex',name:'🤖 '+name,qs:q,ans:{},submitted:false,ok:0,due:'',ws:'gen',gen:1,def:def,secs:{}}); hsave(); return t; }
-  function wsGenCard(w){ var c=pCard('🤖 إنشاء اختبار رياضيات (من الملفات + بنك الأسئلة)',w);
+  function wsGenCard(w,plain){ var c; if(plain){ c=document.createElement('div'); c.className='hform'; c.style.cssText='direction:ltr;text-align:left'; var hh=document.createElement('h2'); hh.className='inst'; hh.textContent='🤖 Create exam with AI (from your files & question bank)'; c.appendChild(hh); w.appendChild(c); } else c=pCard('🤖 إنشاء اختبار رياضيات (من الملفات + بنك الأسئلة)',w);
     function row(lbl,el){ var l=document.createElement('label'); l.style.cssText='display:flex;gap:8px;align-items:center;padding:5px 0;flex-wrap:wrap'; l.append(document.createTextNode(lbl+' '),el); c.appendChild(l); return el; }
     var nm=document.createElement('input'); nm.type='text'; nm.placeholder='Exam name'; nm.value='Math Practice'; nm.style.cssText='padding:6px;border:1px solid #cbd5e1;border-radius:8px;direction:ltr'; row('اسم الاختبار:',nm);
     var nq=document.createElement('input'); nq.type='number'; nq.min=3; nq.max=40; nq.value=12; nq.style.cssText='width:5rem;padding:6px;border:1px solid #cbd5e1;border-radius:8px'; row('عدد الأسئلة:',nq);
@@ -4645,7 +4671,7 @@ WS_DEFS.final1={name:'📗 First Term Final Revision (Multiplication)',secs:[
     function N(){ return Math.min(40,Math.max(3,parseInt(nq.value,10)||10)); }
     b2.addEventListener('click',function(){ var pool=bankFiles(chosen()).concat(bankStored()); if(!pool.length){ msg.textContent='لا توجد أسئلة'; return; } pool.sort(function(){return Math.random()-.5;}); var pick=[],seen={}; pool.forEach(function(p){ if(pick.length<N()&&!seen[sig(p.it)]){ seen[sig(p.it)]=1; pick.push(p); } });
       var by={},ord=[]; pick.forEach(function(p){ if(!by[p.topic]){ by[p.topic]=[]; ord.push(p.topic); } by[p.topic].push(cleanItem(p.it)); });
-      var secs=ord.map(function(t,i){ return {t:String.fromCharCode(65+i)+'. '+t,items:by[t]}; }); var n=makeExam(nm.value||'Math Practice',secs); msg.textContent='✅ تم إنشاء الاختبار ('+n+' فراغ). ستجده في الرياضيات ← Exams.'; });
+      var secs=ord.map(function(t,i){ return {t:String.fromCharCode(65+i)+'. '+t,items:by[t]}; }); var n=makeExam(nm.value||'Math Practice',secs); msg.textContent='✅ تم إنشاء الاختبار'; if(plain) hubShow('math','ex'); });
     b1.addEventListener('click',function(){ var sp=window.claude&&window.claude.use?window.claude.use('sample'):Promise.resolve(null); b1.disabled=true; msg.textContent='جارٍ التوليد… (قد يطلب الموافقة أول مرة)';
       sp.then(function(sample){ if(!sample) throw {code:'na'}; var ref=bankFiles(chosen()),pick=ref.sort(function(){return Math.random()-.5;}).slice(0,45).map(function(p){ return {topic:p.topic,item:cleanItem(p.it)}; }),n=N();
         var prompt='You write exam questions for Grade 3 (American curriculum) multiplication & properties, in English.\n'+
@@ -4656,7 +4682,7 @@ WS_DEFS.final1={name:'📗 First Term Final Revision (Multiplication)',secs:[
         return sample.json(prompt,{modelTier:'complex'}); })
       .then(function(r){ var secs=[],good=0,added=[],st=bankStored(),have={}; st.forEach(function(x){ have[sig(x.it)]=1; });
         (r.sections||[]).forEach(function(sec){ var its=[]; (sec.items||[]).forEach(function(it){ if(validItem(it)){ var ci=cleanItem(it); its.push(ci); good++; if(!have[sig(ci)]){ have[sig(ci)]=1; added.push({it:ci,topic:String(sec.t||'AI').replace(/^[A-Z]\.\s*/,''),src:'ai',at:Date.now()}); } } }); if(its.length) secs.push({t:String(sec.t||'Questions').slice(0,70),items:its}); });
-        if(!good) throw {code:'empty'}; bankSave(st.concat(added)); var n=makeExam(nm.value||'Math Practice',secs); info(); msg.textContent='✅ تم إنشاء الاختبار: '+good+' سؤالًا (حُفظ '+added.length+' منها في بنك الأسئلة). ستجده في الرياضيات ← Exams.'; })
+        if(!good) throw {code:'empty'}; bankSave(st.concat(added)); var n=makeExam(nm.value||'Math Practice',secs); info(); msg.textContent='✅ تم إنشاء الاختبار: '+good+' سؤالًا (حُفظ '+added.length+' منها في بنك الأسئلة)'; if(plain) hubShow('math','ex'); })
       .catch(function(e){ msg.textContent=(e&&e.code==='na')?'التوليد بالذكاء الاصطناعي يعمل فقط داخل صفحة Claude (ليس على GitHub Pages). استخدم «من بنك الأسئلة».':(e&&e.code==='not_granted')?'لم تتم الموافقة على استخدام Claude.':(e&&e.code==='rate_limit'||e&&e.code==='rate_limited')?'تجاوزت الحد، حاول لاحقًا.':'تعذّر التوليد، حاول مرة أخرى.'; })
       .then(function(){ b1.disabled=false; }); });
     var det=document.createElement('details'); var sm=document.createElement('summary'); sm.textContent='عرض بنك الأسئلة'; sm.style.cssText='cursor:pointer;padding:6px 0;font-weight:700'; det.appendChild(sm); var bx=document.createElement('div'); bx.style.cssText='direction:ltr;text-align:left;font-size:12px;line-height:1.5;max-height:240px;overflow:auto'; det.appendChild(bx);
@@ -4673,7 +4699,7 @@ WS_DEFS.final1={name:'📗 First Term Final Revision (Multiplication)',secs:[
     try{ wsGenCard(w); }catch(e){}
     sheets.forEach(function(s){ var def=s.def||WS_DEFS[s.ws],k=pCard('🔑 '+def.name+' — مفتاح الإجابات (لولي الأمر فقط)',w);
       var head=document.createElement('div'); head.style.cssText='direction:ltr;text-align:left;padding:4px 0;font-weight:700'; head.textContent=s.submitted?('Student score: '+s.ok+'/'+s.qs.length):'Not submitted yet'; k.appendChild(head);
-      if(s.submitted){ var bt=document.createElement('button'); bt.type='button'; bt.textContent='📄 مشاركة التقرير PDF على واتساب'; bt.style.cssText='padding:8px 12px;border-radius:999px;border:0;background:#16a34a;color:#fff;font-weight:800;margin:4px 6px 4px 0'; var m=document.createElement('div'); m.style.cssText='font-size:12px;color:#475569'; bt.addEventListener('click',function(){ wsSendReport(s,def,m); }); var a=document.createElement('a'); a.href=waHref(s,def); a.target='_blank'; a.rel='noopener'; a.textContent='💬 فتح واتساب (ملخص)'; a.style.cssText='display:inline-block;padding:8px 12px;border-radius:999px;border:2px solid #16a34a;color:#16a34a;font-weight:800'; k.append(bt,a,m); }
+      if(s.submitted){ var bt=document.createElement('button'); bt.type='button'; bt.textContent='📋 عرض التقرير الكامل (صفحة PDF)'; bt.style.cssText='padding:8px 12px;border-radius:999px;border:0;background:#16a34a;color:#fff;font-weight:800;margin:4px 6px 4px 0'; var m=document.createElement('div'); m.style.cssText='font-size:12px;color:#475569'; bt.addEventListener('click',function(){ wsShowReport(s,def); }); k.append(bt,m); }
       var det=document.createElement('details'); var sm=document.createElement('summary'); sm.textContent='عرض كل الأسئلة مع الإجابات الصحيحة'; sm.style.cssText='cursor:pointer;padding:6px 0;font-weight:700'; det.appendChild(sm);
       var box=document.createElement('div'); box.style.cssText='direction:ltr;text-align:left;font-size:13px;line-height:1.5'; report(s,def).forEach(function(r){ var p=document.createElement('div'); if(r.h){ p.textContent=r.h; p.style.cssText='font-weight:800;margin-top:8px;color:#1f3a8a'; } else { p.textContent=r.t; p.style.cssText='padding:1px 0;color:'+(s.submitted||/\(OK\)/.test(r.t)?(r.bad?'#b91c1c':'#166534'):'#334155'); } box.appendChild(p); }); det.appendChild(box); k.appendChild(det); });
   }
@@ -4810,7 +4836,7 @@ function renderHub(){
     if(sec==='ex'&&STAGE!=='kg'&&sub!=='comp') card(T(sub,'mid'),midStatus(sub),[btn(T(sub,'open'),'primary',function(){ openMid(sub); })]);
     if(sec==='ex'&&STAGE!=='kg'&&sub==='eng') card('Mid Term Revision (Oct 2026)',midStatus('eng2'),[btn(T(sub,'open'),'primary',function(){ show('eng2'); })]);
     d[sec].filter(function(x){return !x.hide}).forEach(function(s){
-      card(s.name,sheetStatus(sub,s),[btn(T(sub,'open'),'primary',function(){ hubShow(sub,sec,s.id); }),((s.builtin||(s.ws&&!s.gen)||s.mult)?btn(sub==='ar'?'\u0625\u0639\u0627\u062f\u0629':'Reset','',function(){ s.submitted=false; s.ans={}; s.marks=null; s.secs={}; s.t0=0; s.ok=0; hsave(); hubShow(sub,sec); }):btn(T(sub,'del'),'',function(){ d[sec]=d[sec].filter(function(x){return x.id!==s.id}); hsave(); hubShow(sub,sec); }))]);
+      card(s.name,sheetStatus(sub,s),[btn(T(sub,'open'),'primary',function(){ hubShow(sub,sec,s.id); })].concat(((s.ws&&!s.gen)||s.mult)?[]:[(s.builtin?btn(sub==='ar'?'\u0625\u0639\u0627\u062f\u0629':'Reset','',function(){ s.submitted=false; s.ans={}; s.marks=null; s.secs={}; s.t0=0; s.ok=0; hsave(); hubShow(sub,sec); }):btn(T(sub,'del'),'',function(){ d[sec]=d[sec].filter(function(x){return x.id!==s.id}); hsave(); hubShow(sub,sec); }))]));
     });
     if(!d[sec].length&&(sec==='hw'||(STAGE==='kg'&&!KG.MAP[sub]))) list.appendChild(mkEl('p','hempty',T(sub,sec==='hw'?'hwEmpty':'exEmpty')||(sub==='ar'?'\u0644\u0627 \u062a\u0648\u062c\u062f \u0627\u062e\u062a\u0628\u0627\u0631\u0627\u062a \u0628\u0639\u062f.':'No exams yet. Choose a type and create one.')));
     hubEl.appendChild(list);
