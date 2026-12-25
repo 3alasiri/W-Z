@@ -1,7 +1,8 @@
 <!doctype html><html lang="en"><head><script>(function(){try{
-var K='wz-gate',TS=K+'-ts',IDLE=3600000;
+var K='wz-gate',TS=K+'-ts',IDLE=3600000,BAKED='3274921063';
 function ls(k){try{return localStorage.getItem(k)||'';}catch(e){return '';}}
-function on(){return !!ls(K)&&ls(K+'-off')!=='1';}
+function code(){return ls(K)||BAKED;}
+function on(){return !!code()&&ls(K+'-off')!=='1';}
 function touch(){try{localStorage.setItem(TS,String(Date.now()));}catch(e){}}
 function stale(){var t=+ls(TS);return !t||Date.now()-t>IDLE;}
 function H(c){var h=2166136261;c='wz|'+c+'|ward';for(var i=0;i<c.length;i++){h^=c.charCodeAt(i);h=Math.imul(h,16777619);}return String(h>>>0);}
@@ -13,7 +14,7 @@ function build(){ if(document.getElementById('wzgate')) return;
  var i=document.createElement('input');i.type='password';i.inputMode='numeric';i.maxLength=6;i.autocomplete='off';i.placeholder='••••••';i.style.cssText='width:100%;box-sizing:border-box;text-align:center;font-size:1.8rem;letter-spacing:.5rem;padding:.5rem;border:3px solid #c9d3f5;border-radius:16px;outline:0';
  var msg=document.createElement('div');msg.style.cssText='min-height:1.4em;color:#d12;font-weight:800;margin:.4rem 0';
  var b=document.createElement('button');b.type='button';b.textContent='دخول 🚪';b.style.cssText='border:0;border-radius:999px;padding:.6rem 2rem;background:#2f5fb3;color:#fff;font:800 1.1rem Tajawal,system-ui;cursor:pointer';
- function go(){ if(H(i.value)===ls(K)){ touch(); o.remove(); var s=document.getElementById('wzcover'); if(s) s.remove(); } else { msg.textContent='❌ الرمز غير صحيح'; i.value=''; i.focus(); } }
+ function go(){ if(H(i.value)===code()){ touch(); o.remove(); var s=document.getElementById('wzcover'); if(s) s.remove(); } else { msg.textContent='❌ الرمز غير صحيح'; i.value=''; i.focus(); } }
  i.addEventListener('input',function(){ i.value=i.value.replace(/\D/g,'').slice(0,6); msg.textContent=''; if(i.value.length===6) go(); });
  i.addEventListener('keydown',function(e){ if(e.key==='Enter') go(); }); b.addEventListener('click',go);
  bx.append(i,msg,b);o.appendChild(bx);document.body.appendChild(o);setTimeout(function(){try{i.focus();}catch(e){}},50); }
