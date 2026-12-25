@@ -4476,6 +4476,7 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
   '.wsc input{width:3.7rem;font:inherit;font-weight:700;text-align:center;padding:.15rem .1rem;border:2px solid #2b6cb0;border-radius:8px;background:#fff;color:#111}'+
   '.wsc.wsOk input{border-color:#16a34a;background:#e9f9ee}.wsc.wsBad input{border-color:#dc2626;background:#fdecec}'+
   '.wsm{font-size:1.35rem;font-weight:900}.wsm.g{color:#16a34a}.wsm.r{color:#dc2626}.wscr{font-size:.85rem;color:#b45309;font-weight:700}'+
+  '.wspk{border:0;border-radius:50%;width:30px;height:30px;background:#e8f0ff;font-size:1rem;cursor:pointer;margin:0 .3rem;vertical-align:middle;padding:0;flex:none}.wspk.on{background:#ffd54a}.wspk.sm{width:26px;height:26px;float:right;margin:0 .5rem}.wsh .wspk{background:#fff8}'+
   '.wch{display:inline-flex;gap:.3rem;flex-wrap:wrap;vertical-align:middle}.wch button{font:inherit;font-size:.95rem;font-weight:700;padding:.1rem .55rem;border:2px solid #2b6cb0;border-radius:999px;background:#fff;color:#1f3a8a;cursor:pointer}'+
   '.ws.kgs .wch button{border-color:transparent;background:transparent;font-size:1.1rem;padding:.15rem .8rem}.ws.kgs .wch button.on{border:3px solid #2b6cb0;background:transparent;border-radius:50%/60%;padding:.2rem .9rem}.ws.kgs .wsc.wsOk .wch button.on{border-color:#16a34a;background:transparent}.ws.kgs .wsc.wsBad .wch button.on{border-color:#dc2626;background:transparent}'+
   '.wch button.on{background:#dbeafe}.wsc.wsOk .wch button.on{border-color:#16a34a;background:#e9f9ee}.wsc.wsBad .wch button.on{border-color:#dc2626;background:#fdecec}.wsc.wsBad .wch button:not(.on){opacity:.9}'+
@@ -4501,6 +4502,8 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
   function num(v){ return isNum(v)?parseInt(String(v).trim(),10):NaN; }
 
   /* ---- item builders: each returns {el, keys, kinds, check(get), cor(key), text(get,marks)} ---- */
+  function wsSayText(it,sec){ var t=''; if(it.l) t+=it.l+'. '; t+=(it.q||it.s||it.t||''); t=t.replace(/\[\[[^\]]*\]\]/g,' ... ').replace(/\{\{[^}]*\}\}/g,' ... ').replace(/\s+/g,' ').trim(); if(!t||t==='...') t=(it.l?it.l+'. ':'')+sec.t; return t; }
+  function spk(text,small){ var b=document.createElement('button'); b.type='button'; b.className='wspk'+(small?' sm':''); b.textContent='🔊'; b.setAttribute('aria-label','Read aloud'); b.addEventListener('click',function(e){ e.stopPropagation(); e.preventDefault(); try{ var ss=window.speechSynthesis; if(!ss||!window.SpeechSynthesisUtterance) return; var wasOn=b.classList.contains('on'); ss.cancel(); [].forEach.call(document.querySelectorAll('.wspk.on'),function(x){ x.classList.remove('on'); }); if(wasOn) return; var ar=/[\u0600-\u06FF]/.test(text), u=new SpeechSynthesisUtterance(text); u.lang=ar?'ar-SA':'en-US'; u.rate=.85; var v=(ss.getVoices()||[]).filter(function(x){ return x.lang&&x.lang.toLowerCase().indexOf(ar?'ar':'en')===0; }); var pf=v.filter(function(x){ return x.lang.toLowerCase()===(ar?'ar-sa':'en-us'); })[0]||v[0]; if(pf) u.voice=pf; b.classList.add('on'); u.onend=u.onerror=function(){ b.classList.remove('on'); }; ss.speak(u); }catch(x){} }); return b; }
   function build(it,si,ii,C){
     var keys=[],kinds={},specs={},n=0;
     function K(kind){ var k=si+'_'+ii+'_'+(n++); keys.push(k); kinds[k]=kind; return k; }
@@ -4570,13 +4573,13 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
     var hud=document.createElement('div'); hud.className='wshud'; root.appendChild(hud); var upHud=function(){ try{ rwHud(hud,s,def); }catch(e){} };
     def.secs.forEach(function(sec,si){
       if(sec.pg){ var pg=document.createElement('div'); pg.className='wsp'; pg.textContent='Page '+sec.pg; root.appendChild(pg); }
-      var box=document.createElement('section'); box.className='wsec'; box.style.setProperty('--wc',['#e53935','#f57c00','#d9a400','#43a047','#00acc1','#1e88e5','#7c3aed','#d6336c'][si%8]); var h=document.createElement('div'); h.className='wsh'; h.textContent=sec.t; box.appendChild(h);
+      var box=document.createElement('section'); box.className='wsec'; box.style.setProperty('--wc',['#e53935','#f57c00','#d9a400','#43a047','#00acc1','#1e88e5','#7c3aed','#d6336c'][si%8]); var h=document.createElement('div'); h.className='wsh'; h.textContent=sec.t; h.appendChild(spk(sec.t+'. '+(sec.note||''),1)); box.appendChild(h);
       if(sec.note){ var nt=document.createElement('div'); nt.className='wsnote'; nt.textContent=sec.note; box.appendChild(nt); }
       var body=document.createElement('div'); body.className='wsb'+(sec.g?' wsgr':''); box.appendChild(body);
       var its=[]; sec.items.forEach(function(it,ii){ var b=build(it,si,ii,C); var row=document.createElement('div'); row.className='wi';
         var no=def.cont?(++num):(ii+1); var nb=document.createElement('b'); nb.className='wn'; nb.textContent=no+')'; row.appendChild(nb);
         if(it.l){ var l=document.createElement('span'); l.className='wl'; l.textContent=it.l+':'; row.appendChild(l); }
-        row.appendChild(b.el); body.appendChild(row); b.no=no; its.push(b); });
+        row.appendChild(b.el); row.insertBefore(spk(wsSayText(it,sec)),nb.nextSibling); body.appendChild(row); b.no=no; its.push(b); });
       var foot=document.createElement('div'); foot.className='wsfoot'; var cb=document.createElement('button'); cb.type='button'; cb.className='wbtn'; cb.textContent='✅ Check'; var stx=document.createElement('span'); stx.className='wst';
       var detx=document.createElement('div'); detx.style.cssText='padding:0 .8rem .5rem'; var tmx=document.createElement('span'); tmx.className='wst wtm'; var rb=document.createElement('button'); rb.type='button'; rb.className='wbtn alt'; rb.textContent='↺ Reset'; foot.append(cb,rb,stx,tmx); box.appendChild(foot); box.appendChild(detx); root.appendChild(box);
       var S={det:detx,sec:sec,items:its,cb:cb,rb:rb,st:stx,tm:tmx,keys:[].concat.apply([],its.map(function(b){return b.keys}))}; secs.push(S);
