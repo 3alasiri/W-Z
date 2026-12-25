@@ -4863,7 +4863,7 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
   var _hs2=hubShow; hubShow=function(sub,sec,sheet){ _hs2(sub,sec,sheet); if(!sheet) rwShelf(sub); };
   var _pa2=pApply; pApply=function(){ _pa2(); try{ var old=document.getElementById('rwdock'); if(old) old.remove(); var dk=document.getElementById('pdock'); if(dk) [].slice.call(dk.querySelectorAll('button')).forEach(function(x){ if(/هدا|هدية/.test(x.textContent)) x.remove(); }); if(dk&&!dk.children.length) dk.remove();
     var ob=document.getElementById('rwbal'); if(ob) ob.remove();
-    if(STAGE&&typeof islandEl!=='undefined'&&!islandEl.hidden){ pLoad(); var SB=PD.st[STAGE], wl=islandEl.querySelector('.welcome'); if(wl){ var bn=mkEl('div'); bn.id='rwbal'; bn.dir='rtl'; bn.style.cssText='display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:.5rem 0'; [['⭐ رصيدي',SB.pts,'#c78a00'],['🏆 إجمالي نقاطي',SB.tot||0,'#d6336c']].forEach(function(x){ var c=mkEl('div'); c.style.cssText='background:#fff;border-radius:18px;padding:.35rem 1rem;box-shadow:0 3px 10px #0002;font:800 1rem Tajawal,system-ui;color:'+x[2]; c.textContent=x[0]+': '+x[1]; bn.appendChild(c); }); wl.insertAdjacentElement('afterend',bn); } }
+    if(STAGE&&typeof islandEl!=='undefined'&&!islandEl.hidden){ pLoad(); var SB=PD.st[STAGE], wl=islandEl.querySelector('.welcome'); if(wl){ var bn=mkEl('div'); bn.id='rwbal'; bn.dir='rtl'; bn.style.cssText='display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:.5rem 0'; [['🏆 إجمالي نقاطي',SB.tot||0,'#d6336c']].forEach(function(x){ var c=mkEl('div'); c.style.cssText='background:#fff;border-radius:18px;padding:.35rem 1rem;box-shadow:0 3px 10px #0002;font:800 1rem Tajawal,system-ui;color:'+x[2]; c.textContent=x[0]+': '+x[1]; bn.appendChild(c); }); wl.insertAdjacentElement('afterend',bn); } }
     if(!STAGE||!homeEl.hidden) return; pLoad(); if(!PD.showRew) return; var S=PD.st[STAGE], E=earnedMap(STAGE); S.rwr=S.rwr||{};
     var rs=rules(STAGE).filter(function(r){ return visible(STAGE,r,E,'home')||S.rwr[r.id]; }), mg=S.gifts.filter(function(g){ return !g.rw&&!g.hide; }); if(!rs.length&&!mg.length) return;
     var ready=rs.filter(function(r){ return S.rwr[r.id]&&!E[r.id]; }), newG=mg.filter(function(g){return !g.seen}).length, kinds={}; rs.forEach(function(r){ kinds[r.kind||'reward']=1; }); if(mg.length) kinds.gift=1; var ks=Object.keys(kinds);
@@ -4890,7 +4890,6 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
     var sc=pCard('⚙️ إعدادات النقاط',w); sc.classList.add('rwf');
     sc.appendChild(mkEl('p','pmuted','تُضاف النقاط تلقائيًا وتظهر للطالب في الأعلى، وترتبط بها المكافآت.'));
     [['⭐ لكل إجابة صحيحة','qPts',0,20],['⭐ لكل قسم مكتمل','secPts',0,50],['⭐ لكل تسليم واجب/اختبار','subPts',0,100],['⭐ مكافأة الدرجة (حتى)','scorePts',0,100]].forEach(function(x){ sc.appendChild(stepper(x[0],function(){ pLoad(); return PD[x[1]]||0; },function(n){ pLoad(); PD[x[1]]=n; pSave(); },x[2],x[3])); });
-    try{ window.wzGateCard(w); }catch(e){ console.error(e); }
     var tg=mkEl('div','rwchips'); tg.appendChild(pBtn(PD.rwTap===false?'🚫 زر المكافأة مغلق (لا يفتحه الطالب) — اضغط للتفعيل':'✅ زر المكافأة مفعّل (يضغط ويرى المكافأة) — اضغط للإيقاف','',function(){ pLoad(); PD.rwTap=(PD.rwTap===false); pSave(); try{ pApply(); }catch(e){} pRender(); })); sc.appendChild(tg);
     var E=earnedMap(kid), c=pCard('🎯 المكافآت والجوائز المشروطة — '+K.n,w); c.classList.add('rwf');
     rules(kid).forEach(function(r){ var d=card(kid,r,E), ac=mkEl('div','rwchips'); ac.append(
@@ -4971,8 +4970,10 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
     [a,b].forEach(function(x){ x.addEventListener('input',function(){ x.value=x.value.replace(/\D/g,'').slice(0,6); }); });
     var m=mkEl('div','pmuted'); c.append(a,b,m,pBtn(has?'💾 حفظ الرمز الجديد':'💾 حفظ وتفعيل','pri',function(){ if(a.value.length!==6){ m.textContent='⚠️ يجب ٦ أرقام'; return; } if(a.value!==b.value){ m.textContent='⚠️ الرمزان غير متطابقين'; return; } ls(K,H(a.value)); ls(K+'-plain',btoa(a.value)); ls(K+'-off',null); try{ sessionStorage.setItem('wz-gate-ok','1'); }catch(e){} pRender(); }));
     if(has) c.appendChild(pBtn('🗑 حذف الرمز نهائيًا','red',function(){ ls(K,null); ls(K+'-plain',null); ls(K+'-off',null); pRender(); }));
-    c.appendChild(mkEl('p','pmuted','الدخول عبر Gmail غير متاح حاليًا. الرمز يُحفظ في هذا الجهاز فقط، فاضبطه على كل جهاز.')); };
+    var gm=pBtn('📧 إتاحة الدخول بالجيميل (غير متاح حاليًا)','',function(){}); gm.disabled=true; gm.style.opacity='.5'; c.append(gm,mkEl('p','pmuted','الدخول بالجيميل يحتاج ربط المنصة بحساب Google، وهذا غير ممكن في هذه النسخة. الرمز يُحفظ في هذا الجهاز فقط.')); };
 })();
+
+(function(){ var _ps=pSettings; pSettings=function(w){ try{ window.wzGateCard(w); }catch(e){ console.error(e); } _ps(w); }; })();
 
 function qzOpen(sub){
   [].slice.call(document.querySelectorAll('.page')).forEach(function(pg){pg.hidden=true});
