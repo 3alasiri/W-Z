@@ -4947,20 +4947,14 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
 (function(){
   var K='wz-gate';
   function H(c){ var h=2166136261; c='wz|'+c+'|ward'; for(var i=0;i<c.length;i++){ h^=c.charCodeAt(i); h=Math.imul(h,16777619); } return String(h>>>0); }
-  function get(){ try{ return localStorage.getItem(K)||''; }catch(e){ return ''; } }
+  function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k)||''; if(v===null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} return ''; }
+  function get(){ return ls(K); }
+  function on(){ return !!get()&&ls(K+'-off')!=='1'; }
   function ok(){ try{ return sessionStorage.getItem('wz-gate-ok')==='1'; }catch(e){ return false; } }
-  function skipped(){ try{ return localStorage.getItem(K+'-skip')==='1'; }catch(e){ return true; } }
-  function setup(){ if(document.getElementById('wzgate')) return; var o=document.createElement('div'); o.id='wzgate'; o.dir='rtl'; o.style.cssText='position:fixed;inset:0;z-index:2147483000;background:linear-gradient(160deg,#cfe8ff,#ffe3f1);display:flex;align-items:center;justify-content:center;font-family:Tajawal,system-ui,sans-serif';
-    var bx=document.createElement('div'); bx.style.cssText='background:#fff;border-radius:24px;padding:24px 22px;box-shadow:0 10px 40px #0003;width:min(90vw,340px);text-align:center'; bx.innerHTML='<div style="font-size:3rem">🔐</div><h2 style="margin:.3rem 0;color:#2f3b8f">إنشاء رمز الدخول</h2><p style="margin:.2rem 0 .8rem;color:#666">أنشئ رمزًا من ٦ أرقام لحماية المنصة (يمكن تغييره أو إيقافه لاحقًا من بوابة ولي الأمر)</p>';
-    function inp(ph){ var i=document.createElement('input'); i.type='password'; i.inputMode='numeric'; i.maxLength=6; i.placeholder=ph; i.style.cssText='width:100%;box-sizing:border-box;text-align:center;font-size:1.5rem;letter-spacing:.4rem;padding:.45rem;border:3px solid #c9d3f5;border-radius:16px;outline:0;margin:.3rem 0'; i.addEventListener('input',function(){ i.value=i.value.replace(/\D/g,'').slice(0,6); }); return i; }
-    var a=inp('رمز جديد'), b=inp('أعد كتابة الرمز'), msg=document.createElement('div'); msg.style.cssText='min-height:1.4em;color:#d12;font-weight:800;margin:.3rem 0';
-    function btn(t,bg,fg,fn){ var x=document.createElement('button'); x.type='button'; x.textContent=t; x.style.cssText='border:0;border-radius:999px;padding:.55rem 1.4rem;margin:.2rem;background:'+bg+';color:'+fg+';font:800 1rem Tajawal,system-ui;cursor:pointer'; x.addEventListener('click',fn); return x; }
-    bx.append(a,b,msg,btn('💾 حفظ ودخول','#2f5fb3','#fff',function(){ if(a.value.length!==6){ msg.textContent='يجب ٦ أرقام'; return; } if(a.value!==b.value){ msg.textContent='الرمزان غير متطابقين'; return; } try{ localStorage.setItem(K,H(a.value)); sessionStorage.setItem('wz-gate-ok','1'); }catch(e){} o.remove(); }),btn('تخطي (بدون رمز)','#eef0f8','#445',function(){ try{ localStorage.setItem(K+'-skip','1'); }catch(e){} o.remove(); }));
-    o.appendChild(bx); (document.body||document.documentElement).appendChild(o); }
-  function show(){ if(!get()&&!skipped()){ setup(); return; } if(!get()||ok()||document.getElementById('wzgate')) return;
+  function show(){ if(!on()||ok()||document.getElementById('wzgate')) return;
     var o=document.createElement('div'); o.id='wzgate'; o.dir='rtl'; o.style.cssText='position:fixed;inset:0;z-index:2147483000;background:linear-gradient(160deg,#cfe8ff,#ffe3f1);display:flex;align-items:center;justify-content:center;font-family:Tajawal,system-ui,sans-serif';
     var bx=document.createElement('div'); bx.style.cssText='background:#fff;border-radius:24px;padding:24px 22px;box-shadow:0 10px 40px #0003;width:min(90vw,340px);text-align:center';
-    bx.innerHTML='<div style="font-size:3rem">🌸🌷</div><h2 style="margin:.3rem 0;color:#2f3b8f">منصة ورد وزهر</h2><p style="margin:.2rem 0 .8rem;color:#666">أدخل رمز الدخول (٦ أرقام)</p>';
+    bx.innerHTML='<div style="font-size:3rem">🌸🌷</div><h2 style="margin:.3rem 0;color:#2f3b8f">منصة ورد وزهر</h2><p style="margin:.2rem 0 .8rem;color:#666">أدخل رمز الدخول</p>';
     var i=document.createElement('input'); i.type='password'; i.inputMode='numeric'; i.maxLength=6; i.autocomplete='off'; i.placeholder='••••••'; i.style.cssText='width:100%;box-sizing:border-box;text-align:center;font-size:1.8rem;letter-spacing:.5rem;padding:.5rem;border:3px solid #c9d3f5;border-radius:16px;outline:0'; i.addEventListener('input',function(){ i.value=i.value.replace(/\D/g,'').slice(0,6); msg.textContent=''; if(i.value.length===6) go(); });
     var msg=document.createElement('div'); msg.style.cssText='min-height:1.4em;color:#d12;font-weight:800;margin:.4rem 0';
     var b=document.createElement('button'); b.type='button'; b.textContent='دخول 🚪'; b.style.cssText='border:0;border-radius:999px;padding:.6rem 2rem;background:#2f5fb3;color:#fff;font:800 1.1rem Tajawal,system-ui;cursor:pointer';
@@ -4968,13 +4962,16 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
     b.addEventListener('click',go); i.addEventListener('keydown',function(e){ if(e.key==='Enter') go(); });
     bx.append(i,msg,b); o.appendChild(bx); (document.body||document.documentElement).appendChild(o); setTimeout(function(){ try{ i.focus(); }catch(e){} },50); }
   if(document.body) show(); else document.addEventListener('DOMContentLoaded',show);
-  window.wzGateCard=function(w){ var c=pCard('🔐 رمز دخول المنصة',w); c.classList.add('rwf'); var has=!!get();
-    c.appendChild(mkEl('p','pmuted',has?'✅ الرمز مفعّل: يُطلب من الطالب عند فتح المنصة (مرة لكل جلسة).':'⛔ بدون رمز: تُفتح المنصة مباشرة. أنشئ رمزًا من ٦ أرقام لتفعيل الدخول.'));
+  window.wzGateCard=function(w){ var c=pCard('🔐 إعدادات الدخول إلى المنصة',w); c.classList.add('rwf'); var has=!!get(), act=on();
+    c.appendChild(mkEl('p','pmuted',!has?'⛔ لا يوجد رمز: تُفتح المنصة مباشرة. أنشئ رمزًا من ٦ أرقام لطلبه عند الدخول.':(act?'✅ طلب الرمز مفعّل: لا يدخل أحد أي صفحة قبل إدخاله (مرة لكل جلسة).':'⏸ الرمز محفوظ لكن طلبه موقوف.')));
+    if(has){ var sh=mkEl('div','pmuted'); c.append(pBtn('👁 إظهار الرمز','',function(){ var p=ls(K+'-plain'); sh.textContent=p?('الرمز الحالي: '+atob(p)):'غير متاح — أنشئ رمزًا جديدًا ليظهر هنا.'; }),sh,
+      pBtn(act?'⏸ إيقاف طلب الرمز':'▶️ تفعيل طلب الرمز','',function(){ ls(K+'-off',act?'1':null); pRender(); })); }
+    c.appendChild(mkEl('span','rwl',has?'تغيير الرمز':'إنشاء رمز'));
     var a=mkEl('input'); a.type='password'; a.inputMode='numeric'; a.maxLength=6; a.placeholder='رمز جديد (٦ أرقام)'; var b=mkEl('input'); b.type='password'; b.inputMode='numeric'; b.maxLength=6; b.placeholder='أعد كتابة الرمز';
     [a,b].forEach(function(x){ x.addEventListener('input',function(){ x.value=x.value.replace(/\D/g,'').slice(0,6); }); });
-    var m=mkEl('div','pmuted'); c.append(a,b,m,pBtn(has?'💾 تغيير الرمز':'💾 حفظ الرمز وتفعيله','pri',function(){ if(a.value.length!==6){ m.textContent='⚠️ يجب ٦ أرقام'; return; } if(a.value!==b.value){ m.textContent='⚠️ الرمزان غير متطابقين'; return; } try{ localStorage.setItem(K,H(a.value)); localStorage.removeItem(K+'-skip'); sessionStorage.setItem('wz-gate-ok','1'); }catch(e){ m.textContent='تعذّر الحفظ'; return; } pRender(); }));
-    if(has) c.appendChild(pBtn('🗑 إلغاء الرمز','red',function(){ try{ localStorage.removeItem(K); localStorage.setItem(K+'-skip','1'); }catch(e){} pRender(); }));
-    c.appendChild(mkEl('p','pmuted','ملاحظة: الرمز يُحفظ في هذا المتصفح/الجهاز فقط، فاضبطه على كل جهاز يستخدمه الطالب.')); };
+    var m=mkEl('div','pmuted'); c.append(a,b,m,pBtn(has?'💾 حفظ الرمز الجديد':'💾 حفظ وتفعيل','pri',function(){ if(a.value.length!==6){ m.textContent='⚠️ يجب ٦ أرقام'; return; } if(a.value!==b.value){ m.textContent='⚠️ الرمزان غير متطابقين'; return; } ls(K,H(a.value)); ls(K+'-plain',btoa(a.value)); ls(K+'-off',null); try{ sessionStorage.setItem('wz-gate-ok','1'); }catch(e){} pRender(); }));
+    if(has) c.appendChild(pBtn('🗑 حذف الرمز نهائيًا','red',function(){ ls(K,null); ls(K+'-plain',null); ls(K+'-off',null); pRender(); }));
+    c.appendChild(mkEl('p','pmuted','الدخول عبر Gmail غير متاح حاليًا. الرمز يُحفظ في هذا الجهاز فقط، فاضبطه على كل جهاز.')); };
 })();
 
 function qzOpen(sub){
