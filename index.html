@@ -4640,12 +4640,12 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
     def.secs.forEach(function(sec,si){
       if(sec.pg){ var pg=document.createElement('div'); pg.className='wsp'; pg.textContent='Page '+sec.pg; root.appendChild(pg); }
       var box=document.createElement('section'); box.className='wsec'; box.style.setProperty('--wc',['#e53935','#f57c00','#d9a400','#43a047','#00acc1','#1e88e5','#7c3aed','#d6336c'][si%8]); var h=document.createElement('div'); h.className='wsh'; h.textContent=sec.t; h.appendChild(spk(sec.t+'. '+(sec.note||''),1)); box.appendChild(h);
-      if(sec.note){ var nt=document.createElement('div'); nt.className='wsnote'; nt.textContent=sec.note; box.appendChild(nt); }
+      if(sec.note){ var nt=document.createElement('div'); nt.className='wsnote'; nt.textContent=sec.note; nt.addEventListener('click',function(){ window.wsSpeakOnce(sec.note); }); box.appendChild(nt); }
       var body=document.createElement('div'); body.className='wsb'+(sec.g?' wsgr':''); box.appendChild(body);
       var its=[]; sec.items.forEach(function(it,ii){ var b=build(it,si,ii,C); var row=document.createElement('div'); row.className='wi';
         var no=def.cont?(++num):(ii+1); var nb=document.createElement('b'); nb.className='wn'; nb.textContent=no+')'; row.appendChild(nb);
         if(it.l&&String(it.l)!==String(no)){ var l=document.createElement('span'); l.className='wl'; l.textContent=it.l+':'; row.appendChild(l); }
-        row.appendChild(b.el); row.insertBefore(spk(wsSayText(it,sec)),nb.nextSibling); body.appendChild(row); b.no=no; its.push(b); });
+        var qs=wsSayText(it,sec); row.appendChild(spk(qs)); row.appendChild(b.el); row.addEventListener('click',function(e){ var t=e.target; if(t.closest&&t.closest('button,input,img,figure,.wch,.wsc,.wpz')) return; window.wsSpeakOnce(qs); }); body.appendChild(row); b.no=no; its.push(b); });
       var foot=document.createElement('div'); foot.className='wsfoot'; var cb=document.createElement('button'); cb.type='button'; cb.className='wbtn'; cb.textContent='✅ Check'; var stx=document.createElement('span'); stx.className='wst';
       var detx=document.createElement('div'); detx.style.cssText='padding:0 .8rem .5rem'; var tmx=document.createElement('span'); tmx.className='wst wtm'; var rb=document.createElement('button'); rb.type='button'; rb.className='wbtn alt'; rb.textContent='↺ Reset'; foot.append(cb,rb,stx,tmx); box.appendChild(foot); box.appendChild(detx); root.appendChild(box);
       var S={det:detx,sec:sec,items:its,cb:cb,rb:rb,st:stx,tm:tmx,keys:[].concat.apply([],its.map(function(b){return b.keys}))}; secs.push(S);
