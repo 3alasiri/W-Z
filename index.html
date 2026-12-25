@@ -4469,7 +4469,7 @@ WS_DEFS.kg_math={name:'🔢 Math: Numbers 0–10 & Comparing',kg:1,secs:[
  {t:'9. Long or Short?',c:kKGC.pink,note:'Look at the first (top / bigger) object.',items:[kG('pencils','m_len1','The first pencil is '+kCH(['Long','Short'],'Long')),kG('cars','m_len2','The first car is '+kCH(['Long','Short'],'Long'))]},
  {t:'10. Light or Heavy?',c:kKGC.blue,note:'Look at the first (left) object.',items:[kG('feather & stone','m_hv1','The feather is '+kCH(['Light','Heavy'],'Light')),kG('bag & purse','m_hv2','The big bag is '+kCH(['Light','Heavy'],'Heavy'))]},
  {t:'11. Tall or Short?',c:kKGC.green,note:'Look at the first (left) one.',items:[kG('giraffes','m_tl1','The big giraffe is '+kCH(['Tall','Short'],'Tall')),kG('flowers','m_tl2','The big flower is '+kCH(['Tall','Short'],'Tall'))]},
- {t:'12. Compare and tick (✓).',c:kKGC.purple,items:[kG('bears','m_bear','Which bear is bigger? '+kCH(['Left','Right'],'Left')),kG('trees','m_tree','Which tree is taller? '+kCH(['Left','Right'],'Left')),kG('elephants','m_ele','Which elephant is heavier? '+kCH(['Left','Right'],'Left'))]}
+ {t:'12. Compare and tick (✓).',c:kKGC.purple,items:[{l:'bears',img:'m_bear',pick:1,s:'Which bear is bigger? '+kCH(['Left','Right'],'Left')},{l:'trees',img:'m_tree',pick:1,s:'Which tree is taller? '+kCH(['Left','Right'],'Left')},{l:'elephants',img:'m_ele',pick:1,s:'Which elephant is heavier? '+kCH(['Left','Right'],'Left')}]}
 ]};
 WS_DEFS.kg_eng={name:'🔤 English: Letters, Feelings & Dove and Ant',kg:1,secs:[
  {t:'1. Circle the Matching Small Letter!',c:kKGC.pink,note:'Look at the big letter. Circle the correct small letter.',g:1,items:[
@@ -4505,6 +4505,7 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
   '.wsc input{width:3.7rem;font:inherit;font-weight:700;text-align:center;padding:.15rem .1rem;border:2px solid #2b6cb0;border-radius:8px;background:#fff;color:#111}'+
   '.wsc.wsOk input{border-color:#16a34a;background:#e9f9ee}.wsc.wsBad input{border-color:#dc2626;background:#fdecec}'+
   '.wsm{font-size:1.35rem;font-weight:900}.wsm.g{color:#16a34a}.wsm.r{color:#dc2626}.wscr{font-size:.85rem;color:#b45309;font-weight:700}'+
+  '.wsc:has(.wpz){display:block!important;width:100%}.wch:has(.wpz){display:flex!important;gap:8px;width:100%;margin:.3rem 0}.wch .wpz{flex:1 1 0;min-width:0;height:auto;padding:0;border:4px solid transparent;border-radius:34%/40%;background-color:#fff;background-repeat:no-repeat;cursor:pointer;aspect-ratio:1/1}.ws.kgs .wch .wpz,.ws.kgs .wch .wpz.on{padding:0}.wch .wpz.on{border-color:#2b6cb0;box-shadow:0 0 0 2px #fff,0 0 0 4px #2b6cb044}.ws.kgs .wsc.wsOk .wch .wpz.on{border-color:#16a34a}.ws.kgs .wsc.wsBad .wch .wpz.on{border-color:#dc2626}'+
   '.wspk{border:0;border-radius:50%;width:30px;height:30px;background:#e8f0ff;font-size:1rem;cursor:pointer;margin:0 .3rem;vertical-align:middle;padding:0;flex:none}.wspk.on{background:#ffd54a}.wspk.sm{width:26px;height:26px;float:right;margin:0 .5rem}.wsh .wspk{background:#fff8}'+
   '.wch{display:inline-flex;gap:.3rem;flex-wrap:wrap;vertical-align:middle}.wch button{font:inherit;font-size:.95rem;font-weight:700;padding:.1rem .55rem;border:2px solid #2b6cb0;border-radius:999px;background:#fff;color:#1f3a8a;cursor:pointer}'+
   '.ws.kgs .wch button{border-color:transparent;background:transparent;font-size:1.1rem;padding:.15rem .8rem}.ws.kgs .wch button.on{border:3px solid #2b6cb0;background:transparent;border-radius:50%/60%;padding:.2rem .9rem}.ws.kgs .wsc.wsOk .wch button.on{border-color:#16a34a;background:transparent}.ws.kgs .wsc.wsBad .wch button.on{border-color:#dc2626;background:transparent}'+
@@ -4536,14 +4537,14 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
   function build(it,si,ii,C){
     var keys=[],kinds={},specs={},n=0;
     function K(kind){ var k=si+'_'+ii+'_'+(n++); keys.push(k); kinds[k]=kind; return k; }
-    var wrap=document.createElement('span'); wrap.className='wb2';
+    var wrap=document.createElement('span'); wrap.className='wb2'; var pickImg=null;
     function T(t){ var x=document.createTextNode(t); wrap.appendChild(x); }
     function blank(k,numeric){ var w=document.createElement('span'); w.className='wsc'; var i=document.createElement('input'); i.type='text'; i.autocomplete='off';
       if(numeric){ i.inputMode='numeric'; i.pattern='[0-9]*'; i.maxLength=4; } i.value=C.s.ans[k]||''; i.setAttribute('aria-label','answer');
       i.addEventListener('input',function(){ if(numeric) i.value=i.value.replace(/\D/g,''); C.s.ans[k]=i.value; C.save(); }); w.appendChild(i);
       C.reg[k]={w:w,lock:function(l){ i.readOnly=!!l; }}; wrap.appendChild(w); return w; }
     function chips(k,opts,multi){ var w=document.createElement('span'); w.className='wsc'; var g=document.createElement('span'); g.className='wch';
-      opts.forEach(function(o){ var b=document.createElement('button'); b.type='button'; b.textContent=o; if(multi?(String(C.s.ans[k]||'').split('|').indexOf(o)>=0):(C.s.ans[k]===o)) b.classList.add('on');
+      opts.forEach(function(o,oi){ var b=document.createElement('button'); b.type='button'; if(pickImg){ b.className='wpz'; b.setAttribute('aria-label',o); b.style.backgroundImage='url('+pickImg+')'; b.style.backgroundSize=(opts.length*100)+'% 100%'; b.style.backgroundPosition=(opts.length>1?oi/(opts.length-1)*100:0)+'% 0'; } else b.textContent=o; if(multi?(String(C.s.ans[k]||'').split('|').indexOf(o)>=0):(C.s.ans[k]===o)) b.classList.add('on');
         b.addEventListener('click',function(){ if(w.dataset.lock) return; if(multi){ var cur=String(C.s.ans[k]||'').split('|').filter(Boolean),i=cur.indexOf(o); if(i>=0) cur.splice(i,1); else cur.push(o); C.s.ans[k]=cur.join('|'); b.classList.toggle('on'); C.save(); return; } C.s.ans[k]=o; C.save(); [].forEach.call(g.children,function(x){ x.classList.toggle('on',x===b); }); }); g.appendChild(b); });
       w.appendChild(g); C.reg[k]={w:w,lock:function(l){ if(l) w.dataset.lock=1; else delete w.dataset.lock; }}; wrap.appendChild(w); return w; }
     function tpl(s,list){
@@ -4588,7 +4589,8 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
       o.text=function(g){ return (it.q||'')+' ['+(g(gk)||'-')+'] '+tp.map(function(p){ return p.t||'['+g(p.k)+']'; }).join('')+'   (key: '+oco()+')'; }; }
     else { /* template string */
       var s=it.s; if(it.pre&&/^arr:/.test(it.pre)){ var dm=it.pre.slice(4).split('x'),rr=+dm[0],cn=+dm[1]; var svg='<svg width="'+(cn*26+6)+'" height="'+(rr*26+6)+'" viewBox="0 0 '+(cn*26+6)+' '+(rr*26+6)+'" style="display:block;margin:.2rem 0">'; for(var a1=0;a1<rr;a1++) for(var b1=0;b1<cn;b1++) svg+='<rect x="'+(3+b1*26)+'" y="'+(3+a1*26)+'" width="22" height="22" rx="3" fill="#9fd4f5" stroke="#1f6fb0" stroke-width="2"/>'; svg+='</svg>'; var d0=document.createElement('span'); d0.innerHTML=svg; wrap.appendChild(d0); }
-      if(it.img&&WS_IMG[it.img]){ var im=document.createElement('img'); im.className='wimg'; im.src=WS_IMG[it.img]; im.alt=''; wrap.appendChild(im); }
+      if(it.pick&&it.img&&WS_IMG[it.img]){ pickImg=WS_IMG[it.img]; var pim=new Image(); pim.onload=function(){ var n2=(wrap.querySelectorAll('.wpz').length)||2; [].forEach.call(wrap.querySelectorAll('.wpz'),function(bb){ bb.style.aspectRatio=(pim.naturalWidth/n2)+'/'+pim.naturalHeight; }); }; pim.src=pickImg; }
+      else if(it.img&&WS_IMG[it.img]){ var im=document.createElement('img'); im.className='wimg'; im.src=WS_IMG[it.img]; im.alt=''; wrap.appendChild(im); }
       if(it.imgs){ var row=document.createElement('div'); row.className='wimgs'; it.imgs.forEach(function(k){ if(WS_IMG[k]){ var f=document.createElement('figure'); var im2=document.createElement('img'); im2.src=WS_IMG[k]; im2.alt=''; f.appendChild(im2); row.appendChild(f); } }); wrap.appendChild(row); }
       var parts=tpl(s); o.check=function(g){ var r={}; parts.forEach(function(p){ if(p.k) r[p.k]=okSpec(specs[p.k],g(p.k)); }); return r; };
       o.cor=function(k){ return specs[k]?(specs[k].multi?specs[k].a.join(' '):specs[k].a[0]):''; };
