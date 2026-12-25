@@ -27,6 +27,35 @@ var last=0; ['pointerdown','keydown','touchstart','scroll'].forEach(function(ev)
 setInterval(function(){ if(!document.getElementById('wzgate')&&on()&&stale()) lock(); },30000);
 document.addEventListener('visibilitychange',function(){ if(!document.hidden) check(); });
 }catch(e){}})();
+</script><script>(function(){try{
+var DB='wz-backup',ST='snap',KEYP='tcis-g3-term1';
+function skip(k){return /^wz-gate/.test(k)||k==='wz-bk-ts';}
+function snap(){var o={};for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(!skip(k))o[k]=localStorage.getItem(k);}return o;}
+function hasData(o){return Object.keys(o).some(function(k){return k.indexOf(KEYP+'-hub')===0||k===KEYP+'-parent';});}
+function open(){return new Promise(function(res,rej){var r=indexedDB.open(DB,1);r.onupgradeneeded=function(){r.result.createObjectStore(ST);};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
+function put(db,k,v){return new Promise(function(res,rej){var t=db.transaction(ST,'readwrite');t.objectStore(ST).put(v,k);t.oncomplete=res;t.onerror=function(){rej(t.error);};});}
+function get(db,k){return new Promise(function(res,rej){var t=db.transaction(ST).objectStore(ST).get(k);t.onsuccess=function(){res(t.result);};t.onerror=function(){rej(t.error);};});}
+var last='';
+function save(force){var s=snap();if(!hasData(s))return Promise.resolve(false);var j=JSON.stringify(s);if(!force&&j===last)return Promise.resolve(false);last=j;
+ return open().then(function(db){return get(db,'prevAt').then(function(pa){var now=Date.now(),p=Promise.resolve();if(!pa||now-pa>3600000){p=get(db,'latest').then(function(l){return l?put(db,'prev',l).then(function(){return put(db,'prevAt',now);}):null;});}
+  return p.then(function(){return put(db,'latest',{t:Date.now(),d:s});});});}).then(function(){try{localStorage.setItem('wz-bk-ts',String(Date.now()));}catch(e){}return true;}).catch(function(){return false;});}
+window.wzBackupNow=function(){return save(true);};
+window.wzSnapshot=function(){return snap();};
+window.wzRestore=function(o){Object.keys(o).forEach(function(k){if(!skip(k))try{localStorage.setItem(k,o[k]);}catch(e){}});};
+// restore if wiped
+var wiped=false;try{wiped=!hasData(snap());}catch(e){}
+if(wiped&&window.indexedDB&&!sessionStorage.getItem('wz-restored')){
+ var st=document.createElement('style');st.id='wzrestorecover';st.textContent='body>*{visibility:hidden!important}';document.documentElement.appendChild(st);
+ open().then(function(db){return get(db,'latest').then(function(l){return l||get(db,'prev');});}).then(function(l){
+  if(l&&l.d&&hasData(l.d)){window.wzRestore(l.d);try{sessionStorage.setItem('wz-restored','1');}catch(e){}location.reload();}
+  else{var s=document.getElementById('wzrestorecover');if(s)s.remove();}
+ }).catch(function(){var s=document.getElementById('wzrestorecover');if(s)s.remove();});
+}
+setInterval(function(){save(false);},15000);
+document.addEventListener('visibilitychange',function(){if(document.hidden)save(false);});
+window.addEventListener('pagehide',function(){save(false);});
+setTimeout(function(){save(false);},3000);
+}catch(e){}})();
 </script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#4f7cff"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ward & Zahr"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 <title>Ward and Zahr Platform</title><meta name="claude:search" content="Ward and Zahr kids learning platform: Arabic and English lessons, exams, math worksheets, parent portal">
@@ -3186,7 +3215,7 @@ function h(tag,attrs,...kids){const e=document.createElement(tag);for(const[k,v]
   kids.flat(9).forEach(c=>{if(c==null||c===false)return;e.append(c.nodeType?c:document.createTextNode(c))});return e}
 function sv(tag,attrs,...kids){const e=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs||{}))e.setAttribute(k,v);kids.flat().forEach(c=>e.append(c));return e}
 const E=(t,c='')=>h('span',{class:'pic '+c},t);
-const T=t=>h('span',{class:'word'},t);
+const T=t=>{const e=h('span',{class:'word'},t);e.style.cursor='pointer';e.addEventListener('click',()=>say(String(t).replace(/\(.*?\)/g,'')));return e};
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function say(t){if(!voiceOn||!t||!('speechSynthesis'in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.82;u.pitch=1.1;speechSynthesis.speak(u)}catch(e){}}
 let ac;function tone(ok){if(!voiceOn)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);const t=ac.currentTime,f=ok?[660,990]:[240,180];o.frequency.setValueAtTime(f[0],t);o.frequency.setValueAtTime(f[1],t+.12);g.gain.setValueAtTime(.1,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.start(t);o.stop(t+.32)}catch(e){}}
@@ -4995,6 +5024,21 @@ WS_DEFS.kg_ar={"name": "📖 اللغة العربية: مراجعة الحرو�
 })();
 
 (function(){ var _ps=pSettings; pSettings=function(w){ var gc=null; try{ gc=window.wzGateCard(w); }catch(e){ console.error(e); } _ps(w); try{ var old=[].filter.call(w.querySelectorAll('.pcard'),function(x){ return /^\s*🔑\s*رمز الدخول/.test(x.textContent); })[0]; if(old&&gc){ var d=document.createElement('details'); d.style.marginTop='10px'; var sm=document.createElement('summary'); sm.textContent='🔑 رمز بوابة ولي الأمر (لفتح هذه الصفحة)'; sm.style.cssText='font-weight:800;cursor:pointer'; d.appendChild(sm); old.style.cssText+=';box-shadow:none;margin:6px 0 0;padding:0'; d.appendChild(old); gc.appendChild(d); } }catch(e){} }; })();
+
+/* ===== Backup card (settings) ===== */
+(function(){ var _ps3=pSettings; pSettings=function(w){ _ps3(w); try{
+  var c=pCard('💾 النسخ الاحتياطي للنقاط والتسليمات',w); c.classList.add('rwf');
+  var ts=+(localStorage.getItem('wz-bk-ts')||0), msg=mkEl('div','pmuted');
+  c.appendChild(mkEl('p','pmuted','تُحفظ نقاطك وتسليماتك ومكافآتك تلقائيًا نسخةً احتياطية داخل المتصفح كل ١٥ ثانية، وتُستعاد تلقائيًا إن مُسحت بيانات الصفحة.'));
+  c.appendChild(mkEl('p','pmuted',ts?('آخر نسخة تلقائية: '+new Date(ts).toLocaleString('ar-SA')):'لم تُحفظ نسخة تلقائية بعد.'));
+  c.append(pBtn('💾 حفظ نسخة الآن','',function(){ window.wzBackupNow().then(function(ok){ msg.textContent=ok?'✅ تم الحفظ':'⚠️ تعذّر الحفظ'; }); }),
+    pBtn('⬇️ تنزيل ملف نسخة احتياطية','',function(){ try{ var data=JSON.stringify(window.wzSnapshot()), name='ward-zahr-backup-'+new Date().toISOString().slice(0,10)+'.json';
+      var done=function(){ msg.textContent='✅ تم التنزيل'; };
+      if(window.claude&&claude.use){ claude.use('downloads').then(function(d){ if(d&&d.save){ d.save({filename:name,data:data}); done(); } else throw 0; }).catch(function(){ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:'application/json'})); a.download=name; a.click(); done(); }); }
+      else { var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([data],{type:'application/json'})); a.download=name; a.click(); done(); } }catch(e){ msg.textContent='⚠️ تعذّر التنزيل'; } }));
+  var f=mkEl('input'); f.type='file'; f.accept='.json,application/json'; f.addEventListener('change',function(){ var fl=f.files[0]; if(!fl) return; var rd=new FileReader(); rd.onload=function(){ try{ var o=JSON.parse(rd.result); if(!o||typeof o!=='object') throw 0; if(!confirm('سيتم استرجاع البيانات من الملف ودمجها مع الحالية. متابعة؟')) return; window.wzRestore(o); msg.textContent='✅ تم الاسترجاع — جارٍ إعادة التحميل'; setTimeout(function(){ location.reload(); },700); }catch(e){ msg.textContent='⚠️ ملف غير صالح'; } }; rd.readAsText(fl); });
+  c.append(mkEl('span','rwl','⬆️ استرجاع من ملف'),f,msg);
+ }catch(e){ console.error(e); } }; })();
 
 function qzOpen(sub){
   [].slice.call(document.querySelectorAll('.page')).forEach(function(pg){pg.hidden=true});
