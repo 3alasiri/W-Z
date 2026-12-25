@@ -4550,7 +4550,7 @@ WS_DEFS.final1={name:'📗 First Term Final Revision (Multiplication)',secs:[
     // header
     fill(NAVY); doc.rect(0,0,W,34,'F'); fill([245,184,0]); doc.rect(0,34,W,2,'F');
     txt([255,255,255]); ft(20,1); doc.text('Ward & Zahr Platform',M,15); ft(11,0); doc.text('Grade 3 Math  -  Results & Correction',M,22); ft(10,1); doc.text(clean(def.name).trim(),M,29);
-    ft(9,0); doc.text(new Date().toLocaleString('en-GB'),W-M,15,{align:'right'}); ft(13,1); doc.text('Student: '+stuEn(),W-M,24,{align:'right'});
+    ft(9,0); doc.text(new Date().toLocaleString('en-GB'),W-M,15,{align:'right'}); ft(13,1); doc.text('Student: '+(s.stu||stuEn()),W-M,24,{align:'right'});
     // score card
     y=44; fill([241,245,253]); doc.roundedRect(M,y,W-2*M,34,4,4,'F');
     var col=pct>=80?GR:pct>=50?[217,119,6]:RD; fill(col); doc.circle(M+17,y+17,13,'F'); txt([255,255,255]); ft(17,1); doc.text(pct+'%',M+17,y+19.5,{align:'center'});
@@ -4576,7 +4576,7 @@ WS_DEFS.final1={name:'📗 First Term Final Revision (Multiplication)',secs:[
     return doc.output('blob'); }); }
   function stuEn(){ try{ return (HERO[STAGE]||HERO.gr).en; }catch(e){ return 'Ward'; } }
   function stuAr(){ try{ return (HERO[STAGE]||HERO.gr).ar; }catch(e){ return 'ورد'; } }
-  function summary(s,def){ var L=['Student: '+stuEn()+' - Grade 3 Math','"'+clean(def.name).trim()+'"','Score: '+s.ok+'/'+s.qs.length+' ('+Math.round(s.ok/s.qs.length*100)+'%)']; def.secs.forEach(function(sec,si){ var sc=(s.secs&&s.secs[si])||{}; L.push(clean(sec.t).slice(0,28)+': '+(sc.ok||0)+'/'+(sc.tot||0)); }); return L.join('\n'); }
+  function summary(s,def){ var L=['Student: '+(s.stu||stuEn())+' - Grade 3 Math','"'+clean(def.name).trim()+'"','Score: '+s.ok+'/'+s.qs.length+' ('+Math.round(s.ok/s.qs.length*100)+'%)']; def.secs.forEach(function(sec,si){ var sc=(s.secs&&s.secs[si])||{}; L.push(clean(sec.t).slice(0,28)+': '+(sc.ok||0)+'/'+(sc.tot||0)); }); return L.join('\n'); }
   function waHref(s,def){ var p=phone(); return 'https://wa.me/'+p+'?text='+encodeURIComponent(summary(s,def)); }
   window.wsSendReport=function(s,def,msgEl){ msgEl.textContent='Preparing PDF…';
     return makePdf(s,def).then(function(blob){ var f=new File([blob],'Math-'+(s.wsid||'ws')+'-results.pdf',{type:'application/pdf'});
@@ -4594,7 +4594,7 @@ WS_DEFS.final1={name:'📗 First Term Final Revision (Multiplication)',secs:[
     function results(){ res.textContent=''; if(!s.submitted){ sb.hidden=false; return; } sb.hidden=true; var card=document.createElement('div'); card.className='wres';
       card.appendChild(mkEl('h3',null,'Score: '+s.ok+' / '+s.qs.length+'  ('+Math.round(s.ok/s.qs.length*100)+'%)'));
       def.secs.forEach(function(sec,si){ var sc=s.secs[si]||{}; var r=document.createElement('div'); r.className='wrow'; r.append(mkEl('span',null,sec.t.slice(0,46)),mkEl('span',null,(sc.ok||0)+'/'+(sc.tot||0))); card.appendChild(r); });
-      var m2=mkEl('p','hmsg'), b1=mkEl('button','wbtn wa','📋 View full report (PDF page)'); b1.type='button'; var a2=document.createComment('');
+      var m2=mkEl('p','hmsg',s.cloud||''), b1=mkEl('button','wbtn wa','📋 View full report (PDF page)'); b1.type='button'; var a2=document.createComment('');
       b1.addEventListener('click',function(){ wsShowReport(s,def); });
       var redo=mkEl('button','wbtn alt','↺ Redo worksheet'); redo.type='button'; redo.addEventListener('click',function(){ s.ans={}; s.secs={}; s.submitted=false; s.ok=0; s.t0=0; hsave(); hubShow(sub,HS.sec,s.id); });
       card.append(b1,redo,m2); res.appendChild(card); }
@@ -4606,7 +4606,7 @@ WS_DEFS.final1={name:'📗 First Term Final Revision (Multiplication)',secs:[
       if(!force&&undone&&!armed){ armed=true; msg.textContent=undone+' section(s) not finished yet. Press Submit again to send anyway.'; return; }
       if(s.submitted) return;
       api.secs.forEach(function(S,si){ api.checkSec(si,true); }); var ok=0; api.secs.forEach(function(S,si){ ok+=s.secs[si].ok; });
-      s.ok=ok; s.submitted=true; s.at=Date.now(); hsave(); try{ pOnSubmit(sub,s,ok); }catch(e){} api.secs.forEach(function(S,si){ api.paint(si); }); msg.textContent=''; results(); res.scrollIntoView&&res.scrollIntoView({behavior:'smooth',block:'center'}); }
+      s.ok=ok; s.submitted=true; s.at=Date.now(); hsave(); try{ pOnSubmit(sub,s,ok); }catch(e){} wsCloudSave(s,def).then(function(t){ s.cloud=t; hsave(); try{ results(); }catch(x){} }); api.secs.forEach(function(S,si){ api.paint(si); }); msg.textContent=''; results(); res.scrollIntoView&&res.scrollIntoView({behavior:'smooth',block:'center'}); }
     results(); }
 
   var _rsW=renderSheet; renderSheet=function(){ var s=curSheet(); if(s&&s.ws&&(s.def||WS_DEFS[s.ws])) return renderWS(s); return _rsW(); };
@@ -4626,6 +4626,20 @@ WS_DEFS.final1={name:'📗 First Term Final Revision (Multiplication)',secs:[
   var _pLK=pListenKey; pListenKey=function(w){ try{ _pLK(w); }catch(e){} try{ wsParent(w); }catch(e){} };
 
 
+
+  /* ---- shared results (db) ---- */
+  function getDb(){ try{ return window.claude&&window.claude.use?window.claude.use('db'):Promise.resolve(null); }catch(e){ return Promise.resolve(null); } }
+  window.wsCloudSave=function(s,def){ return getDb().then(function(db){ if(!db) return '⚠️ Not synced to parent (shared storage unavailable here) — use “View full report” to share it.';
+      var id=(STAGE||'gr')+'_'+s.id+'_'+Date.now(); var body={stage:STAGE||'gr',stu:stuEn(),sid:s.id,name:def.name,ws:s.ws,ok:s.ok,total:s.qs.length,at:Date.now(),ans:s.ans,secs:s.secs}; if(s.gen) body.def=def;
+      return db.doc('results/'+id).set(body).then(function(){ return '☁️ Result sent to the parent dashboard.'; }); })
+    .catch(function(e){ return '⚠️ Not synced to parent ('+((e&&e.code)||'error')+') — use “View full report” to share it.'; }); };
+  function cloudCard(w){ var c=pCard('☁️ نتائج الطلاب من كل الأجهزة',w); var msg=document.createElement('div'); msg.style.cssText='font-size:13px;color:#475569;padding:4px 0'; var box=document.createElement('div');
+    var rb=document.createElement('button'); rb.type='button'; rb.textContent='🔄 تحديث'; rb.style.cssText='padding:6px 12px;border-radius:999px;border:0;background:#1f3a8a;color:#fff;font-weight:800'; c.append(rb,msg,box);
+    function load(){ msg.textContent='…'; box.textContent=''; getDb().then(function(db){ if(!db){ msg.textContent='التخزين المشترك غير متاح هنا (يعمل داخل رابط Claude فقط).'; return; }
+      return db.collection('results').orderBy('at','desc').limit(30).get().then(function(q){ msg.textContent=q.empty?'لا توجد نتائج مرسلة بعد.':q.size+' نتيجة'; q.docs.forEach(function(d){ var r=d.data(); var row=document.createElement('div'); row.style.cssText='display:flex;gap:6px;align-items:center;justify-content:space-between;border-top:1px solid #e2e8f0;padding:6px 0;direction:ltr;text-align:left;font-size:13px;flex-wrap:wrap'; var t=document.createElement('div'); t.textContent=r.stu+' — '+String(r.name||'').replace(/^[^\w(]+/,'')+' — '+r.ok+'/'+r.total+' — '+new Date(r.at).toLocaleString('en-GB'); var b=document.createElement('button'); b.type='button'; b.textContent='📋 Report'; b.style.cssText='padding:5px 10px;border-radius:999px;border:0;background:#16a34a;color:#fff;font-weight:800';
+        b.addEventListener('click',function(){ var def=r.def||WS_DEFS[r.ws]; if(!def){ msg.textContent='تعذّر فتح التقرير'; return; } var q2=[]; for(var i=0;i<r.total;i++) q2.push(0); wsShowReport({ans:r.ans||{},secs:r.secs||{},ok:r.ok,qs:q2,ws:r.ws,name:r.name,stu:r.stu,id:r.sid},def); }); row.append(t,b); box.appendChild(row); }); }); })
+      .catch(function(e){ msg.textContent='تعذّر التحميل ('+((e&&e.code)||'error')+')'; }); }
+    rb.addEventListener('click',load); load(); }
   /* ---- full report page (on screen) ---- */
   function reportText(s,def){ var L=[summary(s,def),'']; report(s,def).forEach(function(r){ if(r.h){ L.push('',r.h); } else { L.push(r.t+(r.good||!r.key?'':'   -> Correct: '+r.key)); } }); return L.join('\n').replace(/\(key: [^)]*\)\s*$/gm,''); }
   function copyText(t){ try{ if(navigator.clipboard&&navigator.clipboard.writeText) return navigator.clipboard.writeText(t).catch(function(){ throw 0; }); throw 0; }catch(e){ return new Promise(function(res,rej){ var ta=document.createElement('textarea'); ta.value=t; ta.style.cssText='position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.focus(); ta.select(); var ok=false; try{ ok=document.execCommand('copy'); }catch(x){} ta.remove(); ok?res():rej(); }); } }
@@ -4640,7 +4654,7 @@ WS_DEFS.final1={name:'📗 First Term Final Revision (Multiplication)',secs:[
     B('📋 Copy report',function(){ copyText(reportText(s,def)).then(function(){ st.textContent='✅ Copied — paste it anywhere (WhatsApp, email…)'; },function(){ st.textContent='Copy failed — select the text manually.'; }); });
     var wa=document.createElement('a'); wa.href=waHref(s,def); wa.target='_blank'; wa.rel='noopener'; wa.textContent='💬 WhatsApp'; wa.style.cssText='font-weight:800;padding:8px 12px;border-radius:999px;background:#25d366;color:#fff;text-decoration:none'; bar.appendChild(wa); bar.appendChild(st);
     var pg=document.createElement('div'); pg.style.cssText='max-width:760px;margin:12px auto;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 4px 18px rgba(0,0,0,.18)';
-    var hd1=document.createElement('div'); hd1.style.cssText='background:'+wcol(s)+';color:#fff;padding:16px;border-bottom:4px solid #f5b800'; var h1=document.createElement('div'); h1.style.cssText='font-size:22px;font-weight:900'; h1.textContent='Ward & Zahr Platform'; var h2=document.createElement('div'); h2.textContent='Grade 3 Math - Results & Correction'; var h3=document.createElement('div'); h3.style.cssText='font-weight:800;margin-top:4px'; h3.textContent=def.name.replace(/^[^\w(]+/,'')+'   |   '+new Date().toLocaleString('en-GB'); var h4=document.createElement('div'); h4.style.cssText='margin-top:6px;display:inline-block;background:#f5b800;color:#1f3a8a;font-weight:900;padding:3px 12px;border-radius:999px'; h4.textContent='Student: '+stuEn()+' ('+stuAr()+')'; hd1.append(h1,h2,h3,h4); pg.appendChild(hd1);
+    var hd1=document.createElement('div'); hd1.style.cssText='background:'+wcol(s)+';color:#fff;padding:16px;border-bottom:4px solid #f5b800'; var h1=document.createElement('div'); h1.style.cssText='font-size:22px;font-weight:900'; h1.textContent='Ward & Zahr Platform'; var h2=document.createElement('div'); h2.textContent='Grade 3 Math - Results & Correction'; var h3=document.createElement('div'); h3.style.cssText='font-weight:800;margin-top:4px'; h3.textContent=def.name.replace(/^[^\w(]+/,'')+'   |   '+new Date().toLocaleString('en-GB'); var h4=document.createElement('div'); h4.style.cssText='margin-top:6px;display:inline-block;background:#f5b800;color:#1f3a8a;font-weight:900;padding:3px 12px;border-radius:999px'; h4.textContent='Student: '+(s.stu||stuEn()+' ('+stuAr()+')'); hd1.append(h1,h2,h3,h4); pg.appendChild(hd1);
     var col=pct>=80?'#16823e':pct>=50?'#d97706':'#be1e1e'; var sc=document.createElement('div'); sc.style.cssText='display:flex;gap:14px;align-items:center;margin:14px;padding:14px;background:#f1f5fd;border-radius:14px';
     var ci=document.createElement('div'); ci.style.cssText='width:70px;height:70px;border-radius:50%;background:'+col+';color:#fff;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center;flex:none'; ci.textContent=pct+'%'; var tx=document.createElement('div'); tx.style.cssText='flex:1;color:#1f3a8a;font-weight:900;font-size:19px'; tx.textContent='Score: '+s.ok+' / '+tot;
     var sm=document.createElement('div'); sm.style.cssText='font-weight:600;color:#475569;font-size:14px'; sm.textContent='Correct: '+s.ok+'   Wrong / empty: '+(tot-s.ok); var pb=document.createElement('div'); pb.style.cssText='height:9px;border-radius:5px;background:#fecaca;margin-top:6px;overflow:hidden'; var pf=document.createElement('div'); pf.style.cssText='height:100%;background:#16823e;width:'+pct+'%'; pb.appendChild(pf); tx.append(sm,pb); sc.append(ci,tx); pg.appendChild(sc);
@@ -4703,6 +4717,7 @@ WS_DEFS.final1={name:'📗 First Term Final Revision (Multiplication)',secs:[
     function tmr(label,key){ var l=document.createElement('label'); l.style.cssText='display:flex;gap:8px;align-items:center;padding:8px 0;flex-wrap:wrap'; var ck=document.createElement('input'); ck.type='checkbox'; var mi=document.createElement('input'); mi.type='number'; mi.min=1; mi.max=180; mi.style.cssText='width:4.5rem;padding:4px;border:1px solid #cbd5e1;border-radius:8px'; var cur=0; try{ cur=parseInt(localStorage.getItem(key),10)||0; }catch(e){} ck.checked=cur>0; mi.value=cur>0?cur:(key==='wz-ws-texam'?30:5);
       var sv=function(){ try{ localStorage.setItem(key,ck.checked?String(Math.max(1,parseInt(mi.value,10)||1)):'0'); }catch(e){} }; ck.addEventListener('change',sv); mi.addEventListener('input',sv); l.append(ck,document.createTextNode(label+' '),mi,document.createTextNode(' دقيقة')); return l; }
     c.append(tmr('⏱ تفعيل مؤقت للاختبار كاملًا:','wz-ws-texam'),tmr('⏱ تفعيل مؤقت لكل قسم:','wz-ws-tsec'));
+    try{ cloudCard(w); }catch(e){}
     try{ wsGenCard(w); }catch(e){}
     try{ var mc=pCard('➕ إنشاء اختبار يدوي (لولي الأمر)',w); var ms=document.createElement('select'); [['math','Math'],['eng','English'],['wri','Writing'],['ar','لغتي'],['sci','Science'],['comp','Computer']].forEach(function(x){ var o=document.createElement('option'); o.value=x[0]; o.textContent=x[1]; ms.appendChild(o); }); ms.style.cssText='padding:6px;border-radius:8px;margin:4px 6px 4px 0'; var mi=document.createElement('input'); mi.type='text'; mi.placeholder='Exam name'; mi.style.cssText='padding:6px;border:1px solid #cbd5e1;border-radius:8px;direction:ltr'; var mb=document.createElement('button'); mb.type='button'; mb.textContent='إنشاء'; mb.style.cssText='padding:8px 12px;border-radius:999px;border:0;background:#1f3a8a;color:#fff;font-weight:800;margin:4px'; var mm=document.createElement('div'); mm.style.cssText='font-size:13px;color:#475569';
       mb.addEventListener('click',function(){ var n=mi.value.trim(); if(!n){ mi.focus(); return; } var d2=hd(ms.value); d2.ex.push({id:hid(),kind:'ex',name:n,qs:[],ans:{},submitted:false,ok:0}); hsave(); mi.value=''; mm.textContent='✅ تم — افتحه من القائمة ← Exams وأضف أسئلته'; }); mc.append(ms,mi,mb,mm); }catch(e){}
