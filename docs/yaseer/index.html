@@ -677,6 +677,7 @@ html[data-theme="teal"] .sticky-top{background:linear-gradient(160deg,#0B2E4F,#0
 .lbl.off{border:2px solid #d33}.lbl.off i{position:absolute;top:0;inset-inline-start:0;background:#d33;color:#fff;font-style:normal;font-weight:800;font-size:9px;padding:1px 6px;border-end-end-radius:6px}.lbl.off s{color:#777;font-size:10px}.lbl.off em{color:#d33}
 .lbprint{display:none}
 @media print{body.lbl-print>*:not(#lbprint){display:none!important}body.lbl-print #lbprint{display:block!important}body.lbl-print .lbl{border:0;border-radius:0;page-break-after:always;break-after:page}@page{margin:0}}
+.xstore{position:fixed;bottom:16px;inset-inline-start:16px;z-index:89;display:flex;flex-direction:column;gap:6px}.xstore button{all:unset;cursor:pointer;background:var(--ink);color:var(--bg);font-weight:700;font-size:13px;padding:10px 14px;border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
 </style>
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self' https://tmcxeuqyvlfbvoiijehn.supabase.co; media-src 'self' blob:; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#FFD200"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="يسير"><meta name="apple-mobile-web-app-status-bar-style" content="default"></head>
 <body>
@@ -2675,6 +2676,23 @@ function cloudUI(box) { if (!box) return; const fmt = (t) => new Date(t).toLocal
         dirty = true; await saveNow(); closeSheet(); renderOwner(); draw(true); toast("استُعيدت البيانات من السحابة"); } catch (er) { toast("تعذّرت الاستعادة: " + er.message); } } }); }
 async function boot() { try { const s = await kv("readonly", "state"); if (s) applyState(JSON.parse(s)); const c = await kv("readonly", "cloud"); if (c) { cloud = JSON.parse(c); cloudLast = cloud.last || 0; } } catch { storeOK = false; }
   renderOwner(); fitTop(); draw(true); showAds(); netBadge(); }
+// ===== إصلاح: الطلب يظهر في البقالة التي استلمته =====
+function goStore(si) { if (si === cur || !STORES[si]) return; const s = $("#storeSel"); s.value = String(si); s.onchange({ target: s }); }
+let pendSi = null;
+const _placeOrder0 = placeOrder; placeOrder = function () { const si = cartStore, n0 = orders.length; _placeOrder0(); if (orders.length > n0 && orders[0].si === si) pendSi = si; };
+document.addEventListener("click", (e) => { if (!(e.target.closest && e.target.closest('[data-m="store"]')) || pendSi == null) return; const si = pendSi; pendSi = null;
+  if (si !== cur) { goStore(si); toast("انتقلنا إلى «" + STORES[si].name + "» — وصلها طلبك الجديد"); } }, true);
+const newCnt = (si) => orders.filter((o) => o.si === si && !o.cancel && o.stage === 0).length;
+function storeBadges() { const v = $("#v-store"); if (!v || v.hidden) return; const sel = $("#storeSel");
+  if (sel) [...sel.options].forEach((op) => { const i = +op.value, st = STORES[i]; if (!st) return; const n = newCnt(i), t = st.name + (st.active ? "" : " (موقوفة)") + (n ? " • " + N(n) + " طلب جديد" : ""); if (op.textContent !== t) op.textContent = t; });
+  const oth = STORES.map((st, i) => [i, (ntfQ[i] || []).filter((x) => x.kind === "new").length]).filter(([i, n]) => i !== cur && n);
+  let bar = $("#xstore"); if (!oth.length) { if (bar) bar.remove(); return; }
+  if (!bar) { bar = document.createElement("div"); bar.id = "xstore"; bar.className = "xstore"; bar.setAttribute("role", "status"); document.body.appendChild(bar);
+    bar.addEventListener("click", (e) => { const b = e.target.closest("[data-gost]"); if (b) { goStore(+b.dataset.gost); setTimeout(() => { ntfDraw(); storeBadges(); }, 30); } }); }
+  const h = oth.map(([i, n]) => `<button data-gost="${i}">🔔 ${N(n)} طلب جديد في «${esc(STORES[i].name)}» ← عرض</button>`).join("");
+  if (bar.innerHTML !== h) bar.innerHTML = h; }
+setInterval(storeBadges, 800);
+
 boot();
 
 // ===== المرحلة ١: محرك التفاصيل (Drill-down) والفترات =====
