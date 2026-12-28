@@ -4577,6 +4577,7 @@ WS_DEFS.gr_sci1={"subj": "Science", "name": "🔬 Science — First Term Final R
   '.wpts{display:inline-block;margin-inline-start:.5rem;background:#fff3c4;color:#8a5a00;border:2px solid #f0c040;border-radius:999px;padding:.05rem .55rem;font-weight:900;font-size:.9rem;animation:wpop .4s}.wpts.z{background:#f1f1f1;color:#888;border-color:#ccc}.wpbar{flex:1 0 100%;order:-1;height:10px;border-radius:99px;background:#e6e6e6;overflow:hidden;margin:.3rem 0}.wpbar i{display:block;height:100%;background:linear-gradient(90deg,#43a047,#f9a825);transition:width .5s}@keyframes wpop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}'+
   '.wn{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;height:1.7em;padding:0 .35em;border-radius:999px;background:var(--wc,#1f3a8a);color:#fff;font-weight:900;margin-inline-end:.4rem;box-shadow:0 2px 0 #0003}.wl{color:var(--wc,#1f3a8a);font-weight:800;margin-right:.35rem}.wq{display:block;font-weight:600;color:#222;line-height:1.5;margin-bottom:.2rem}'+
   '.wsc{display:inline-flex;align-items:center;gap:.15rem;vertical-align:middle;margin:0 .12rem}'+
+  '.wsc.wtx input{width:min(12rem,58vw);height:2.6rem;font-size:1.25rem}'+
   '.wsc input{width:3.7rem;font:inherit;font-weight:700;text-align:center;padding:.15rem .1rem;border:2px solid #2b6cb0;border-radius:8px;background:#fff;color:#111}'+
   '.wsc.wsOk input{border-color:#16a34a;background:#e9f9ee}.wsc.wsBad input{border-color:#dc2626;background:#fdecec}'+
   '.wsm{font-size:1.35rem;font-weight:900}.wsm.g{color:#16a34a}.wsm.r{color:#dc2626}.wscr{font-size:.85rem;color:#b45309;font-weight:700}'+
@@ -4621,7 +4622,7 @@ WS_DEFS.gr_sci1={"subj": "Science", "name": "🔬 Science — First Term Final R
     var wrap=document.createElement('span'); wrap.className='wb2'; var pickImg=null;
     function T(t){ var x=document.createTextNode(t); wrap.appendChild(x); }
     function blank(k,numeric){ var w=document.createElement('span'); w.className='wsc'; var i=document.createElement('input'); i.type='text'; i.autocomplete='off';
-      if(numeric){ i.inputMode='numeric'; i.pattern='[0-9]*'; i.maxLength=4; } i.value=C.s.ans[k]||''; i.setAttribute('aria-label','answer');
+      if(numeric){ i.inputMode='numeric'; i.pattern='[0-9]*'; i.maxLength=4; } else w.className='wsc wtx'; i.value=C.s.ans[k]||''; i.setAttribute('aria-label','answer');
       i.addEventListener('input',function(){ if(numeric) i.value=i.value.replace(/\D/g,''); C.s.ans[k]=i.value; C.save(); }); w.appendChild(i);
       C.reg[k]={w:w,lock:function(l){ i.readOnly=!!l; }}; wrap.appendChild(w); return w; }
     function chips(k,opts,multi){ var w=document.createElement('span'); w.className='wsc'; var g=document.createElement('span'); g.className='wch';
